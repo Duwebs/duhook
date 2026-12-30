@@ -30,9 +30,18 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Bot Control Plane | Zero-Cost Serverless Runtime",
+  title: "Duhook — Free Serverless Telegram Bot & Webhook Hosting",
   description:
-    "Matte-black serverless Telegram bot control plane powered by Vercel & Supabase.",
+    "Host Telegram bots on serverless HTTP webhooks without a credit card. Manage tokens, verify secret headers, and inspect live delivery logs.",
+  icons: {
+    icon: "/duhook-logo.svg",
+  },
+  openGraph: {
+    title: "Duhook — Serverless Telegram Bot Hosting",
+    description:
+      "Run Telegram bots on serverless webhooks with live logs and zero server management.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

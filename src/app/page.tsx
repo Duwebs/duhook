@@ -26,6 +26,13 @@ export default function LandingPage() {
       <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-black/80 backdrop-blur-xl">
         <div className="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
+            <img
+              src="/duhook-logo.svg"
+              alt="Duhook Logo"
+              width={28}
+              height={28}
+              className="rounded-lg"
+            />
             <span
               style={{ fontFamily: "var(--font-instrument-serif), serif" }}
               className="text-2xl tracking-tight text-[#fcfdff]"
