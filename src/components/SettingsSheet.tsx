@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { X, Copy, Check, RefreshCw, LogOut } from "lucide-react";
+import { X, Copy, Check, RefreshCw, LogOut, Trash2 } from "lucide-react";
 
 interface SettingsSheetProps {
   open: boolean;
@@ -74,79 +74,109 @@ export default function SettingsSheet({
     setTimeout(() => setCopiedKey(null), 1800);
   };
 
+  const maskedSecret =
+    webhookSecret.length > 10
+      ? `${webhookSecret.slice(0, 6)}••••${webhookSecret.slice(-4)}`
+      : "••••••••";
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm px-3"
       onClick={onClose}
     >
       <div
-        className="animate-sheet-up w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-white/[0.08] bg-[#0A0A0A] p-6 shadow-2xl"
+        className="animate-modal-in relative w-[calc(100%-24px)] max-w-md rounded-2xl border border-white/[0.09] bg-[#070707] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-start justify-between pb-4 border-b border-white/[0.08]">
-          <div>
+        {/* Subtle top-right emerald/mint corner glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.14), rgba(52, 211, 153, 0.05) 35%, transparent 65%)",
+          }}
+        />
+
+        <div className="relative z-10">
+          {/* Top Bar */}
+          <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
             <h2
               style={{ fontFamily: "var(--font-inter), sans-serif" }}
-              className="text-base font-semibold tracking-tight text-white"
+              className="text-sm font-semibold tracking-tight text-white"
             >
               Settings
             </h2>
-            <p className="text-xs text-[#8E8E93] mt-0.5">
-              Account, runner defaults, and diagnostics
-            </p>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 -mr-1 rounded-lg text-[#8E8E93] hover:text-white hover:bg-white/[0.06] transition-colors"
+              aria-label="Close settings"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 -mr-1 rounded-xl text-[#8E8E93] hover:text-white hover:bg-[#141414] transition-colors"
-            aria-label="Close settings"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
 
-        <div className="mt-5 space-y-5">
-          {/* Account */}
-          <section className="rounded-2xl border border-white/[0.08] bg-black p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#A1A1AA]">Account</span>
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-                Active session
-              </span>
-            </div>
-            <div className="text-xs font-mono text-white truncate">
+          {/* Account row */}
+          <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/[0.06]">
+            <span className="text-xs font-mono text-zinc-200 truncate">
               {userEmail}
-            </div>
-          </section>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-300 shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+              Active
+            </span>
+          </div>
 
           {/* Runner & Webhooks */}
-          <section className="rounded-2xl border border-white/[0.08] bg-black p-4 space-y-3.5">
-            <div className="text-xs font-medium text-[#A1A1AA]">
-              Runner &amp; Webhooks
+          <div className="px-4 py-3 border-b border-white/[0.06] space-y-2.5">
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[11px] text-[#737373] mb-1">
+                  Entry file
+                </label>
+                <input
+                  type="text"
+                  value={defaultEntry}
+                  onChange={(e) => {
+                    setDefaultEntry(e.target.value);
+                    localStorage.setItem("duhook_default_entry", e.target.value);
+                  }}
+                  className="w-full h-8 rounded-lg border border-white/[0.08] bg-black px-2.5 text-xs font-mono text-white focus:outline-none focus:border-white/25"
+                />
+              </div>
+
+              <div>
+                <span className="block text-[11px] text-[#737373] mb-1">
+                  Base URL
+                </span>
+                <button
+                  type="button"
+                  onClick={() => copyText("baseUrl", baseUrl, "Base URL")}
+                  className="w-full h-8 flex items-center justify-between gap-1.5 rounded-lg border border-white/[0.08] bg-black px-2.5 text-[11px] font-mono text-[#A1A1AA] hover:text-white transition-colors"
+                >
+                  <span className="truncate">
+                    {baseUrl.replace(/^https?:\/\//, "")}
+                  </span>
+                  {copiedKey === "baseUrl" ? (
+                    <Check className="w-3 h-3 text-white shrink-0" />
+                  ) : (
+                    <Copy className="w-3 h-3 shrink-0" />
+                  )}
+                </button>
+              </div>
             </div>
 
-            <div>
-              <label className="block text-[11px] text-[#737373] mb-1">
-                Default entry file
-              </label>
-              <input
-                type="text"
-                value={defaultEntry}
-                onChange={(e) => {
-                  setDefaultEntry(e.target.value);
-                  localStorage.setItem("duhook_default_entry", e.target.value);
-                }}
-                className="w-full rounded-xl border border-white/[0.08] bg-[#0A0A0A] px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-white/25"
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[11px] text-[#737373]">
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <div className="min-w-0">
+                <span className="text-[11px] text-[#737373] mr-2">
                   Webhook secret
                 </span>
+                <span className="text-[11px] font-mono text-[#A1A1AA]">
+                  {maskedSecret}
+                </span>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -155,54 +185,36 @@ export default function SettingsSheet({
                     localStorage.setItem("duhook_default_secret", next);
                     onNotify("Webhook secret regenerated");
                   }}
-                  className="inline-flex items-center gap-1 text-[11px] text-[#8E8E93] hover:text-white transition-colors"
+                  className="p-1.5 rounded-lg border border-white/[0.08] bg-black text-[#A1A1AA] hover:text-white transition-colors"
+                  aria-label="Regenerate webhook secret"
+                  title="Regenerate"
                 >
                   <RefreshCw className="w-3 h-3" />
-                  Regenerate
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    copyText("secret", webhookSecret, "Webhook secret")
+                  }
+                  className="p-1.5 rounded-lg border border-white/[0.08] bg-black text-[#A1A1AA] hover:text-white transition-colors"
+                  aria-label="Copy webhook secret"
+                  title="Copy"
+                >
+                  {copiedKey === "secret" ? (
+                    <Check className="w-3 h-3 text-white" />
+                  ) : (
+                    <Copy className="w-3 h-3" />
+                  )}
                 </button>
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  copyText("secret", webhookSecret, "Webhook secret")
-                }
-                className="w-full flex items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#0A0A0A] px-3 py-2 text-[11px] font-mono text-[#A1A1AA] hover:text-white transition-colors"
-              >
-                <span className="truncate">{webhookSecret}</span>
-                {copiedKey === "secret" ? (
-                  <Check className="w-3.5 h-3.5 text-white shrink-0" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5 shrink-0" />
-                )}
-              </button>
             </div>
+          </div>
 
-            <div>
-              <span className="block text-[11px] text-[#737373] mb-1">
-                Base URL
-              </span>
-              <button
-                type="button"
-                onClick={() => copyText("baseUrl", baseUrl, "Base URL")}
-                className="w-full flex items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#0A0A0A] px-3 py-2 text-[11px] font-mono text-[#A1A1AA] hover:text-white transition-colors"
-              >
-                <span className="truncate">{baseUrl}</span>
-                {copiedKey === "baseUrl" ? (
-                  <Check className="w-3.5 h-3.5 text-white shrink-0" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5 shrink-0" />
-                )}
-              </button>
-            </div>
-          </section>
-
-          {/* Logs & Diagnostics */}
-          <section className="rounded-2xl border border-white/[0.08] bg-black p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#A1A1AA]">
-                Logs &amp; Diagnostics
-              </span>
-              <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#0A0A0A] p-0.5 text-[11px]">
+          {/* Logs row */}
+          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-white/[0.06]">
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] text-[#737373]">Lines</span>
+              <div className="flex items-center rounded-lg border border-white/[0.08] bg-black p-0.5 text-[11px]">
                 {["50", "100", "200"].map((count) => (
                   <button
                     key={count}
@@ -223,7 +235,7 @@ export default function SettingsSheet({
               </div>
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() =>
@@ -233,9 +245,10 @@ export default function SettingsSheet({
                     "Diagnostics"
                   )
                 }
-                className="flex-1 h-9 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] text-xs font-medium text-white transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-white/[0.08] bg-black text-[11px] text-[#A1A1AA] hover:text-white transition-colors"
               >
-                Copy diagnostics
+                <Copy className="w-3 h-3" />
+                Copy
               </button>
               <button
                 type="button"
@@ -243,16 +256,17 @@ export default function SettingsSheet({
                   onClearDiagnostics();
                   onNotify("Local cache cleared");
                 }}
-                className="flex-1 h-9 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] text-xs font-medium text-white transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-white/[0.08] bg-black text-[11px] text-[#A1A1AA] hover:text-white transition-colors"
               >
-                Clear cache
+                <Trash2 className="w-3 h-3" />
+                Clear
               </button>
             </div>
-          </section>
+          </div>
 
-          {/* Legal & Support */}
-          <section className="rounded-2xl border border-white/[0.08] bg-black p-4 space-y-2.5">
-            <div className="flex flex-wrap items-center gap-4 text-xs text-[#8E8E93]">
+          {/* Footer row */}
+          <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-white/[0.06] text-[11px] text-[#737373]">
+            <div className="flex items-center gap-1.5">
               <Link
                 href="/terms"
                 onClick={onClose}
@@ -260,6 +274,7 @@ export default function SettingsSheet({
               >
                 Terms
               </Link>
+              <span>·</span>
               <Link
                 href="/privacy"
                 onClick={onClose}
@@ -267,6 +282,7 @@ export default function SettingsSheet({
               >
                 Privacy
               </Link>
+              <span>·</span>
               <a
                 href="mailto:openmailon@gmail.com"
                 className="no-underline hover:text-[#D4D4D4] hover:underline transition-colors"
@@ -274,45 +290,45 @@ export default function SettingsSheet({
                 Support
               </a>
             </div>
-            <div className="text-[11px] text-[#52525B]">
-              © {copyrightYear} Duhook
-            </div>
-          </section>
+            <span className="text-[#52525B]">© {copyrightYear} Duhook</span>
+          </div>
 
-          {/* Log out */}
-          {!confirmLogout ? (
-            <button
-              type="button"
-              onClick={() => setConfirmLogout(true)}
-              className="w-full h-10 inline-flex items-center justify-center gap-2 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] text-xs font-medium text-red-400 transition-colors"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              Log out
-            </button>
-          ) : (
-            <div className="flex gap-2">
+          {/* Bottom Log out action */}
+          <div className="px-4 py-3">
+            {!confirmLogout ? (
               <button
                 type="button"
-                disabled={signingOut}
-                onClick={() => setConfirmLogout(false)}
-                className="flex-1 h-10 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] text-xs font-medium text-white transition-colors"
+                onClick={() => setConfirmLogout(true)}
+                className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-black hover:bg-red-500/10 hover:border-red-500/25 hover:text-red-400 text-xs font-medium text-[#A1A1AA] transition-colors"
               >
-                Cancel
+                <LogOut className="w-3.5 h-3.5" />
+                Log out
               </button>
-              <button
-                type="button"
-                disabled={signingOut}
-                onClick={async () => {
-                  setSigningOut(true);
-                  await onSignOut();
-                  onClose();
-                }}
-                className="flex-1 h-10 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-50 text-black font-semibold text-xs transition-colors"
-              >
-                {signingOut ? "Signing out..." : "Confirm log out"}
-              </button>
-            </div>
-          )}
+            ) : (
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={signingOut}
+                  onClick={() => setConfirmLogout(false)}
+                  className="flex-1 h-9 rounded-xl border border-white/[0.08] bg-black hover:bg-[#141414] text-xs font-medium text-white transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={signingOut}
+                  onClick={async () => {
+                    setSigningOut(true);
+                    await onSignOut();
+                    onClose();
+                  }}
+                  className="flex-1 h-9 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-50 text-black font-semibold text-xs transition-colors"
+                >
+                  {signingOut ? "Signing out..." : "Confirm log out"}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

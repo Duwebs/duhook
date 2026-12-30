@@ -8,7 +8,7 @@ import {
   Trash2,
   Terminal,
   RefreshCw,
-  Settings,
+  SlidersHorizontal,
   Copy,
   Check,
   Heart,
@@ -310,7 +310,7 @@ export default function Dashboard({
               aria-label="Settings"
               title="Settings"
             >
-              <Settings className="w-3.5 h-3.5" />
+              <SlidersHorizontal className="w-4 h-4" strokeWidth={1.75} />
             </button>
           </div>
         </div>
