@@ -651,7 +651,16 @@ export default function Dashboard() {
               Telegram bots, you can support us with USDT (TRC20):
             </p>
 
-            <div className="mt-4 rounded-xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-black p-3 space-y-2">
+            <div className="mt-4 rounded-xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-black p-3 space-y-3">
+              <div className="flex justify-center">
+                <img
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=TEGufmQCndSUmKNGTco4cw8nqdFkE1wSSX"
+                  alt="USDT TRC20 QR Code"
+                  width={160}
+                  height={160}
+                  className="rounded-lg bg-white p-1.5"
+                />
+              </div>
               <div className="text-[10px] font-mono uppercase text-zinc-500">
                 USDT · TRC20 (Tron Network)
               </div>
