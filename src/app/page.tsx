@@ -11,6 +11,9 @@ import {
 } from "lucide-react";
 
 export default function LandingPage() {
+  const currentYear = new Date().getFullYear();
+  const copyrightYear = currentYear > 2026 ? `2026–${currentYear}` : "2026";
+
   return (
     <div className="min-h-screen bg-black text-[#fcfdff] selection:bg-[#11ff99]/25 relative overflow-x-hidden">
       {/* Atmospheric Top Glow (Resend / Railway style) */}
@@ -320,7 +323,7 @@ export default function LandingPage() {
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#737373]">
           <div className="flex items-center gap-2">
             <DuhookMark size={20} />
-            <span>© {new Date().getFullYear()} Duhook · Serverless Bot Hosting</span>
+            <span>© {copyrightYear} Duhook · Serverless Bot Hosting</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-5">

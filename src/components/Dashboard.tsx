@@ -250,6 +250,8 @@ export default function Dashboard() {
 
   const totalUpdatesToday = bots.reduce((sum, b) => sum + b.updates_today, 0);
   const activeCount = bots.filter((b) => b.status === "ACTIVE").length;
+  const currentYear = new Date().getFullYear();
+  const copyrightYear = currentYear > 2026 ? `2026–${currentYear}` : "2026";
 
   return (
     <div className="min-h-screen bg-black text-white pb-24">
@@ -681,7 +683,7 @@ export default function Dashboard() {
           </button>
         </div>
         <div className="text-center text-[11px] text-[#52525B]">
-          © {new Date().getFullYear()} Duhook
+          © {copyrightYear} Duhook
         </div>
       </footer>
 
