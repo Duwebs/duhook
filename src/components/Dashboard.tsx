@@ -259,9 +259,19 @@ export default function Dashboard({
   const activeCount = bots.filter((b) => b.status === "ACTIVE").length;
 
   return (
-    <div className="min-h-screen bg-black text-white pb-24">
+    <div className="min-h-screen bg-black text-white pb-24 relative overflow-x-clip">
+      {/* Subtle top-anchored radial emerald wash */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[360px] z-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 80% 35% at 50% 0%, rgba(16, 185, 129, 0.12), rgba(52, 211, 153, 0.04) 45%, transparent 75%)",
+        }}
+      />
+
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#1F1F1F] bg-black/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-black/80 backdrop-blur-xl">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
@@ -317,24 +327,32 @@ export default function Dashboard({
       </header>
 
       {/* Main Content */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+      <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
         {/* Summary Metrics Strip */}
         <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-4">
+          <div className="rounded-2xl border border-white/[0.09] bg-[#070707] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] p-4">
             <div className="text-[11px] text-[#8E8E93]">Active Bots</div>
             <div className="text-lg font-semibold mt-1 text-white">
               {activeCount} <span className="text-[#52525B] font-normal">/ {bots.length}</span>
             </div>
           </div>
-          <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-4">
+          <div className="rounded-2xl border border-white/[0.09] bg-[#070707] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] p-4">
             <div className="text-[11px] text-[#8E8E93]">Updates Today</div>
             <div className="text-lg font-semibold mt-1 text-white">
               {totalUpdatesToday}
             </div>
           </div>
-          <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-4">
-            <div className="text-[11px] text-[#8E8E93]">Runtime</div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-200 mt-2 whitespace-nowrap">
+          <div className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#070707] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] p-4">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.14), rgba(52, 211, 153, 0.04) 45%, transparent 75%)",
+              }}
+            />
+            <div className="relative z-10 text-[11px] text-[#8E8E93]">Runtime</div>
+            <div className="relative z-10 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-200 mt-2 whitespace-nowrap">
               <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
               Operational
             </div>
@@ -375,9 +393,17 @@ export default function Dashboard({
               return (
                 <div
                   key={bot.id}
-                  className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-5 flex flex-col justify-between gap-4 relative"
+                  className="rounded-2xl border border-white/[0.09] bg-[#070707] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] p-5 flex flex-col justify-between gap-4 relative overflow-hidden"
                 >
-                  <div className="space-y-3.5">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        "radial-gradient(circle at 90% 0%, rgba(16, 185, 129, 0.10), rgba(52, 211, 153, 0.03) 38%, transparent 68%)",
+                    }}
+                  />
+                  <div className="relative z-10 space-y-3.5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h2
@@ -411,11 +437,15 @@ export default function Dashboard({
                     <button
                       type="button"
                       onClick={() => copyWebhookUrl(bot.id)}
-                      className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#1F1F1F] bg-black px-3 py-2 text-[11px] font-mono text-[#8E8E93] hover:text-white hover:border-[#2E2E32] transition-colors"
+                      className="w-full flex items-center justify-between gap-2 rounded-xl border border-white/[0.09] bg-[#050505] px-3 py-2 text-[11px] font-mono text-[#8E8E93] hover:text-white hover:border-white/20 transition-colors"
                     >
-                      <span className="truncate">/api/webhook/{bot.id}</span>
+                      <span className="truncate">
+                        {copiedId === bot.id
+                          ? "Copied webhook URL"
+                          : `/api/webhook/${bot.id}`}
+                      </span>
                       {copiedId === bot.id ? (
-                        <Check className="w-3.5 h-3.5 text-white shrink-0" />
+                        <Check className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
                       ) : (
                         <Copy className="w-3.5 h-3.5 shrink-0" />
                       )}
@@ -439,7 +469,7 @@ export default function Dashboard({
                   </div>
 
                   {/* Single-row card actions: Logs, Check, and ⋯ overflow */}
-                  <div className="flex items-center gap-2 pt-3 border-t border-[#1F1F1F] relative">
+                  <div className="relative z-10 flex items-center gap-2 pt-3 border-t border-white/[0.06]">
                     <button
                       type="button"
                       onClick={() => {
@@ -635,8 +665,8 @@ export default function Dashboard({
         onNotify={showToast}
       />
 
-      <footer className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-10 mt-6 space-y-4">
-        <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-4 flex items-center justify-between gap-3">
+      <footer className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-10 mt-6 space-y-4">
+        <div className="rounded-2xl border border-white/[0.09] bg-[#070707] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] p-4 flex items-center justify-between gap-3">
           <div className="text-xs text-[#8E8E93]">
             Enjoying free bot hosting?
           </div>
@@ -646,7 +676,7 @@ export default function Dashboard({
               navigator.vibrate?.(8);
               setSupportOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] px-3.5 py-2 text-xs font-medium text-white whitespace-nowrap transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.09] bg-black hover:bg-[#141414] px-3.5 py-2 text-xs font-medium text-white whitespace-nowrap transition-colors"
           >
             <Heart className="w-3.5 h-3.5 text-[#A1A1AA]" />
             Support (Crypto)
