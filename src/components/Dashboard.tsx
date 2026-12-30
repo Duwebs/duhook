@@ -627,6 +627,21 @@ export default function Dashboard() {
         onClose={() => setLogsTarget({ open: false, botId: null })}
       />
 
+      <footer className="max-w-5xl mx-auto px-4 py-6 mt-8 border-t border-zinc-200 dark:border-[#222222] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-zinc-500">
+        <div>© {new Date().getFullYear()} Duhook · Zero-Cost Serverless</div>
+        <button
+          type="button"
+          onClick={() => {
+            navigator.vibrate?.(8);
+            setSupportOpen(true);
+          }}
+          className="inline-flex items-center gap-1.5 text-zinc-400 hover:text-white transition-colors"
+        >
+          <Heart className="w-3.5 h-3.5 text-rose-400" />
+          Support Duhook
+        </button>
+      </footer>
+
       {supportOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm">
           <div className="animate-sheet-up w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-zinc-200 dark:border-[#222222] bg-white dark:bg-[#0a0a0a] p-5 shadow-2xl">
