@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { X, RefreshCw, Terminal } from "lucide-react";
 import type { WebhookLogRecord } from "@/lib/supabase";
+import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 interface LogsSheetProps {
   open: boolean;
@@ -23,8 +24,15 @@ export default function LogsSheet({
   const fetchLogs = async () => {
     setLoading(true);
     try {
+      const {
+        data: { session },
+      } = await getSupabaseBrowser().auth.getSession();
       const url = botId ? `/api/logs?botId=${botId}` : "/api/logs";
-      const res = await fetch(url);
+      const res = await fetch(url, {
+        headers: session?.access_token
+          ? { Authorization: `Bearer ${session.access_token}` }
+          : {},
+      });
       const data = await res.json();
       setLogs(data.logs ?? []);
     } finally {

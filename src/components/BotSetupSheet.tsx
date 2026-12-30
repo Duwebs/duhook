@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { X, KeyRound, RefreshCw, Eye, EyeOff } from "lucide-react";
+import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 interface BotSetupSheetProps {
   open: boolean;
@@ -41,9 +42,17 @@ export default function BotSetupSheet({
     setError(null);
 
     try {
+      const {
+        data: { session },
+      } = await getSupabaseBrowser().auth.getSession();
       const res = await fetch("/api/bots", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(session?.access_token
+            ? { Authorization: `Bearer ${session.access_token}` }
+            : {}),
+        },
         body: JSON.stringify({
           name,
           bot_token: botToken,

@@ -13,9 +13,12 @@ import {
   CheckCircle2,
   AlertTriangle,
   PauseCircle,
+  LogOut,
 } from "lucide-react";
 import BotSetupSheet from "./BotSetupSheet";
 import LogsSheet from "./LogsSheet";
+import AuthScreen from "./AuthScreen";
+import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import type { BotStatus } from "@/lib/supabase";
 
 interface BotItem {
@@ -36,6 +39,8 @@ interface WebhookCheckResult {
 }
 
 export default function Dashboard() {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
   const [bots, setBots] = useState<BotItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [dark, setDark] = useState(true);
@@ -56,10 +61,20 @@ export default function Dashboard() {
     setTimeout(() => setToast(null), 3500);
   };
 
+  const getAuthHeaders = async (): Promise<Record<string, string>> => {
+    const {
+      data: { session },
+    } = await getSupabaseBrowser().auth.getSession();
+    return session?.access_token
+      ? { Authorization: `Bearer ${session.access_token}` }
+      : {};
+  };
+
   const fetchBots = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/bots");
+      const headers = await getAuthHeaders();
+      const res = await fetch("/api/bots", { headers });
       const data = await res.json();
       setBots(data.bots ?? []);
     } finally {
@@ -68,7 +83,16 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
-    fetchBots();
+    const supabase = getSupabaseBrowser();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUserEmail(session?.user?.email ?? null);
+      setAuthChecked(true);
+      if (session) {
+        fetchBots();
+      } else {
+        setLoading(false);
+      }
+    });
   }, []);
 
   const toggleTheme = () => {
@@ -85,9 +109,10 @@ export default function Dashboard() {
     navigator.vibrate?.(12);
     setBusyBotId(botId);
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`/api/bots/${botId}/status`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders },
         body: JSON.stringify({ action }),
       });
       const data = await res.json();
@@ -109,7 +134,10 @@ export default function Dashboard() {
     navigator.vibrate?.(10);
     setBusyBotId(botId);
     try {
-      const res = await fetch(`/api/bots/${botId}/status`);
+      const authHeaders = await getAuthHeaders();
+      const res = await fetch(`/api/bots/${botId}/status`, {
+        headers: authHeaders,
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Status check failed");
       const info = data.telegram?.result ?? {};
@@ -128,25 +156,145 @@ export default function Dashboard() {
 
   const statusBadge = (status: BotStatus) => {
     if (status === "ACTIVE") {
-      return (
+      const handleSignOut = async () => {
+    navigator.vibrate?.(8);
+    await getSupabaseBrowser().auth.signOut();
+    setUserEmail(null);
+    setBots([]);
+  };
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black text-zinc-500 text-xs font-mono">
+        Checking session...
+      </div>
+    );
+  }
+
+  if (!userEmail) {
+    return (
+      <AuthScreen
+        onAuthenticated={() => {
+          getSupabaseBrowser()
+            .auth.getSession()
+            .then(({ data: { session } }) => {
+              setUserEmail(session?.user?.email ?? null);
+              fetchBots();
+            });
+        }}
+      />
+    );
+  }
+
+  return (
         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-emerald-400 border border-emerald-500/30">
           <CheckCircle2 className="w-3 h-3" /> ACTIVE
         </span>
       );
     }
     if (status === "ERROR") {
-      return (
+      const handleSignOut = async () => {
+    navigator.vibrate?.(8);
+    await getSupabaseBrowser().auth.signOut();
+    setUserEmail(null);
+    setBots([]);
+  };
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black text-zinc-500 text-xs font-mono">
+        Checking session...
+      </div>
+    );
+  }
+
+  if (!userEmail) {
+    return (
+      <AuthScreen
+        onAuthenticated={() => {
+          getSupabaseBrowser()
+            .auth.getSession()
+            .then(({ data: { session } }) => {
+              setUserEmail(session?.user?.email ?? null);
+              fetchBots();
+            });
+        }}
+      />
+    );
+  }
+
+  return (
         <span className="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-red-400 border border-red-500/30">
           <AlertTriangle className="w-3 h-3" /> ERROR
         </span>
       );
     }
+    const handleSignOut = async () => {
+    navigator.vibrate?.(8);
+    await getSupabaseBrowser().auth.signOut();
+    setUserEmail(null);
+    setBots([]);
+  };
+
+  if (!authChecked) {
     return (
+      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black text-zinc-500 text-xs font-mono">
+        Checking session...
+      </div>
+    );
+  }
+
+  if (!userEmail) {
+    return (
+      <AuthScreen
+        onAuthenticated={() => {
+          getSupabaseBrowser()
+            .auth.getSession()
+            .then(({ data: { session } }) => {
+              setUserEmail(session?.user?.email ?? null);
+              fetchBots();
+            });
+        }}
+      />
+    );
+  }
+
+  return (
       <span className="inline-flex items-center gap-1 rounded-full bg-zinc-500/15 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-zinc-400 border border-zinc-500/30">
         <PauseCircle className="w-3 h-3" /> PAUSED
       </span>
     );
   };
+
+  const handleSignOut = async () => {
+    navigator.vibrate?.(8);
+    await getSupabaseBrowser().auth.signOut();
+    setUserEmail(null);
+    setBots([]);
+  };
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black text-zinc-500 text-xs font-mono">
+        Checking session...
+      </div>
+    );
+  }
+
+  if (!userEmail) {
+    return (
+      <AuthScreen
+        onAuthenticated={() => {
+          getSupabaseBrowser()
+            .auth.getSession()
+            .then(({ data: { session } }) => {
+              setUserEmail(session?.user?.email ?? null);
+              fetchBots();
+            });
+        }}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen pb-24">
@@ -198,6 +346,16 @@ export default function Dashboard() {
               <Plus className="w-4 h-4" />
               Add Bot
             </button>
+
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="p-2 rounded-lg border border-zinc-200 dark:border-[#222222] hover:bg-zinc-100 dark:hover:bg-[#111111]"
+              aria-label="Sign out"
+              title={`Sign out (${userEmail})`}
+            >
+              <LogOut className="w-4 h-4 text-zinc-500" />
+            </button>
           </div>
         </div>
       </header>
@@ -231,7 +389,37 @@ export default function Dashboard() {
               const isBusy = busyBotId === bot.id;
               const checkInfo = statusMap[bot.id];
 
-              return (
+              const handleSignOut = async () => {
+    navigator.vibrate?.(8);
+    await getSupabaseBrowser().auth.signOut();
+    setUserEmail(null);
+    setBots([]);
+  };
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black text-zinc-500 text-xs font-mono">
+        Checking session...
+      </div>
+    );
+  }
+
+  if (!userEmail) {
+    return (
+      <AuthScreen
+        onAuthenticated={() => {
+          getSupabaseBrowser()
+            .auth.getSession()
+            .then(({ data: { session } }) => {
+              setUserEmail(session?.user?.email ?? null);
+              fetchBots();
+            });
+        }}
+      />
+    );
+  }
+
+  return (
                 <div
                   key={bot.id}
                   className="rounded-2xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-[#0a0a0a] p-4 flex flex-col justify-between gap-4"

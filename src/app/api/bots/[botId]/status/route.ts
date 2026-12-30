@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, BotRecord } from "@/lib/supabase";
 import { setWebhook, getWebhookInfo, deleteWebhook } from "@/lib/telegram";
+import { getAuthenticatedUser } from "@/lib/auth";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ botId: string }> }
 ) {
   try {
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { botId } = await context.params;
     const supabase = getSupabaseAdmin();
 
@@ -14,6 +20,7 @@ export async function GET(
       .from("bots")
       .select("*")
       .eq("id", botId)
+      .eq("user_id", user.id)
       .maybeSingle<BotRecord>();
 
     if (error || !bot) {
@@ -35,6 +42,11 @@ export async function POST(
   context: { params: Promise<{ botId: string }> }
 ) {
   try {
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { botId } = await context.params;
     const body = await request.json();
     const action = body.action as "set_webhook" | "delete_webhook";
@@ -44,6 +56,7 @@ export async function POST(
       .from("bots")
       .select("*")
       .eq("id", botId)
+      .eq("user_id", user.id)
       .maybeSingle<BotRecord>();
 
     if (error || !bot) {

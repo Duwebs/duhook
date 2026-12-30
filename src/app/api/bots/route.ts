@@ -1,12 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { getAuthenticatedUser } from "@/lib/auth";
 
-export async function GET() {
+const MAX_BOTS_PER_USER = 5;
+
+export async function GET(request: NextRequest) {
   try {
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const supabase = getSupabaseAdmin();
     const { data: bots, error } = await supabase
       .from("bots")
       .select("*")
+      .eq("user_id", user.id)
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -49,6 +58,11 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await request.json();
     const { name, bot_token, webhook_secret, target_handler } = body;
 
@@ -60,9 +74,22 @@ export async function POST(request: NextRequest) {
     }
 
     const supabase = getSupabaseAdmin();
+    const { count } = await supabase
+      .from("bots")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id);
+
+    if ((count ?? 0) >= MAX_BOTS_PER_USER) {
+      return NextResponse.json(
+        { error: `Free tier limit reached (max ${MAX_BOTS_PER_USER} bots per account).` },
+        { status: 403 }
+      );
+    }
+
     const { data, error } = await supabase
       .from("bots")
       .insert({
+        user_id: user.id,
         name: String(name).trim(),
         bot_token: String(bot_token).trim(),
         webhook_secret: String(webhook_secret).trim(),
