@@ -71,17 +71,30 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   return (
     <div className="min-h-screen flex items-center justify-center px-5 py-10 bg-black text-white">
       <div className="relative w-full max-w-sm">
-        {/* Diffused radial emerald ambient glow behind auth card */}
+        {/* Grounded radial emerald ambient glow behind auth card */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-16 -inset-x-10 h-64 z-0"
+          className="pointer-events-none absolute z-0"
           style={{
+            top: "-28px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            width: "115%",
+            height: "220px",
             background:
-              "radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.16), transparent 68%)",
-            filter: "blur(48px)",
+              "radial-gradient(ellipse at 50% 20%, rgba(16, 185, 129, 0.14), rgba(16, 185, 129, 0.04) 45%, transparent 72%)",
+            filter: "blur(44px)",
           }}
         />
-        <div className="relative z-10 w-full rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-7 shadow-2xl">
+        <div className="relative z-10 w-full rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-7 shadow-2xl overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px"
+            style={{
+              background:
+                "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent)",
+            }}
+          />
         <div className="mb-7">
           <div className="flex items-center gap-2.5">
             <img
