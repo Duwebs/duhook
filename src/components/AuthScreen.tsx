@@ -146,8 +146,8 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             width: "115%",
             height: "220px",
             background:
-              "radial-gradient(ellipse at 50% 20%, rgba(16, 185, 129, 0.14), rgba(16, 185, 129, 0.04) 45%, transparent 72%)",
-            filter: "blur(44px)",
+              "radial-gradient(ellipse at 50% 15%, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.03) 45%, transparent 70%)",
+            filter: "blur(40px)",
           }}
         />
         <div className="relative z-10 w-full rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-7 shadow-2xl overflow-hidden">
@@ -255,7 +255,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                     type="button"
                     disabled={isBusy}
                     onClick={handleForgotPassword}
-                    className="text-[11px] text-[#8E8E93] hover:text-white disabled:opacity-50 transition-colors"
+                    className="text-xs text-neutral-500 hover:text-neutral-400 disabled:opacity-50 transition-colors"
                   >
                     {loadingAction === "reset"
                       ? "Sending..."
@@ -264,7 +264,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 )}
               </div>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? "text" : "password"}
                   required
@@ -278,7 +278,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-white transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-400 transition-colors"
                   aria-label="Toggle password visibility"
                 >
                   {showPassword ? (
@@ -297,7 +297,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             >
               {loadingAction === "email" ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin text-black" />
                   <span>
                     {mode === "login" ? "Signing in..." : "Creating account..."}
                   </span>
@@ -331,7 +331,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               {loadingAction === "google" ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E5E5E5]" />
-                  <span>Redirecting...</span>
+                  <span>Connecting Google...</span>
                 </>
               ) : (
                 <>
@@ -357,7 +357,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               {loadingAction === "github" ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E5E5E5]" />
-                  <span>Redirecting...</span>
+                  <span>Connecting GitHub...</span>
                 </>
               ) : (
                 <>
@@ -378,29 +378,33 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         </div>
       </div>
 
-      <p className="mt-6 text-center text-[11px] text-[#71717A] leading-relaxed">
-        By continuing, you agree to our{" "}
-        <Link
-          href="/terms"
-          className="text-[#A1A1AA] hover:text-white underline underline-offset-4 transition-colors"
-        >
-          Terms
-        </Link>{" "}
-        and{" "}
-        <Link
-          href="/privacy"
-          className="text-[#A1A1AA] hover:text-white underline underline-offset-4 transition-colors"
-        >
-          Privacy Policy
-        </Link>
-        .{" "}
-        <a
-          href="mailto:respectosm@gmail.com"
-          className="text-[#A1A1AA] hover:text-white underline underline-offset-4 transition-colors"
-        >
-          Support
-        </a>
-      </p>
+      <div className="text-xs text-neutral-500 text-center mt-6 space-y-1">
+        <div>
+          By continuing, you agree to our{" "}
+          <Link
+            href="/terms"
+            className="text-neutral-400 no-underline hover:underline focus:underline transition-colors"
+          >
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link
+            href="/privacy"
+            className="text-neutral-400 no-underline hover:underline focus:underline transition-colors"
+          >
+            Privacy Policy
+          </Link>
+          .
+        </div>
+        <div>
+          <a
+            href="mailto:support@duhook.vercel.app"
+            className="text-neutral-500 no-underline hover:text-neutral-300 transition-colors"
+          >
+            Support
+          </a>
+        </div>
+      </div>
     </div>
   );
 }
