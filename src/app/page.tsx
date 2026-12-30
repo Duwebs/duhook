@@ -32,9 +32,6 @@ export default function LandingPage() {
             >
               Duhook
             </span>
-            <span className="rounded-full border border-white/[0.1] bg-[#0a0a0c] px-2 py-0.5 text-[10px] font-mono text-[#a1a4a5]">
-              v1.0
-            </span>
           </div>
 
           <div className="flex items-center gap-4">
@@ -317,8 +314,13 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-white/[0.06] py-6 text-center text-xs font-mono text-[#888e90]">
-        © {new Date().getFullYear()} Duhook · Zero-Cost Serverless Bot Hosting
+      <footer className="border-t border-white/[0.06] py-6 px-4">
+        <div className="max-w-5xl mx-auto flex items-center justify-between text-xs font-mono text-[#888e90]">
+          <span>© {new Date().getFullYear()} Duhook · Serverless Bot Hosting</span>
+          <span className="rounded-full border border-white/[0.1] bg-[#0a0a0c] px-2.5 py-0.5 text-[10px] text-[#a1a4a5]">
+            v1.1
+          </span>
+        </div>
       </footer>
     </div>
   );
