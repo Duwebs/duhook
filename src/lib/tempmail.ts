@@ -1,6 +1,23 @@
 import { getSupabaseAdmin } from "./supabase";
 
 const MAIL_TM_API = "https://api.mail.tm";
+const MAIL_TM_HEADERS = {
+  "Content-Type": "application/json",
+  Accept: "application/json",
+  "User-Agent": "duhook-tempmail-bot/1.0",
+};
+
+async function safeJson(res: Response, label: string) {
+  const text = await res.text();
+  if (!text) {
+    throw new Error(`${label} returned empty body (HTTP ${res.status})`);
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`${label} invalid JSON (HTTP ${res.status}): ${text.slice(0, 120)}`);
+  }
+}
 
 export interface TempMailSession {
   email: string;
@@ -54,8 +71,10 @@ export async function createTempMail(
   userId: number
 ): Promise<TempMailSession> {
   // 1. Get available domain
-  const domRes = await fetch(`${MAIL_TM_API}/domains`);
-  const domJson = await domRes.json();
+  const domRes = await fetch(`${MAIL_TM_API}/domains`, {
+    headers: MAIL_TM_HEADERS,
+  });
+  const domJson = await safeJson(domRes, "mail.tm /domains");
   const domains = domJson["hydra:member"] as Array<{ domain: string }> | undefined;
   const domain = domains?.[0]?.domain;
   if (!domain) {
@@ -68,23 +87,23 @@ export async function createTempMail(
   // 2. Create account
   const accRes = await fetch(`${MAIL_TM_API}/accounts`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: MAIL_TM_HEADERS,
     body: JSON.stringify({ address: email, password }),
   });
   if (!accRes.ok) {
     const errText = await accRes.text();
-    throw new Error(`Account creation failed: ${errText}`);
+    throw new Error(`Account creation failed (${accRes.status}): ${errText}`);
   }
 
   // 3. Get JWT token
   const tokRes = await fetch(`${MAIL_TM_API}/token`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: MAIL_TM_HEADERS,
     body: JSON.stringify({ address: email, password }),
   });
-  const tokJson = await tokRes.json();
+  const tokJson = await safeJson(tokRes, "mail.tm /token");
   if (!tokRes.ok || !tokJson.token) {
-    throw new Error("Failed to authenticate TempMail session.");
+    throw new Error(`Failed to authenticate TempMail session (${tokRes.status}).`);
   }
 
   const session: TempMailSession = {
