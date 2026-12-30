@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { deleteWebhook } from "@/lib/telegram";
 
 export const maxDuration = 60;
 
@@ -90,6 +91,7 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      await deleteWebhook(botToken, false).catch(() => null);
       const botId = make_bot_id_zip(botToken);
       const result = await callGradioApi("deploy_zip", [
         botId,
@@ -116,6 +118,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    await deleteWebhook(botToken, false).catch(() => null);
     const botId = makeBotId(repoUrl, botToken);
     const result = await callGradioApi("deploy", [
       botId,

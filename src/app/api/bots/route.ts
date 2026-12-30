@@ -86,6 +86,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const handler = String(target_handler || "default").trim();
     const { data, error } = await supabase
       .from("bots")
       .insert({
@@ -93,8 +94,8 @@ export async function POST(request: NextRequest) {
         name: String(name).trim(),
         bot_token: String(bot_token).trim(),
         webhook_secret: String(webhook_secret).trim(),
-        target_handler: String(target_handler || "default").trim(),
-        status: "PAUSED",
+        target_handler: handler,
+        status: handler === "github_runner" ? "ACTIVE" : "PAUSED",
       })
       .select()
       .single();

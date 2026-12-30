@@ -475,16 +475,18 @@ export default function Dashboard() {
 
                       {menuOpen && (
                         <div className="absolute right-0 bottom-11 z-20 w-44 rounded-xl border border-[#1F1F1F] bg-[#0A0A0A] p-1.5 shadow-2xl space-y-0.5">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleWebhookAction(bot.id, "set_webhook")
-                            }
-                            className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-white hover:bg-[#141414] text-left transition-colors"
-                          >
-                            <Webhook className="w-3.5 h-3.5 text-[#A1A1AA]" />
-                            Set Webhook
-                          </button>
+                          {bot.target_handler !== "github_runner" && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleWebhookAction(bot.id, "set_webhook")
+                              }
+                              className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-white hover:bg-[#141414] text-left transition-colors"
+                            >
+                              <Webhook className="w-3.5 h-3.5 text-[#A1A1AA]" />
+                              Set Webhook
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() =>

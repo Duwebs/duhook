@@ -64,6 +64,16 @@ export async function POST(
     }
 
     if (action === "set_webhook") {
+      if (bot.target_handler === "github_runner") {
+        return NextResponse.json(
+          {
+            error:
+              "Custom Runner bots run 24/7 via runner polling and do not need Set Webhook.",
+          },
+          { status: 400 }
+        );
+      }
+
       const baseUrl =
         process.env.BOT_WEBHOOK_BASE_URL ||
         request.headers.get("origin") ||
