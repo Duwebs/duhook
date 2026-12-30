@@ -19,6 +19,7 @@ import {
 import BotSetupSheet from "./BotSetupSheet";
 import LogsSheet from "./LogsSheet";
 import AuthScreen from "./AuthScreen";
+import DuhookMark from "./DuhookMark";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import type { BotStatus } from "@/lib/supabase";
 
@@ -253,14 +254,8 @@ export default function Dashboard() {
       <header className="sticky top-0 z-30 border-b border-[#1F1F1F] bg-black/85 backdrop-blur-xl">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/logo.svg"
-                alt="Duhook"
-                width={24}
-                height={24}
-                className="rounded-md"
-              />
+            <div className="flex items-center gap-2">
+              <DuhookMark size={28} />
               <h1
                 style={{ fontFamily: "var(--font-instrument-serif), serif" }}
                 className="text-2xl font-normal tracking-tight text-white"

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import { Lock, Mail, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
+import DuhookMark from "./DuhookMark";
 
 interface AuthScreenProps {
   onAuthenticated: () => void;
@@ -207,14 +208,8 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           />
 
           <div className="mb-7">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/logo.svg"
-                alt="Duhook"
-                width={26}
-                height={26}
-                className="rounded-lg"
-              />
+            <div className="flex items-center gap-2">
+              <DuhookMark size={30} />
               <h1
                 style={{ fontFamily: "var(--font-instrument-serif), serif" }}
                 className="text-3xl font-normal tracking-tight text-white"
