@@ -316,12 +316,47 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-white/[0.06] py-6 px-4">
-        <div className="max-w-5xl mx-auto flex items-center justify-between text-xs font-mono text-[#888e90]">
-          <span>© {new Date().getFullYear()} Duhook · Serverless Bot Hosting</span>
-          <span className="rounded-full border border-white/[0.1] bg-[#0a0a0c] px-2.5 py-0.5 text-[10px] text-[#a1a4a5]">
-            v1.1
-          </span>
+      <footer className="border-t border-white/[0.08] bg-black py-7 px-4">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#737373]">
+          <div className="flex items-center gap-2">
+            <DuhookMark size={20} />
+            <span>© {new Date().getFullYear()} Duhook · Serverless Bot Hosting</span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <Link
+              href="/terms"
+              className="text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
+            >
+              Terms of Service
+            </Link>
+            <Link
+              href="/privacy"
+              className="text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
+            >
+              Privacy Policy
+            </Link>
+            <a
+              href="mailto:openmailon@gmail.com"
+              className="inline-flex items-center gap-1.5 text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+              </svg>
+              <span>Support</span>
+            </a>
+          </div>
         </div>
       </footer>
     </div>
