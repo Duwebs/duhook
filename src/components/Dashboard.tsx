@@ -284,9 +284,6 @@ export default function Dashboard({
                 Duhook
               </h1>
             </div>
-            <p className="text-[11px] text-[#71717A] truncate mt-0.5">
-              {userEmail}
-            </p>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
