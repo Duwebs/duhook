@@ -139,11 +139,13 @@ export default function Dashboard() {
   };
 
   const handleDeleteBot = async (botId: string) => {
-    if (!confirm("Permanently delete this bot?")) return;
     setBusyBotId(botId);
     try {
       const supabase = getSupabaseBrowser();
-      await supabase.from("bots").delete().eq("id", botId);
+      const { error } = await supabase.from("bots").delete().eq("id", botId);
+      if (error) {
+        console.error("Delete failed:", error.message);
+      }
       await fetchBots();
     } finally {
       setBusyBotId(null);
