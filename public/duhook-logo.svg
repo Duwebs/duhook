@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
   <rect width="64" height="64" rx="14" fill="#000000"/>
   <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
-  <!-- Geometric D + Webhook Node -->
-  <path d="M20 18H32C40.8366 18 48 24.268 48 32C48 39.732 40.8366 46 32 46H20V18Z" stroke="#FCFDFF" stroke-width="4" stroke-linejoin="round"/>
-  <circle cx="32" cy="32" r="4.5" fill="#11FF99"/>
-  <path d="M36.5 32H47" stroke="#11FF99" stroke-width="3" stroke-linecap="round"/>
+  <line x1="30" y1="32" x2="47" y2="32" stroke="#10B981" stroke-width="3.5" stroke-linecap="butt"/>
+  <path d="M18 17.5H30C39.3888 17.5 47 23.9919 47 32C47 40.0081 39.3888 46.5 30 46.5H18V17.5Z" stroke="#FCFDFF" stroke-width="4.5" stroke-linejoin="round"/>
+  <circle cx="30" cy="32" r="5" fill="#10B981"/>
 </svg>

@@ -209,7 +209,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           <div className="mb-7">
             <div className="flex items-center gap-2.5">
               <img
-                src="/duhook-logo.svg"
+                src="/logo.svg"
                 alt="Duhook"
                 width={26}
                 height={26}

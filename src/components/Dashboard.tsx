@@ -255,7 +255,7 @@ export default function Dashboard() {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2.5">
               <img
-                src="/duhook-logo.svg"
+                src="/logo.svg"
                 alt="Duhook"
                 width={24}
                 height={24}

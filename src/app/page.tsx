@@ -27,7 +27,7 @@ export default function LandingPage() {
         <div className="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <img
-              src="/duhook-logo.svg"
+              src="/logo.svg"
               alt="Duhook Logo"
               width={28}
               height={28}

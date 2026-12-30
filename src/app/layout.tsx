@@ -34,7 +34,9 @@ export const metadata: Metadata = {
   description:
     "Host Telegram bots on serverless HTTP webhooks without a credit card. Manage tokens, verify secret headers, and inspect live delivery logs.",
   icons: {
-    icon: "/duhook-logo.svg",
+    icon: "/logo.svg",
+    shortcut: "/logo.svg",
+    apple: "/logo.svg",
   },
   openGraph: {
     title: "Duhook — Serverless Telegram Bot Hosting",
