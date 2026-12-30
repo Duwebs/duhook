@@ -54,6 +54,20 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
     }
   };
 
+  const handleOAuth = async (provider: "github" | "google") => {
+    navigator.vibrate?.(10);
+    setError(null);
+    const { error: oauthErr } = await getSupabaseBrowser().auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: window.location.origin,
+      },
+    });
+    if (oauthErr) {
+      setError(oauthErr.message);
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center px-4 bg-white dark:bg-black">
       <div className="w-full max-w-sm rounded-2xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-[#0a0a0a] p-6 shadow-2xl">
@@ -157,6 +171,29 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
+
+        <div className="my-5 flex items-center gap-3 text-[11px] font-mono text-zinc-500">
+          <div className="h-px flex-1 bg-zinc-200 dark:bg-[#222222]" />
+          <span>OR</span>
+          <div className="h-px flex-1 bg-zinc-200 dark:bg-[#222222]" />
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => handleOAuth("google")}
+            className="rounded-lg border border-zinc-300 dark:border-[#222222] bg-white dark:bg-black hover:bg-zinc-100 dark:hover:bg-[#161616] py-2.5 text-xs font-medium transition-colors"
+          >
+            Google
+          </button>
+          <button
+            type="button"
+            onClick={() => handleOAuth("github")}
+            className="rounded-lg border border-zinc-300 dark:border-[#222222] bg-white dark:bg-black hover:bg-zinc-100 dark:hover:bg-[#161616] py-2.5 text-xs font-medium transition-colors"
+          >
+            GitHub
+          </button>
+        </div>
       </div>
     </div>
   );
