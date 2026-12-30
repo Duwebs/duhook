@@ -16,6 +16,8 @@ import {
   LogOut,
   Copy,
   Check,
+  Heart,
+  X,
 } from "lucide-react";
 import BotSetupSheet from "./BotSetupSheet";
 import LogsSheet from "./LogsSheet";
@@ -57,6 +59,8 @@ export default function Dashboard() {
     {}
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [supportOpen, setSupportOpen] = useState(false);
+  const [supportCopied, setSupportCopied] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -370,6 +374,19 @@ export default function Dashboard() {
 
             <button
               type="button"
+              onClick={() => {
+                navigator.vibrate?.(8);
+                setSupportOpen(true);
+              }}
+              className="p-2 rounded-lg border border-zinc-200 dark:border-[#222222] hover:bg-zinc-100 dark:hover:bg-[#111111]"
+              aria-label="Support Duhook"
+              title="Support Duhook"
+            >
+              <Heart className="w-4 h-4 text-rose-400" />
+            </button>
+
+            <button
+              type="button"
               onClick={handleSignOut}
               className="p-2 rounded-lg border border-zinc-200 dark:border-[#222222] hover:bg-zinc-100 dark:hover:bg-[#111111]"
               aria-label="Sign out"
@@ -608,6 +625,65 @@ export default function Dashboard() {
         botName={logsTarget.botName}
         onClose={() => setLogsTarget({ open: false, botId: null })}
       />
+
+      {supportOpen && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm">
+          <div className="animate-sheet-up w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-zinc-200 dark:border-[#222222] bg-white dark:bg-[#0a0a0a] p-5 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-[#222222]">
+              <div className="flex items-center gap-2">
+                <Heart className="w-4 h-4 text-rose-400" />
+                <h2 className="font-display text-xl font-bold uppercase tracking-wide">
+                  Support Duhook
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSupportOpen(false)}
+                className="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-[#161616]"
+                aria-label="Close support modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
+              Duhook runs 100% free without ads. If it helps you host your
+              Telegram bots, you can support us with USDT (TRC20):
+            </p>
+
+            <div className="mt-4 rounded-xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-black p-3 space-y-2">
+              <div className="text-[10px] font-mono uppercase text-zinc-500">
+                USDT · TRC20 (Tron Network)
+              </div>
+              <div className="font-mono text-xs break-all text-zinc-800 dark:text-zinc-200">
+                TEGufmQCndSUmKNGTco4cw8nqdFkE1wSSX
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  navigator.vibrate?.(10);
+                  await navigator.clipboard?.writeText(
+                    "TEGufmQCndSUmKNGTco4cw8nqdFkE1wSSX"
+                  );
+                  setSupportCopied(true);
+                  setTimeout(() => setSupportCopied(false), 2000);
+                }}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-semibold py-2 text-xs transition-colors"
+              >
+                {supportCopied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" /> Address Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" /> Copy USDT (TRC20) Address
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
