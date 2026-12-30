@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X, KeyRound, RefreshCw, Eye, EyeOff } from "lucide-react";
+import { X, KeyRound, RefreshCw, Eye, EyeOff, ChevronDown, Check } from "lucide-react";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 interface BotSetupSheetProps {
@@ -22,6 +22,7 @@ export default function BotSetupSheet({
   const [showToken, setShowToken] = useState(false);
   const [secretToken, setSecretToken] = useState("");
   const [targetHandler, setTargetHandler] = useState("default");
+  const [handlerOpen, setHandlerOpen] = useState(false);
   const [runnerMode, setRunnerMode] = useState<"github" | "zip">("github");
   const [repoUrl, setRepoUrl] = useState("");
   const [zipFile, setZipFile] = useState<File | null>(null);
@@ -30,6 +31,22 @@ export default function BotSetupSheet({
   const [error, setError] = useState<string | null>(null);
 
   if (!open) return null;
+
+  const handlerOptions = [
+    { value: "default", label: "Default (/start, /help, /status)" },
+    ...(isAdmin
+      ? [
+          { value: "tempmail", label: "TempMailBot Handler" },
+          { value: "arguearena", label: "ArgueArenaBot Handler" },
+        ]
+      : []),
+    { value: "python_webhook", label: "Python Webhook (/api/webhook)" },
+    { value: "github_runner", label: "Custom Bot (GitHub / ZIP Runner)" },
+  ];
+
+  const activeHandlerLabel =
+    handlerOptions.find((o) => o.value === targetHandler)?.label ||
+    handlerOptions[0].label;
 
   const generateSecret = () => {
     navigator.vibrate?.(10);
@@ -129,36 +146,39 @@ export default function BotSetupSheet({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm">
-      <div className="animate-sheet-up w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-zinc-200 dark:border-[#222222] bg-white dark:bg-[#0a0a0a] p-5 shadow-2xl">
-        <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-[#222222]">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm">
+      <div className="animate-sheet-up w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-6 shadow-2xl">
+        <div className="flex items-start justify-between pb-4 border-b border-[#1F1F1F]">
           <div>
-            <h2 className="font-display text-2xl font-bold tracking-wide uppercase">
-              Connect Telegram Bot
+            <h2
+              style={{ fontFamily: "var(--font-inter), sans-serif" }}
+              className="text-lg font-semibold tracking-tight text-white"
+            >
+              Connect Telegram bot
             </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Zero-cost Vercel serverless webhook runtime
+            <p className="text-xs text-[#8E8E93] mt-0.5">
+              Serverless webhook or custom 24/7 runner
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-[#161616]"
+            className="p-2 -mr-1 rounded-xl text-[#8E8E93] hover:text-white hover:bg-[#141414] transition-colors"
             aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {error && (
-            <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-400 font-mono">
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
               Bot Name
             </label>
             <input
@@ -167,12 +187,12 @@ export default function BotSetupSheet({
               placeholder="e.g. TempMailBot"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-zinc-50 dark:bg-black px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-[#1F1F1F] bg-black px-3.5 py-2.5 text-sm text-white placeholder:text-[#52525B] focus:outline-none focus:border-[#3F3F46] transition-colors"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
               Bot Token (from @BotFather)
             </label>
             <div className="relative">
@@ -182,12 +202,12 @@ export default function BotSetupSheet({
                 placeholder="123456789:ABCdef..."
                 value={botToken}
                 onChange={(e) => setBotToken(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-zinc-50 dark:bg-black px-3 py-2.5 pr-10 text-sm font-mono focus:outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-[#1F1F1F] bg-black px-3.5 py-2.5 pr-10 text-sm font-mono text-white placeholder:text-[#52525B] focus:outline-none focus:border-[#3F3F46] transition-colors"
               />
               <button
                 type="button"
                 onClick={() => setShowToken((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-white transition-colors"
                 aria-label="Toggle token visibility"
               >
                 {showToken ? (
@@ -199,64 +219,90 @@ export default function BotSetupSheet({
             </div>
           </div>
 
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
-                Webhook Secret Token
-              </label>
-              <button
-                type="button"
-                onClick={generateSecret}
-                className="inline-flex items-center gap-1 text-xs text-emerald-500 hover:text-emerald-400 font-medium"
-              >
-                <RefreshCw className="w-3 h-3" />
-                Generate
-              </button>
+          {targetHandler !== "github_runner" && (
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-medium text-[#A1A1AA]">
+                  Webhook Secret Token
+                </label>
+                <button
+                  type="button"
+                  onClick={generateSecret}
+                  className="inline-flex items-center gap-1 text-[11px] text-[#A1A1AA] hover:text-white transition-colors"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                  Generate
+                </button>
+              </div>
+              <div className="relative">
+                <KeyRound className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  required
+                  placeholder="X-Telegram-Bot-Api-Secret-Token"
+                  value={secretToken}
+                  onChange={(e) => setSecretToken(e.target.value)}
+                  className="w-full rounded-xl border border-[#1F1F1F] bg-black pl-10 pr-3.5 py-2.5 text-xs font-mono text-white placeholder:text-[#52525B] focus:outline-none focus:border-[#3F3F46] transition-colors"
+                />
+              </div>
             </div>
-            <div className="relative">
-              <KeyRound className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                required
-                placeholder="X-Telegram-Bot-Api-Secret-Token"
-                value={secretToken}
-                onChange={(e) => setSecretToken(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-zinc-50 dark:bg-black pl-9 pr-3 py-2.5 text-xs font-mono focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-          </div>
+          )}
 
-          <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+          {/* Custom Mobile-Friendly Select */}
+          <div className="relative">
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
               Target Handler
             </label>
-            <select
-              value={targetHandler}
-              onChange={(e) => setTargetHandler(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-zinc-50 dark:bg-black px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
+            <button
+              type="button"
+              onClick={() => setHandlerOpen((v) => !v)}
+              className="w-full flex items-center justify-between rounded-xl border border-[#1F1F1F] bg-black px-3.5 py-2.5 text-sm text-white hover:border-[#2E2E32] transition-colors text-left"
             >
-              <option value="default">Default (/start, /help, /status)</option>
-              {isAdmin && (
-                <>
-                  <option value="tempmail">TempMailBot Handler</option>
-                  <option value="arguearena">ArgueArenaBot Handler</option>
-                </>
-              )}
-              <option value="python_webhook">Python Webhook (/api/webhook)</option>
-              <option value="github_runner">Custom Bot (GitHub / ZIP Runner)</option>
-            </select>
+              <span className="truncate">{activeHandlerLabel}</span>
+              <ChevronDown
+                className={`w-4 h-4 text-[#71717A] shrink-0 transition-transform duration-150 ${
+                  handlerOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {handlerOpen && (
+              <div className="mt-1.5 rounded-xl border border-[#1F1F1F] bg-[#0A0A0A] p-1.5 shadow-2xl space-y-0.5 transition-opacity duration-150">
+                {handlerOptions.map((opt) => {
+                  const selected = opt.value === targetHandler;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setTargetHandler(opt.value);
+                        setHandlerOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between rounded-lg px-3 py-2 text-xs text-left transition-colors ${
+                        selected
+                          ? "bg-[#1C1C1C] text-white font-medium"
+                          : "text-[#A1A1AA] hover:bg-[#141414] hover:text-white"
+                      }`}
+                    >
+                      <span className="truncate">{opt.label}</span>
+                      {selected && <Check className="w-3.5 h-3.5 text-white shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {targetHandler === "github_runner" && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-2 p-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-[#222222]">
+            <div className="space-y-3.5 pt-1">
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#141414] border border-[#1F1F1F]">
                 <button
                   type="button"
                   onClick={() => setRunnerMode("github")}
-                  className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
+                  className={`py-2 text-xs font-medium rounded-lg transition-colors ${
                     runnerMode === "github"
-                      ? "bg-emerald-500 text-black"
-                      : "text-zinc-500 hover:text-zinc-300"
+                      ? "bg-[#262626] text-white"
+                      : "text-[#8E8E93] hover:text-white"
                   }`}
                 >
                   GitHub URL
@@ -264,10 +310,10 @@ export default function BotSetupSheet({
                 <button
                   type="button"
                   onClick={() => setRunnerMode("zip")}
-                  className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
+                  className={`py-2 text-xs font-medium rounded-lg transition-colors ${
                     runnerMode === "zip"
-                      ? "bg-emerald-500 text-black"
-                      : "text-zinc-500 hover:text-zinc-300"
+                      ? "bg-[#262626] text-white"
+                      : "text-[#8E8E93] hover:text-white"
                   }`}
                 >
                   Upload ZIP
@@ -276,7 +322,7 @@ export default function BotSetupSheet({
 
               {runnerMode === "github" ? (
                 <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
                     GitHub Repo URL
                   </label>
                   <input
@@ -285,12 +331,12 @@ export default function BotSetupSheet({
                     placeholder="https://github.com/username/my-telegram-bot"
                     value={repoUrl}
                     onChange={(e) => setRepoUrl(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-zinc-50 dark:bg-black px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
+                    className="w-full rounded-xl border border-[#1F1F1F] bg-black px-3.5 py-2.5 text-sm text-white placeholder:text-[#52525B] focus:outline-none focus:border-[#3F3F46] transition-colors"
                   />
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
                     Bot Code (.zip)
                   </label>
                   <input
@@ -298,36 +344,37 @@ export default function BotSetupSheet({
                     accept=".zip"
                     required
                     onChange={(e) => setZipFile(e.target.files?.[0] || null)}
-                    className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-zinc-50 dark:bg-black px-3 py-2 text-xs file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:bg-emerald-500 file:text-black file:font-semibold"
+                    className="w-full rounded-xl border border-[#1F1F1F] bg-black px-3 py-2 text-xs text-[#A1A1AA] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#262626] file:text-white file:font-medium hover:file:bg-[#323232]"
                   />
                 </div>
               )}
+
               <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
                   Entry File
                 </label>
                 <input
                   type="text"
                   value={entryFile}
                   onChange={(e) => setEntryFile(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-zinc-50 dark:bg-black px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full rounded-xl border border-[#1F1F1F] bg-black px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-[#3F3F46] transition-colors"
                 />
               </div>
             </div>
           )}
 
-          <div className="pt-2 flex gap-2">
+          <div className="pt-3 flex gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-lg border border-zinc-300 dark:border-[#222222] py-2.5 text-sm font-medium hover:bg-zinc-100 dark:hover:bg-[#161616]"
+              className="flex-1 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] py-2.5 text-sm font-medium text-white transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black font-semibold py-2.5 text-sm transition-colors"
+              className="flex-1 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-50 text-black font-semibold py-2.5 text-sm transition-colors"
             >
               {saving ? "Saving..." : "Save Bot"}
             </button>

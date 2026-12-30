@@ -8,14 +8,13 @@ import {
   Trash2,
   Terminal,
   RefreshCw,
-  CheckCircle2,
-  AlertTriangle,
-  PauseCircle,
   LogOut,
   Copy,
   Check,
   Heart,
   X,
+  MoreHorizontal,
+  PauseCircle,
 } from "lucide-react";
 import BotSetupSheet from "./BotSetupSheet";
 import LogsSheet from "./LogsSheet";
@@ -52,6 +51,7 @@ export default function Dashboard() {
     botName?: string;
   }>({ open: false, botId: null });
   const [busyBotId, setBusyBotId] = useState<string | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [statusMap, setStatusMap] = useState<Record<string, WebhookCheckResult>>(
     {}
   );
@@ -105,6 +105,7 @@ export default function Dashboard() {
     action: "set_webhook" | "delete_webhook"
   ) => {
     navigator.vibrate?.(12);
+    setOpenMenuId(null);
     setBusyBotId(botId);
     try {
       const authHeaders = await getAuthHeaders();
@@ -129,12 +130,15 @@ export default function Dashboard() {
   };
 
   const handleDeleteBot = async (botId: string) => {
+    setOpenMenuId(null);
     setBusyBotId(botId);
     try {
       const supabase = getSupabaseBrowser();
       const { error } = await supabase.from("bots").delete().eq("id", botId);
       if (error) {
-        console.error("Delete failed:", error.message);
+        showToast(error.message);
+      } else {
+        showToast("Bot deleted");
       }
       await fetchBots();
     } finally {
@@ -166,147 +170,12 @@ export default function Dashboard() {
     }
   };
 
-  const statusBadge = (status: BotStatus) => {
-    if (status === "ACTIVE") {
-      const handleSignOut = async () => {
-    navigator.vibrate?.(8);
-    await getSupabaseBrowser().auth.signOut();
-    setUserEmail(null);
-    setBots([]);
-  };
-
-  if (!authChecked) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] dark:bg-black text-zinc-500 text-xs font-mono">
-        Checking session...
-      </div>
-    );
-  }
-
-  if (!userEmail) {
-    return (
-      <AuthScreen
-        onAuthenticated={() => {
-          getSupabaseBrowser()
-            .auth.getSession()
-            .then(({ data: { session } }) => {
-              setUserEmail(session?.user?.email ?? null);
-              fetchBots();
-            });
-        }}
-      />
-    );
-  }
-
-  return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-emerald-400 border border-emerald-500/30">
-          <CheckCircle2 className="w-3 h-3" /> ACTIVE
-        </span>
-      );
-    }
-    if (status === "ERROR") {
-      const handleSignOut = async () => {
-    navigator.vibrate?.(8);
-    await getSupabaseBrowser().auth.signOut();
-    setUserEmail(null);
-    setBots([]);
-  };
-
-  if (!authChecked) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] dark:bg-black text-zinc-500 text-xs font-mono">
-        Checking session...
-      </div>
-    );
-  }
-
-  if (!userEmail) {
-    return (
-      <AuthScreen
-        onAuthenticated={() => {
-          getSupabaseBrowser()
-            .auth.getSession()
-            .then(({ data: { session } }) => {
-              setUserEmail(session?.user?.email ?? null);
-              fetchBots();
-            });
-        }}
-      />
-    );
-  }
-
-  return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-red-400 border border-red-500/30">
-          <AlertTriangle className="w-3 h-3" /> ERROR
-        </span>
-      );
-    }
-    const handleSignOut = async () => {
-    navigator.vibrate?.(8);
-    await getSupabaseBrowser().auth.signOut();
-    setUserEmail(null);
-    setBots([]);
-  };
-
-  if (!authChecked) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] dark:bg-black text-zinc-500 text-xs font-mono">
-        Checking session...
-      </div>
-    );
-  }
-
-  if (!userEmail) {
-    return (
-      <AuthScreen
-        onAuthenticated={() => {
-          getSupabaseBrowser()
-            .auth.getSession()
-            .then(({ data: { session } }) => {
-              setUserEmail(session?.user?.email ?? null);
-              fetchBots();
-            });
-        }}
-      />
-    );
-  }
-
-  return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-zinc-500/15 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-zinc-400 border border-zinc-500/30">
-        <PauseCircle className="w-3 h-3" /> PAUSED
-      </span>
-    );
-  };
-
   const handleSignOut = async () => {
     navigator.vibrate?.(8);
     await getSupabaseBrowser().auth.signOut();
     setUserEmail(null);
     setBots([]);
   };
-
-  if (!authChecked) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] dark:bg-black text-zinc-500 text-xs font-mono">
-        Checking session...
-      </div>
-    );
-  }
-
-  if (!userEmail) {
-    return (
-      <AuthScreen
-        onAuthenticated={() => {
-          getSupabaseBrowser()
-            .auth.getSession()
-            .then(({ data: { session } }) => {
-              setUserEmail(session?.user?.email ?? null);
-              fetchBots();
-            });
-        }}
-      />
-    );
-  }
 
   const copyWebhookUrl = async (botId: string) => {
     navigator.vibrate?.(8);
@@ -317,132 +186,34 @@ export default function Dashboard() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const totalUpdatesToday = bots.reduce((sum, b) => sum + b.updates_today, 0);
-  const activeCount = bots.filter((b) => b.status === "ACTIVE").length;
-
-  return (
-    <div className="min-h-screen pb-24">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200 dark:border-[#222222] bg-[#f7f7f5]/85 dark:bg-black/85 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <h1
-                style={{ fontFamily: "var(--font-instrument-serif), serif" }}
-                className="text-2xl tracking-tight text-zinc-900 dark:text-[#fcfdff]"
-              >
-                Duhook
-              </h1>
-              <span className="hidden sm:inline-block rounded-full border border-white/[0.1] bg-[#0a0a0c] px-2 py-0.5 text-[10px] font-mono text-[#11ff99]">
-                CONSOLE
-              </span>
-            </div>
-            <p className="text-[11px] text-[#a1a4a5] font-mono truncate">
-              {userEmail}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() =>
-                setLogsTarget({ open: true, botId: null, botName: "All Bots" })
-              }
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-[#222222] p-2 sm:px-2.5 sm:py-2 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-[#111111]"
-              aria-label="View all logs"
-            >
-              <Terminal className="w-4 h-4 text-emerald-500" />
-              <span className="hidden sm:inline">Logs</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                navigator.vibrate?.(10);
-                setSetupOpen(true);
-              }}
-              className="inline-flex items-center gap-1 rounded-xl bg-zinc-900 dark:bg-[#fcfdff] hover:opacity-90 text-white dark:text-black font-semibold px-3 py-2 text-xs whitespace-nowrap transition-opacity"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Bot
-            </button>
-
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="p-2 rounded-lg border border-zinc-200 dark:border-[#222222] hover:bg-zinc-100 dark:hover:bg-[#111111]"
-              aria-label="Sign out"
-              title={`Sign out (${userEmail})`}
-            >
-              <LogOut className="w-4 h-4 text-zinc-500" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="max-w-5xl mx-auto px-4 pt-5">
-        {/* Summary Metrics Strip */}
-        <div className="grid grid-cols-3 gap-2.5 mb-5 font-mono">
-          <div className="rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-zinc-50 dark:bg-[#0a0a0c] p-3">
-            <div className="text-[10px] uppercase text-[#a1a4a5]">Active Bots</div>
-            <div className="text-lg font-bold mt-0.5">
-              {activeCount}{" "}
-              <span className="text-xs font-normal text-[#a1a4a5]">
-                / {bots.length}
-              </span>
-            </div>
-          </div>
-          <div className="rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-zinc-50 dark:bg-[#0a0a0c] p-3">
-            <div className="text-[10px] uppercase text-[#a1a4a5]">
-              Updates Today
-            </div>
-            <div className="text-lg font-bold mt-0.5">{totalUpdatesToday}</div>
-          </div>
-          <div className="rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-zinc-50 dark:bg-[#0a0a0c] p-3">
-            <div className="text-[10px] uppercase text-[#a1a4a5]">Runtime</div>
-            <div className="text-[11px] font-semibold text-[#11ff99] mt-1.5 whitespace-nowrap">
-              ● Operational
-            </div>
-          </div>
-        </div>
-        {toast && (
-          <div className="mb-4 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-mono text-emerald-400">
-            {toast}
-          </div>
-        )}
-
-        {loading ? (
-          <div className="flex items-center justify-center py-20 text-zinc-500 gap-2 text-sm font-mono">
-            <RefreshCw className="w-4 h-4 animate-spin" />
-            Loading bots from Supabase...
-          </div>
-        ) : bots.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-zinc-300 dark:border-[#222222] p-10 text-center">
-            <p className="font-display text-xl uppercase tracking-wide">
-              No Bots Connected
-            </p>
-            <p className="mt-1 text-xs text-zinc-500">
-              Tap &ldquo;Add Bot&rdquo; to register your first serverless
-              Telegram webhook.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {bots.map((bot) => {
-              const isBusy = busyBotId === bot.id;
-              const checkInfo = statusMap[bot.id];
-
-              const handleSignOut = async () => {
-    navigator.vibrate?.(8);
-    await getSupabaseBrowser().auth.signOut();
-    setUserEmail(null);
-    setBots([]);
+  const statusPill = (status: BotStatus) => {
+    if (status === "ACTIVE") {
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1F1F1F] bg-[#141414] px-2.5 py-0.5 text-[11px] font-medium text-zinc-200">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+          Active
+        </span>
+      );
+    }
+    if (status === "ERROR") {
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-[11px] font-medium text-red-300">
+          <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+          Error
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1F1F1F] bg-[#141414] px-2.5 py-0.5 text-[11px] font-medium text-[#8E8E93]">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#52525B]" />
+        Paused
+      </span>
+    );
   };
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] dark:bg-black text-zinc-500 text-xs font-mono">
+      <div className="min-h-screen flex items-center justify-center bg-black text-[#8E8E93] text-xs">
         Checking session...
       </div>
     );
@@ -463,111 +234,197 @@ export default function Dashboard() {
     );
   }
 
+  const totalUpdatesToday = bots.reduce((sum, b) => sum + b.updates_today, 0);
+  const activeCount = bots.filter((b) => b.status === "ACTIVE").length;
+
   return (
+    <div className="min-h-screen bg-black text-white pb-24">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-[#1F1F1F] bg-black/85 backdrop-blur-xl">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/duhook-logo.svg"
+                alt="Duhook"
+                width={24}
+                height={24}
+                className="rounded-md"
+              />
+              <h1
+                style={{ fontFamily: "var(--font-instrument-serif), serif" }}
+                className="text-2xl font-normal tracking-tight text-white"
+              >
+                Duhook
+              </h1>
+            </div>
+            <p className="text-[11px] text-[#71717A] truncate mt-0.5">
+              {userEmail}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() =>
+                setLogsTarget({ open: true, botId: null, botName: "All Bots" })
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] px-3 py-2 text-xs font-medium text-white transition-colors"
+              aria-label="View all logs"
+            >
+              <Terminal className="w-3.5 h-3.5 text-[#A1A1AA]" />
+              <span className="hidden sm:inline">Logs</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                navigator.vibrate?.(10);
+                setSetupOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-zinc-200 text-black font-semibold px-3.5 py-2 text-xs whitespace-nowrap transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Add Bot
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="p-2 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] text-[#A1A1AA] hover:text-white transition-colors"
+              aria-label="Sign out"
+              title={`Sign out (${userEmail})`}
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+        {/* Summary Metrics Strip */}
+        <div className="grid grid-cols-3 gap-3">
+          <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-4">
+            <div className="text-[11px] text-[#8E8E93]">Active Bots</div>
+            <div className="text-lg font-semibold mt-1 text-white">
+              {activeCount} <span className="text-[#52525B] font-normal">/ {bots.length}</span>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-4">
+            <div className="text-[11px] text-[#8E8E93]">Updates Today</div>
+            <div className="text-lg font-semibold mt-1 text-white">
+              {totalUpdatesToday}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-4">
+            <div className="text-[11px] text-[#8E8E93]">Runtime</div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-200 mt-2 whitespace-nowrap">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+              Operational
+            </div>
+          </div>
+        </div>
+
+        {toast && (
+          <div className="rounded-xl border border-[#262626] bg-[#141414] px-4 py-2.5 text-xs text-zinc-200 flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
+            <span>{toast}</span>
+          </div>
+        )}
+
+        {loading ? (
+          <div className="flex items-center justify-center py-20 text-[#8E8E93] gap-2 text-xs">
+            <RefreshCw className="w-4 h-4 animate-spin" />
+            Loading bots...
+          </div>
+        ) : bots.length === 0 ? (
+          <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-12 text-center">
+            <p
+              style={{ fontFamily: "var(--font-instrument-serif), serif" }}
+              className="text-2xl text-white"
+            >
+              No bots connected
+            </p>
+            <p className="mt-1.5 text-xs text-[#8E8E93]">
+              Tap &ldquo;Add Bot&rdquo; to connect a serverless webhook or custom runner.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {bots.map((bot) => {
+              const isBusy = busyBotId === bot.id;
+              const checkInfo = statusMap[bot.id];
+              const menuOpen = openMenuId === bot.id;
+
+              return (
                 <div
                   key={bot.id}
-                  className="rounded-2xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-[#0a0a0a] p-4 flex flex-col justify-between gap-4"
+                  className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-5 flex flex-col justify-between gap-4 relative"
                 >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-[#fcfdff]">
+                  <div className="space-y-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h2
+                          style={{ fontFamily: "var(--font-inter), sans-serif" }}
+                          className="text-base font-semibold tracking-tight text-white truncate"
+                        >
                           {bot.name}
                         </h2>
-                        <p className="text-xs font-mono text-[#a1a4a5]">
+                        <p className="text-xs font-mono text-[#71717A] mt-0.5 truncate">
                           {bot.bot_token_masked} · {bot.target_handler}
                         </p>
                       </div>
-                      {statusBadge(bot.status)}
+                      {statusPill(bot.status)}
                     </div>
 
-                    <div className="mt-4 grid grid-cols-2 gap-2 text-xs font-mono">
-                      <div className="rounded-lg border border-zinc-200 dark:border-[#222222] bg-white dark:bg-black p-2.5">
-                        <div className="text-zinc-500 text-[10px] uppercase">
-                          Updates Today
-                        </div>
-                        <div className="text-base font-bold mt-0.5">
-                          {bot.updates_today}
-                        </div>
-                      </div>
-                      <div className="rounded-lg border border-zinc-200 dark:border-[#222222] bg-white dark:bg-black p-2.5">
-                        <div className="text-zinc-500 text-[10px] uppercase">
-                          Last Ping
-                        </div>
-                        <div className="text-xs mt-1 truncate">
+                    {/* Clean inline stats */}
+                    <div className="text-xs text-[#8E8E93] flex items-center gap-1.5 flex-wrap">
+                      <span>{bot.updates_today} updates today</span>
+                      <span className="text-[#3F3F46]">·</span>
+                      <span>
+                        Last ping{" "}
+                        <span className="font-mono text-[#A1A1AA]">
                           {bot.last_ping_at
                             ? new Date(bot.last_ping_at).toLocaleTimeString()
                             : "Never"}
-                        </div>
-                      </div>
+                        </span>
+                      </span>
                     </div>
 
+                    {/* Compact single-line webhook URL pill */}
                     <button
                       type="button"
                       onClick={() => copyWebhookUrl(bot.id)}
-                      className="mt-2 w-full flex items-center justify-between gap-2 rounded-lg border border-zinc-200 dark:border-[#222222] bg-white dark:bg-black px-2.5 py-1.5 text-[11px] font-mono text-zinc-500 hover:text-zinc-300 transition-colors"
+                      className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#1F1F1F] bg-black px-3 py-2 text-[11px] font-mono text-[#8E8E93] hover:text-white hover:border-[#2E2E32] transition-colors"
                     >
-                      <span className="truncate">
-                        /api/webhook/{bot.id}
-                      </span>
+                      <span className="truncate">/api/webhook/{bot.id}</span>
                       {copiedId === bot.id ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        <Check className="w-3.5 h-3.5 text-white shrink-0" />
                       ) : (
                         <Copy className="w-3.5 h-3.5 shrink-0" />
                       )}
                     </button>
 
                     {checkInfo && (
-                      <div className="mt-2 rounded-lg border border-zinc-200 dark:border-[#222222] bg-white dark:bg-black p-2.5 text-[11px] font-mono space-y-1">
+                      <div className="rounded-xl border border-[#1F1F1F] bg-black px-3 py-2 text-[11px] font-mono text-[#A1A1AA] space-y-1">
                         <div>
                           Pending:{" "}
-                          <span className="text-emerald-400">
+                          <span className="text-white">
                             {checkInfo.pending_update_count ?? 0}
                           </span>
                         </div>
                         {checkInfo.last_error_message && (
                           <div className="text-red-400 truncate">
-                            Last Error: {checkInfo.last_error_message}
+                            Error: {checkInfo.last_error_message}
                           </div>
                         )}
                       </div>
                     )}
                   </div>
 
-                  {/* One-click Webhook Controls */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-zinc-200 dark:border-[#222222]">
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => handleWebhookAction(bot.id, "set_webhook")}
-                      className="inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 py-2 text-xs font-medium disabled:opacity-50"
-                    >
-                      <Webhook className="w-3.5 h-3.5" />
-                      Set
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => handleCheckStatus(bot.id)}
-                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-zinc-300 dark:border-[#222222] hover:bg-zinc-100 dark:hover:bg-[#161616] py-2 text-xs font-medium disabled:opacity-50"
-                    >
-                      <Activity className="w-3.5 h-3.5" />
-                      Check
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() =>
-                        handleWebhookAction(bot.id, "delete_webhook")
-                      }
-                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-zinc-300 dark:border-[#222222] hover:bg-red-500/10 hover:text-red-400 py-2 text-xs font-medium disabled:opacity-50"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      Pause
-                    </button>
-
+                  {/* Single-row card actions: Logs, Check, and ⋯ overflow */}
+                  <div className="flex items-center gap-2 pt-3 border-t border-[#1F1F1F] relative">
                     <button
                       type="button"
                       onClick={() => {
@@ -578,21 +435,69 @@ export default function Dashboard() {
                           botName: bot.name,
                         });
                       }}
-                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-zinc-300 dark:border-[#222222] hover:bg-zinc-100 dark:hover:bg-[#161616] py-2 text-xs font-medium"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] py-2 text-xs font-medium text-white transition-colors"
                     >
-                      <Terminal className="w-3.5 h-3.5" />
+                      <Terminal className="w-3.5 h-3.5 text-[#A1A1AA]" />
                       Logs
                     </button>
 
                     <button
                       type="button"
                       disabled={isBusy}
-                      onClick={() => handleDeleteBot(bot.id)}
-                      className="col-span-2 inline-flex items-center justify-center gap-1 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 py-2 text-xs font-medium disabled:opacity-50"
+                      onClick={() => handleCheckStatus(bot.id)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] py-2 text-xs font-medium text-white disabled:opacity-50 transition-colors"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      Delete Permanently
+                      <Activity className="w-3.5 h-3.5 text-[#A1A1AA]" />
+                      Check
                     </button>
+
+                    <div className="relative">
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() =>
+                          setOpenMenuId(menuOpen ? null : bot.id)
+                        }
+                        className="inline-flex items-center justify-center rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] p-2 text-[#A1A1AA] hover:text-white disabled:opacity-50 transition-colors"
+                        aria-label="More actions"
+                      >
+                        <MoreHorizontal className="w-4 h-4" />
+                      </button>
+
+                      {menuOpen && (
+                        <div className="absolute right-0 bottom-11 z-20 w-44 rounded-xl border border-[#1F1F1F] bg-[#0A0A0A] p-1.5 shadow-2xl space-y-0.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleWebhookAction(bot.id, "set_webhook")
+                            }
+                            className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-white hover:bg-[#141414] text-left transition-colors"
+                          >
+                            <Webhook className="w-3.5 h-3.5 text-[#A1A1AA]" />
+                            Set Webhook
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleWebhookAction(bot.id, "delete_webhook")
+                            }
+                            className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-white hover:bg-[#141414] text-left transition-colors"
+                          >
+                            <PauseCircle className="w-3.5 h-3.5 text-[#A1A1AA]" />
+                            Pause
+                          </button>
+                          <div className="my-1 h-px bg-[#1F1F1F]" />
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteBot(bot.id)}
+                            className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-red-400 hover:bg-red-500/10 text-left transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            Delete
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
@@ -618,9 +523,9 @@ export default function Dashboard() {
         onClose={() => setLogsTarget({ open: false, botId: null })}
       />
 
-      <footer className="max-w-5xl mx-auto px-4 pt-6 pb-8 mt-6 space-y-4">
-        <div className="rounded-xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-[#0a0a0a] p-3.5 flex items-center justify-between gap-3">
-          <div className="text-xs text-zinc-600 dark:text-zinc-400">
+      <footer className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-10 mt-6 space-y-4">
+        <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-4 flex items-center justify-between gap-3">
+          <div className="text-xs text-[#8E8E93]">
             Enjoying free bot hosting?
           </div>
           <button
@@ -629,53 +534,53 @@ export default function Dashboard() {
               navigator.vibrate?.(8);
               setSupportOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-1.5 text-xs font-medium text-rose-400 whitespace-nowrap transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] px-3.5 py-2 text-xs font-medium text-white whitespace-nowrap transition-colors"
           >
-            <Heart className="w-3.5 h-3.5" />
+            <Heart className="w-3.5 h-3.5 text-[#A1A1AA]" />
             Support (Crypto)
           </button>
         </div>
-        <div className="text-center text-[11px] font-mono text-zinc-500">
-          © {new Date().getFullYear()} Duhook · Zero-Cost Serverless
+        <div className="text-center text-[11px] text-[#52525B]">
+          © {new Date().getFullYear()} Duhook
         </div>
       </footer>
 
       {supportOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm">
-          <div className="animate-sheet-up w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-zinc-200 dark:border-[#222222] bg-white dark:bg-[#0a0a0a] p-5 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-[#222222]">
-              <div className="flex items-center gap-2">
-                <Heart className="w-4 h-4 text-rose-400" />
-                <h2 className="font-display text-xl font-bold uppercase tracking-wide">
-                  Support Duhook
-                </h2>
-              </div>
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm">
+          <div className="animate-sheet-up w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-4 border-b border-[#1F1F1F]">
+              <h2
+                style={{ fontFamily: "var(--font-inter), sans-serif" }}
+                className="text-base font-semibold tracking-tight text-white"
+              >
+                Support Duhook
+              </h2>
               <button
                 type="button"
                 onClick={() => setSupportOpen(false)}
-                className="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-[#161616]"
+                className="p-2 -mr-1 rounded-xl text-[#8E8E93] hover:text-white hover:bg-[#141414] transition-colors"
                 aria-label="Close support modal"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
-              Duhook runs 100% free without ads. If it helps you host your
-              Telegram bots, you can support us with crypto:
+            <p className="mt-4 text-xs text-[#8E8E93] leading-relaxed">
+              Duhook runs free without ads. If it helps you host your Telegram
+              bots, you can support us with crypto:
             </p>
 
-            <div className="mt-3 grid grid-cols-2 gap-1 p-1 rounded-lg bg-zinc-100 dark:bg-black border border-zinc-200 dark:border-[#222222] text-xs font-medium">
+            <div className="mt-4 grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#141414] border border-[#1F1F1F] text-xs font-medium">
               <button
                 type="button"
                 onClick={() => {
                   setSupportCoin("usdt");
                   setSupportCopied(false);
                 }}
-                className={`py-1.5 rounded-md transition-colors ${
+                className={`py-2 rounded-lg transition-colors ${
                   supportCoin === "usdt"
-                    ? "bg-white dark:bg-[#161616] text-zinc-900 dark:text-white shadow-sm"
-                    : "text-zinc-500"
+                    ? "bg-[#262626] text-white"
+                    : "text-[#8E8E93] hover:text-white"
                 }`}
               >
                 USDT / TRX
@@ -686,10 +591,10 @@ export default function Dashboard() {
                   setSupportCoin("ltc");
                   setSupportCopied(false);
                 }}
-                className={`py-1.5 rounded-md transition-colors ${
+                className={`py-2 rounded-lg transition-colors ${
                   supportCoin === "ltc"
-                    ? "bg-white dark:bg-[#161616] text-zinc-900 dark:text-white shadow-sm"
-                    : "text-zinc-500"
+                    ? "bg-[#262626] text-white"
+                    : "text-[#8E8E93] hover:text-white"
                 }`}
               >
                 Litecoin (LTC)
@@ -707,7 +612,7 @@ export default function Dashboard() {
                   : "Litecoin (LTC) · Native SegWit";
 
               return (
-                <div className="mt-3 rounded-xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-black p-3 space-y-3">
+                <div className="mt-4 rounded-2xl border border-[#1F1F1F] bg-black p-4 space-y-3">
                   <div className="flex justify-center">
                     <img
                       src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
@@ -716,13 +621,13 @@ export default function Dashboard() {
                       alt={`${activeLabel} QR Code`}
                       width={160}
                       height={160}
-                      className="rounded-lg bg-white p-1.5"
+                      className="rounded-xl bg-white p-1.5"
                     />
                   </div>
-                  <div className="text-[10px] font-mono uppercase text-zinc-500">
+                  <div className="text-[11px] text-[#8E8E93]">
                     {activeLabel}
                   </div>
-                  <div className="font-mono text-xs break-all text-zinc-800 dark:text-zinc-200">
+                  <div className="font-mono text-xs break-all text-zinc-200">
                     {activeAddress}
                   </div>
                   <button
@@ -733,11 +638,11 @@ export default function Dashboard() {
                       setSupportCopied(true);
                       setTimeout(() => setSupportCopied(false), 2000);
                     }}
-                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-semibold py-2 text-xs transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-white hover:bg-zinc-200 text-black font-semibold py-2.5 text-xs transition-colors"
                   >
                     {supportCopied ? (
                       <>
-                        <Check className="w-3.5 h-3.5" /> Address Copied!
+                        <Check className="w-3.5 h-3.5" /> Address Copied
                       </>
                     ) : (
                       <>

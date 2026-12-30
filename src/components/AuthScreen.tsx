@@ -35,7 +35,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           onAuthenticated();
         } else {
           setMessage(
-            "Account created! Check your email to confirm, or sign in."
+            "Account created. Check your email to confirm, or sign in."
           );
           setMode("login");
         }
@@ -69,34 +69,43 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-[#f7f7f5] dark:bg-black">
-      <div className="w-full max-w-sm rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-[#fcfcfa] dark:bg-[#0a0a0c] p-6 shadow-2xl">
-        <div className="mb-6">
-          <h1
-            style={{ fontFamily: "var(--font-instrument-serif), serif" }}
-            className="text-4xl font-normal tracking-tight text-zinc-900 dark:text-[#fcfdff]"
-          >
-            Duhook
-          </h1>
-          <p className="text-xs font-mono text-[#a1a4a5] mt-1">
-            Zero-Cost Serverless Bot Control Plane
+    <div className="min-h-screen flex items-center justify-center px-5 py-10 bg-black text-white">
+      <div className="w-full max-w-sm rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-7 shadow-2xl">
+        <div className="mb-7">
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/duhook-logo.svg"
+              alt="Duhook"
+              width={26}
+              height={26}
+              className="rounded-lg"
+            />
+            <h1
+              style={{ fontFamily: "var(--font-instrument-serif), serif" }}
+              className="text-3xl font-normal tracking-tight text-white"
+            >
+              Duhook
+            </h1>
+          </div>
+          <p className="text-xs text-[#8E8E93] mt-2">
+            Serverless Telegram bot &amp; webhook control plane.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-zinc-200/70 dark:bg-black border border-zinc-200 dark:border-[#222222] mb-5 text-xs font-medium">
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#141414] border border-[#1F1F1F] mb-6 text-xs font-medium">
           <button
             type="button"
             onClick={() => {
               setMode("login");
               setError(null);
             }}
-            className={`py-2 rounded-md transition-colors ${
+            className={`py-2 rounded-lg transition-colors ${
               mode === "login"
-                ? "bg-white dark:bg-[#161616] text-zinc-900 dark:text-white shadow-sm"
-                : "text-zinc-500"
+                ? "bg-[#262626] text-white"
+                : "text-[#8E8E93] hover:text-white"
             }`}
           >
-            Login
+            Sign in
           </button>
           <button
             type="button"
@@ -104,51 +113,52 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               setMode("signup");
               setError(null);
             }}
-            className={`py-2 rounded-md transition-colors ${
+            className={`py-2 rounded-lg transition-colors ${
               mode === "signup"
-                ? "bg-white dark:bg-[#161616] text-zinc-900 dark:text-white shadow-sm"
-                : "text-zinc-500"
+                ? "bg-[#262626] text-white"
+                : "text-[#8E8E93] hover:text-white"
             }`}
           >
-            Sign Up
+            Create account
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-400 font-mono">
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
               {error}
             </div>
           )}
           {message && (
-            <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-400 font-mono">
-              {message}
+            <div className="rounded-xl border border-[#262626] bg-[#141414] px-3.5 py-2.5 text-xs text-zinc-200 flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
+              <span>{message}</span>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
               Email
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="email"
                 required
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-white dark:bg-black pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-[#1F1F1F] bg-black pl-10 pr-3.5 py-2.5 text-sm text-white placeholder:text-[#52525B] focus:outline-none focus:border-[#3F3F46] transition-colors"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
               Password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
                 required
@@ -156,7 +166,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-white dark:bg-black pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-[#1F1F1F] bg-black pl-10 pr-3.5 py-2.5 text-sm text-white placeholder:text-[#52525B] focus:outline-none focus:border-[#3F3F46] transition-colors"
               />
             </div>
           </div>
@@ -164,35 +174,35 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#fcfdff] hover:bg-zinc-200 disabled:opacity-50 text-black font-semibold py-2.5 text-sm transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-50 text-black font-semibold py-2.5 text-sm transition-colors mt-1"
           >
             {loading
               ? "Please wait..."
               : mode === "login"
-              ? "Login to Dashboard"
-              : "Create Free Account"}
+              ? "Continue to Dashboard"
+              : "Create Account"}
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
-        <div className="my-5 flex items-center gap-3 text-[11px] font-mono text-zinc-500">
-          <div className="h-px flex-1 bg-zinc-200 dark:bg-[#222222]" />
-          <span>OR</span>
-          <div className="h-px flex-1 bg-zinc-200 dark:bg-[#222222]" />
+        <div className="my-6 flex items-center gap-3 text-[11px] text-[#52525B]">
+          <div className="h-px flex-1 bg-[#1F1F1F]" />
+          <span>or</span>
+          <div className="h-px flex-1 bg-[#1F1F1F]" />
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={() => handleOAuth("google")}
-            className="rounded-lg border border-zinc-300 dark:border-[#222222] bg-white dark:bg-black hover:bg-zinc-100 dark:hover:bg-[#161616] py-2.5 text-xs font-medium transition-colors"
+            className="rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] py-2.5 text-xs font-medium text-white transition-colors"
           >
             Google
           </button>
           <button
             type="button"
             onClick={() => handleOAuth("github")}
-            className="rounded-lg border border-zinc-300 dark:border-[#222222] bg-white dark:bg-black hover:bg-zinc-100 dark:hover:bg-[#161616] py-2.5 text-xs font-medium transition-colors"
+            className="rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] py-2.5 text-xs font-medium text-white transition-colors"
           >
             GitHub
           </button>

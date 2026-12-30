@@ -49,17 +49,20 @@ export default function LogsSheet({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm">
-      <div className="animate-sheet-up w-full sm:max-w-2xl max-h-[85vh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-zinc-200 dark:border-[#222222] bg-white dark:bg-[#0a0a0a] shadow-2xl">
-        <div className="flex items-center justify-between p-4 border-b border-zinc-200 dark:border-[#222222]">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm">
+      <div className="animate-sheet-up w-full sm:max-w-2xl max-h-[85vh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] shadow-2xl">
+        <div className="flex items-center justify-between p-5 border-b border-[#1F1F1F]">
           <div className="flex items-center gap-2.5">
-            <Terminal className="w-5 h-5 text-emerald-500" />
+            <Terminal className="w-4 h-4 text-[#A1A1AA]" />
             <div>
-              <h2 className="font-display text-xl font-bold uppercase tracking-wide">
+              <h2
+                style={{ fontFamily: "var(--font-inter), sans-serif" }}
+                className="text-base font-semibold tracking-tight text-white"
+              >
                 Webhook Event Logs {botName ? `· ${botName}` : ""}
               </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Live feed from Supabase `webhook_logs`
+              <p className="text-xs text-[#8E8E93]">
+                Live feed from Supabase webhook_logs
               </p>
             </div>
           </div>
@@ -71,7 +74,7 @@ export default function LogsSheet({
                 navigator.vibrate?.(8);
                 fetchLogs();
               }}
-              className="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-[#161616]"
+              className="p-2 rounded-xl text-[#8E8E93] hover:text-white hover:bg-[#141414] transition-colors"
               aria-label="Refresh logs"
             >
               <RefreshCw
@@ -81,10 +84,10 @@ export default function LogsSheet({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-[#161616]"
+              className="p-2 rounded-xl text-[#8E8E93] hover:text-white hover:bg-[#141414] transition-colors"
               aria-label="Close logs"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
