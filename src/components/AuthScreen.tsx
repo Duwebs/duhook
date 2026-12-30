@@ -69,17 +69,19 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-5 py-10 bg-black text-white relative overflow-hidden">
-      {/* Subtle diffused emerald ambient glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] blur-3xl"
-        style={{
-          background:
-            "radial-gradient(ellipse 65% 55% at 50% 0%, rgba(16, 185, 129, 0.08), transparent 75%)",
-        }}
-      />
-      <div className="relative z-10 w-full max-w-sm rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-7 shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center px-5 py-10 bg-black text-white">
+      <div className="relative w-full max-w-sm">
+        {/* Diffused radial emerald ambient glow behind auth card */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -inset-x-10 h-64 z-0"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.16), transparent 68%)",
+            filter: "blur(48px)",
+          }}
+        />
+        <div className="relative z-10 w-full rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-7 shadow-2xl">
         <div className="mb-7">
           <div className="flex items-center gap-2.5">
             <img
@@ -234,6 +236,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             GitHub
           </button>
         </div>
+      </div>
       </div>
     </div>
   );
