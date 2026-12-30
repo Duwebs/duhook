@@ -60,7 +60,7 @@ export default function LandingPage() {
 
       <main className="relative max-w-5xl mx-auto px-4 pt-16 sm:pt-24 pb-24">
         {/* Centered Hero */}
-        <div className="text-center max-w-3xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto animate-fade-up">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#0a0a0c] px-3.5 py-1 text-[11px] font-mono text-[#a1a4a5] mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-[#11ff99]" />
             Serverless Telegram Webhooks
@@ -84,14 +84,14 @@ export default function LandingPage() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#fcfdff] hover:bg-zinc-200 text-black font-semibold px-6 py-3 text-sm transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#fcfdff] hover:bg-zinc-200 active:scale-[0.98] text-black font-semibold px-6 py-3 text-sm transition-all"
             >
               Start Hosting Free
               <ArrowRight className="w-4 h-4" />
             </Link>
             <a
               href="#how-it-works"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.14] bg-[#0a0a0c] hover:bg-[#101012] text-[#fcfdff] px-6 py-3 text-sm font-medium transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.14] bg-[#0a0a0c] hover:bg-[#101012] active:scale-[0.98] text-[#fcfdff] px-6 py-3 text-sm font-medium transition-all"
             >
               See How It Works
             </a>
@@ -161,7 +161,7 @@ export default function LandingPage() {
 
         {/* Features */}
         <section className="mt-20 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] transition-colors">
+          <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] hover:-translate-y-0.5 transition-all duration-200">
             <Webhook className="w-5 h-5 text-[#11ff99] mb-3" />
             <h2 className="text-base font-semibold text-[#fcfdff]">
               1-Click Webhooks
