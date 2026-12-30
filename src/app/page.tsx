@@ -42,13 +42,16 @@ export default function LandingPage() {
             ₹0/mo Serverless · No Credit Card Required
           </div>
 
-          <h1 className="font-display text-5xl sm:text-6xl font-bold uppercase tracking-tight leading-[1.02] text-white">
+          <h1
+            style={{ fontFamily: "var(--font-instrument-serif), serif" }}
+            className="text-5xl sm:text-7xl font-normal tracking-tight leading-[1.0] text-[#fcfdff]"
+          >
             Host Telegram Bots.
             <br />
-            <span className="text-zinc-500">Zero Servers.</span>
+            <span className="text-[#a1a4a5]">Zero Servers.</span>
           </h1>
 
-          <p className="mt-5 text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl">
+          <p className="mt-5 text-sm sm:text-base text-[#fcfdff]/80 leading-relaxed max-w-xl">
             Replace 24/7 polling scripts with instant serverless webhooks.
             Manage tokens, verify secret headers, and inspect live execution
             logs from one matte-black control plane.
@@ -57,14 +60,14 @@ export default function LandingPage() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-semibold px-5 py-3 text-sm transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#fcfdff] hover:bg-zinc-200 text-black font-semibold px-5 py-3 text-sm transition-colors"
             >
               Start Hosting Free
               <ArrowRight className="w-4 h-4" />
             </Link>
             <a
               href="#how-it-works"
-              className="inline-flex items-center gap-2 rounded-lg border border-[#222222] bg-[#0a0a0a] hover:bg-[#141414] text-zinc-200 px-5 py-3 text-sm font-medium transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.14] bg-[#0a0a0c] hover:bg-[#101012] text-[#fcfdff] px-5 py-3 text-sm font-medium transition-colors"
             >
               How It Works
             </a>
