@@ -70,12 +70,15 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 bg-white dark:bg-black">
-      <div className="w-full max-w-sm rounded-2xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-[#0a0a0a] p-6 shadow-2xl">
+      <div className="w-full max-w-sm rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-zinc-50 dark:bg-[#0a0a0c] p-6 shadow-2xl">
         <div className="mb-6">
-          <h1 className="font-display text-3xl font-bold uppercase tracking-wider">
+          <h1
+            style={{ fontFamily: "var(--font-instrument-serif), serif" }}
+            className="text-4xl font-normal tracking-tight text-zinc-900 dark:text-[#fcfdff]"
+          >
             Duhook
           </h1>
-          <p className="text-xs font-mono text-zinc-500 mt-1">
+          <p className="text-xs font-mono text-[#a1a4a5] mt-1">
             Zero-Cost Serverless Bot Control Plane
           </p>
         </div>
@@ -161,7 +164,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black font-semibold py-2.5 text-sm transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#fcfdff] hover:bg-zinc-200 disabled:opacity-50 text-black font-semibold py-2.5 text-sm transition-colors"
           >
             {loading
               ? "Please wait..."
