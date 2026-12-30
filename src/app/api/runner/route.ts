@@ -13,6 +13,14 @@ function makeBotId(repoUrl: string, token: string): string {
     .slice(0, 12);
 }
 
+function make_bot_id_zip(token: string): string {
+  return crypto
+    .createHash("sha256")
+    .update(`zip::${token.trim()}`)
+    .digest("hex")
+    .slice(0, 12);
+}
+
 async function callGradioApi(fnName: string, data: unknown[]): Promise<string> {
   const postRes = await fetch(`${RUNNER_URL}/gradio_api/call/${fnName}`, {
     method: "POST",
@@ -66,6 +74,33 @@ export async function POST(req: NextRequest) {
     if (action === "logs") {
       const result = await callGradioApi("logs", [body.bot_id]);
       return NextResponse.json({ bot_id: body.bot_id, logs: result });
+    }
+
+    if (action === "deploy_zip") {
+      const zipBase64 = String(body.zip_base64 || "").trim();
+      const botToken = String(body.bot_token || "").trim();
+      const entryFile = String(body.entry_file || "bot.py").trim() || "bot.py";
+
+      if (!zipBase64 || !botToken) {
+        return NextResponse.json(
+          { error: "zip_base64 and bot_token are required" },
+          { status: 400 }
+        );
+      }
+
+      const botId = make_bot_id_zip(botToken);
+      const result = await callGradioApi("deploy_zip", [
+        botId,
+        zipBase64,
+        botToken,
+        entryFile,
+      ]);
+
+      if (result.startsWith("ERROR:")) {
+        return NextResponse.json({ error: result }, { status: 400 });
+      }
+
+      return NextResponse.json({ bot_id: botId, result });
     }
 
     const repoUrl = String(body.repo_url || "").trim();

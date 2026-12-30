@@ -22,7 +22,9 @@ export default function BotSetupSheet({
   const [showToken, setShowToken] = useState(false);
   const [secretToken, setSecretToken] = useState("");
   const [targetHandler, setTargetHandler] = useState("default");
+  const [runnerMode, setRunnerMode] = useState<"github" | "zip">("github");
   const [repoUrl, setRepoUrl] = useState("");
+  const [zipFile, setZipFile] = useState<File | null>(null);
   const [entryFile, setEntryFile] = useState("bot.py");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,15 +49,34 @@ export default function BotSetupSheet({
 
     if (targetHandler === "github_runner") {
       try {
-        const res = await fetch("/api/runner", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+        let payload: Record<string, string>;
+        if (runnerMode === "zip") {
+          if (!zipFile) throw new Error("Please select a .zip file");
+          const buf = await zipFile.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          let binary = "";
+          for (let i = 0; i < bytes.length; i++) {
+            binary += String.fromCharCode(bytes[i]);
+          }
+          payload = {
+            action: "deploy_zip",
+            zip_base64: btoa(binary),
+            bot_token: botToken.trim(),
+            entry_file: entryFile.trim() || "bot.py",
+          };
+        } else {
+          payload = {
             action: "deploy",
             repo_url: repoUrl.trim(),
             bot_token: botToken.trim(),
             entry_file: entryFile.trim() || "bot.py",
-          }),
+          };
+        }
+
+        const res = await fetch("/api/runner", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Deploy failed");
@@ -222,25 +243,65 @@ export default function BotSetupSheet({
                 </>
               )}
               <option value="python_webhook">Python Webhook (/api/webhook)</option>
-              <option value="github_runner">GitHub Repo (24/7 Runner)</option>
+              <option value="github_runner">Custom Bot (GitHub / ZIP Runner)</option>
             </select>
           </div>
 
           {targetHandler === "github_runner" && (
             <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
-                  GitHub Repo URL
-                </label>
-                <input
-                  type="url"
-                  required
-                  placeholder="https://github.com/username/my-telegram-bot"
-                  value={repoUrl}
-                  onChange={(e) => setRepoUrl(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-zinc-50 dark:bg-black px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
-                />
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-[#222222]">
+                <button
+                  type="button"
+                  onClick={() => setRunnerMode("github")}
+                  className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
+                    runnerMode === "github"
+                      ? "bg-emerald-500 text-black"
+                      : "text-zinc-500 hover:text-zinc-300"
+                  }`}
+                >
+                  GitHub URL
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRunnerMode("zip")}
+                  className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
+                    runnerMode === "zip"
+                      ? "bg-emerald-500 text-black"
+                      : "text-zinc-500 hover:text-zinc-300"
+                  }`}
+                >
+                  Upload ZIP
+                </button>
               </div>
+
+              {runnerMode === "github" ? (
+                <div>
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                    GitHub Repo URL
+                  </label>
+                  <input
+                    type="url"
+                    required
+                    placeholder="https://github.com/username/my-telegram-bot"
+                    value={repoUrl}
+                    onChange={(e) => setRepoUrl(e.target.value)}
+                    className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-zinc-50 dark:bg-black px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                    Bot Code (.zip)
+                  </label>
+                  <input
+                    type="file"
+                    accept=".zip"
+                    required
+                    onChange={(e) => setZipFile(e.target.files?.[0] || null)}
+                    className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-zinc-50 dark:bg-black px-3 py-2 text-xs file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:bg-emerald-500 file:text-black file:font-semibold"
+                  />
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                   Entry File
