@@ -17,7 +17,7 @@ export default function LandingPage() {
   const copyrightYear = currentYear > 2026 ? `2026–${currentYear}` : "2026";
 
   return (
-    <div className="min-h-screen bg-black text-[#fcfdff] selection:bg-[#11ff99]/25 relative overflow-x-hidden">
+    <div className="min-h-dvh bg-black text-[#fcfdff] selection:bg-[#11ff99]/25 relative overflow-x-hidden">
       <LandingScrollEffects />
       {/* Atmospheric Top Glow (Resend / Railway style) */}
       <div
@@ -57,7 +57,7 @@ export default function LandingPage() {
             </a>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#fcfdff] hover:bg-zinc-200 text-black font-semibold px-3.5 py-2 text-xs transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[40px] rounded-xl bg-[#fcfdff] hover:bg-zinc-200 text-black font-semibold px-3.5 py-2 text-xs transition-colors"
             >
               Open Console
               <ArrowRight className="w-3.5 h-3.5" />
@@ -373,22 +373,22 @@ export default function LandingPage() {
             <span>© {copyrightYear} Duhook · Serverless Bot Hosting</span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/terms"
-              className="text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
+              className="inline-flex items-center min-h-[40px] px-1 text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
             >
               Terms of Service
             </Link>
             <Link
               href="/privacy"
-              className="text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
+              className="inline-flex items-center min-h-[40px] px-1 text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
             >
               Privacy Policy
             </Link>
             <a
               href="mailto:openmailon@gmail.com"
-              className="inline-flex items-center gap-1.5 text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-1 text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
             >
               <svg
                 width="14"

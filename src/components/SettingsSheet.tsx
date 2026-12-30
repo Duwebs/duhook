@@ -85,7 +85,7 @@ export default function SettingsSheet({
       onClick={onClose}
     >
       <div
-        className="animate-modal-in relative w-[calc(100%-24px)] max-w-md rounded-2xl border border-white/[0.09] bg-[#070707] shadow-2xl overflow-hidden"
+        className="animate-modal-in relative w-[calc(100%-24px)] max-w-md max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl border border-white/[0.09] bg-[#070707] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Subtle top-right emerald/mint corner glow */}
@@ -110,7 +110,7 @@ export default function SettingsSheet({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 -mr-1 rounded-lg text-[#8E8E93] hover:text-white hover:bg-white/[0.06] transition-colors"
+              className="p-2 -mr-1.5 min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-[#8E8E93] hover:text-white hover:bg-white/[0.06] transition-colors"
               aria-label="Close settings"
             >
               <X className="w-4 h-4" />

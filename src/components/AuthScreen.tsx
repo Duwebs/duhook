@@ -194,7 +194,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-5 py-10 bg-black text-white overflow-x-clip">
+    <div className="min-h-dvh flex flex-col items-center justify-center px-5 py-10 bg-black text-white overflow-x-hidden">
       <div className="relative w-full max-w-sm">
         {/* Grounded radial emerald ambient glow behind auth card */}
         <div
@@ -343,7 +343,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             <button
               type="submit"
               disabled={isBusy}
-              className="w-full h-10 inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-50 text-black font-semibold text-sm transition-colors mt-1"
+              className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-50 text-black font-semibold text-sm transition-colors mt-1"
             >
               {loadingAction === "email" ? (
                 <>
@@ -376,7 +376,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               type="button"
               disabled={isBusy}
               onClick={() => handleOAuth("google")}
-              className="h-10 inline-flex items-center justify-center gap-2 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] disabled:opacity-50 text-xs font-medium text-white transition-colors"
+              className="h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] disabled:opacity-50 text-xs font-medium text-white transition-colors"
             >
               <svg
                 width="16"
@@ -408,7 +408,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               type="button"
               disabled={isBusy}
               onClick={() => handleOAuth("github")}
-              className="h-10 inline-flex items-center justify-center gap-2 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] disabled:opacity-50 text-xs font-medium text-white transition-colors"
+              className="h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] disabled:opacity-50 text-xs font-medium text-white transition-colors"
             >
               <svg
                 width="16"

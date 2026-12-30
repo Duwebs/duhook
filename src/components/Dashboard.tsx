@@ -260,7 +260,7 @@ export default function Dashboard({
   const activeCount = bots.filter((b) => b.status === "ACTIVE").length;
 
   return (
-    <div className="min-h-screen bg-black text-white pb-24 relative overflow-x-clip">
+    <div className="min-h-dvh bg-black text-white pb-24 relative overflow-x-hidden">
       {/* Subtle top-anchored radial emerald wash */}
       <div
         aria-hidden="true"
@@ -292,7 +292,7 @@ export default function Dashboard({
               onClick={() =>
                 setLogsTarget({ open: true, botId: null, botName: "All Bots" })
               }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] px-3 py-2 text-xs font-medium text-white transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] px-3 py-2 text-xs font-medium text-white transition-colors"
               aria-label="View all logs"
             >
               <Terminal className="w-3.5 h-3.5 text-[#A1A1AA]" />
@@ -305,7 +305,7 @@ export default function Dashboard({
                 navigator.vibrate?.(10);
                 setSetupOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-zinc-200 text-black font-semibold px-3.5 py-2 text-xs whitespace-nowrap transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[40px] rounded-xl bg-white hover:bg-zinc-200 text-black font-semibold px-3.5 py-2 text-xs whitespace-nowrap transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Bot
@@ -314,7 +314,7 @@ export default function Dashboard({
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="p-2 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] text-[#A1A1AA] hover:text-white transition-colors"
+              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] p-2 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] text-[#A1A1AA] hover:text-white transition-colors"
               aria-label="Settings"
               title="Settings"
             >
@@ -435,7 +435,7 @@ export default function Dashboard({
                     <button
                       type="button"
                       onClick={() => copyWebhookUrl(bot.id)}
-                      className="w-full flex items-center justify-between gap-2 rounded-xl border border-white/[0.09] bg-[#050505] px-3 py-2 text-[11px] font-mono text-[#8E8E93] hover:text-white hover:border-white/20 transition-colors"
+                      className="w-full min-h-[40px] flex items-center justify-between gap-2 rounded-xl border border-white/[0.09] bg-[#050505] px-3 py-2 text-[11px] font-mono text-[#8E8E93] hover:text-white hover:border-white/20 transition-colors"
                     >
                       <span className="truncate">
                         {copiedId === bot.id
