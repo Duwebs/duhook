@@ -1,31 +1,58 @@
 import Link from "next/link";
-import { ArrowRight, Webhook, ShieldCheck, Terminal, Zap } from "lucide-react";
+import {
+  ArrowRight,
+  Webhook,
+  ShieldCheck,
+  Terminal,
+  Zap,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-black text-zinc-100 selection:bg-emerald-500/30">
+    <div className="min-h-screen bg-black text-[#fcfdff] selection:bg-[#11ff99]/25 relative overflow-x-hidden">
+      {/* Atmospheric Top Glow (Resend / Railway style) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[520px]"
+        style={{
+          background:
+            "radial-gradient(ellipse 75% 50% at 50% -15%, rgba(17,255,153,0.14), rgba(59,158,255,0.06) 50%, transparent 80%)",
+        }}
+      />
+
       {/* Navbar */}
-      <header className="sticky top-0 z-30 border-b border-[#222222] bg-black/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-black/80 backdrop-blur-xl">
         <div className="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="font-display text-2xl font-bold uppercase tracking-wider text-white">
+          <div className="flex items-center gap-2.5">
+            <span
+              style={{ fontFamily: "var(--font-instrument-serif), serif" }}
+              className="text-2xl tracking-tight text-[#fcfdff]"
+            >
               Duhook
             </span>
-            <span className="rounded-full border border-[#222222] bg-[#0a0a0a] px-2 py-0.5 text-[10px] font-mono text-zinc-400">
+            <span className="rounded-full border border-white/[0.1] bg-[#0a0a0c] px-2 py-0.5 text-[10px] font-mono text-[#a1a4a5]">
               v1.0
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
+            <a
+              href="#compare"
+              className="hidden sm:inline text-xs text-[#a1a4a5] hover:text-[#fcfdff] transition-colors"
+            >
+              Why Duhook
+            </a>
             <a
               href="#how-it-works"
-              className="hidden sm:inline text-xs text-zinc-400 hover:text-white transition-colors"
+              className="hidden sm:inline text-xs text-[#a1a4a5] hover:text-[#fcfdff] transition-colors"
             >
-              How it works
+              Docs
             </a>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white hover:bg-zinc-200 text-black font-semibold px-3.5 py-2 text-xs transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#fcfdff] hover:bg-zinc-200 text-black font-semibold px-3.5 py-2 text-xs transition-colors"
             >
               Open Console
               <ArrowRight className="w-3.5 h-3.5" />
@@ -34,143 +61,261 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Hero */}
-      <main className="max-w-5xl mx-auto px-4 pt-16 pb-20">
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#222222] bg-[#0a0a0a] px-3 py-1 text-[11px] font-mono text-emerald-400 mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+      <main className="relative max-w-5xl mx-auto px-4 pt-16 sm:pt-24 pb-24">
+        {/* Centered Hero */}
+        <div className="text-center max-w-3xl mx-auto">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#0a0a0c] px-3.5 py-1 text-[11px] font-mono text-[#11ff99] mb-6">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#11ff99] animate-pulse" />
             ₹0/mo Serverless · No Credit Card Required
           </div>
 
           <h1
             style={{ fontFamily: "var(--font-instrument-serif), serif" }}
-            className="text-5xl sm:text-7xl font-normal tracking-tight leading-[1.0] text-[#fcfdff]"
+            className="text-5xl sm:text-7xl font-normal tracking-tight leading-[0.98] text-[#fcfdff]"
           >
             Host Telegram Bots.
             <br />
             <span className="text-[#a1a4a5]">Zero Servers.</span>
           </h1>
 
-          <p className="mt-5 text-sm sm:text-base text-[#fcfdff]/80 leading-relaxed max-w-xl">
+          <p className="mt-6 text-sm sm:text-base text-[#fcfdff]/75 leading-relaxed max-w-xl mx-auto">
             Replace 24/7 polling scripts with instant serverless webhooks.
             Manage tokens, verify secret headers, and inspect live execution
             logs from one matte-black control plane.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#fcfdff] hover:bg-zinc-200 text-black font-semibold px-5 py-3 text-sm transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#fcfdff] hover:bg-zinc-200 text-black font-semibold px-6 py-3 text-sm transition-colors"
             >
               Start Hosting Free
               <ArrowRight className="w-4 h-4" />
             </Link>
             <a
               href="#how-it-works"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.14] bg-[#0a0a0c] hover:bg-[#101012] text-[#fcfdff] px-5 py-3 text-sm font-medium transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.14] bg-[#0a0a0c] hover:bg-[#101012] text-[#fcfdff] px-6 py-3 text-sm font-medium transition-colors"
             >
-              How It Works
+              See How It Works
             </a>
           </div>
         </div>
 
-        {/* Terminal Preview */}
-        <div className="mt-12 rounded-2xl border border-[#222222] bg-[#0a0a0a] p-4 sm:p-5 font-mono text-xs">
-          <div className="flex items-center justify-between pb-3 border-b border-[#222222] text-zinc-500">
-            <span>POST /api/webhook/[botId]</span>
-            <span className="text-emerald-400">200 OK · 42ms</span>
+        {/* Live Console Visual Mockup */}
+        <div className="mt-14 rounded-2xl border border-white/[0.1] bg-[#0a0a0c] p-1.5 shadow-[0_0_80px_-20px_rgba(17,255,153,0.18)]">
+          <div className="rounded-xl border border-white/[0.06] bg-black p-4 sm:p-6 font-mono text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/[0.06]">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#ff2047]/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#ffc53d]/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#11ff99]/80" />
+                <span className="ml-2 text-[#a1a4a5]">
+                  duhook.vercel.app/dashboard
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#11ff99]/10 border border-[#11ff99]/30 px-2.5 py-0.5 text-[10px] text-[#11ff99]">
+                ● 200 OK · 38ms
+              </span>
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="rounded-xl border border-white/[0.06] bg-[#0a0a0c] p-3.5">
+                <div className="text-[10px] text-[#a1a4a5] uppercase">
+                  Active Bot
+                </div>
+                <div className="text-sm font-semibold text-[#fcfdff] mt-1">
+                  TempMailBot
+                </div>
+                <div className="text-[11px] text-[#11ff99] mt-0.5">
+                  Webhook Verified
+                </div>
+              </div>
+              <div className="rounded-xl border border-white/[0.06] bg-[#0a0a0c] p-3.5">
+                <div className="text-[10px] text-[#a1a4a5] uppercase">
+                  Pending Updates
+                </div>
+                <div className="text-xl font-bold text-[#fcfdff] mt-1">0</div>
+                <div className="text-[11px] text-[#a1a4a5] mt-0.5">
+                  Zero retry loops
+                </div>
+              </div>
+              <div className="rounded-xl border border-white/[0.06] bg-[#0a0a0c] p-3.5">
+                <div className="text-[10px] text-[#a1a4a5] uppercase">
+                  Monthly Cost
+                </div>
+                <div className="text-xl font-bold text-[#11ff99] mt-1">₹0</div>
+                <div className="text-[11px] text-[#a1a4a5] mt-0.5">
+                  No card required
+                </div>
+              </div>
+            </div>
           </div>
-          <pre className="mt-3 text-zinc-300 overflow-x-auto leading-relaxed">
-{`{
-  "update_id": 89412031,
-  "header": "X-Telegram-Bot-Api-Secret-Token: verified",
-  "status": "ACTIVE",
-  "runtime": "vercel-serverless"
-}`}
-          </pre>
+        </div>
+
+        {/* Stack Strip */}
+        <div className="mt-12 text-center">
+          <p className="text-[11px] font-mono uppercase tracking-widest text-[#888e90]">
+            Built on Vercel Edge · Supabase PostgreSQL · Telegram Bot API ·
+            Python & Node.js
+          </p>
         </div>
 
         {/* Features */}
         <section className="mt-20 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-2xl border border-[#222222] bg-[#0a0a0a] p-5">
-            <Webhook className="w-5 h-5 text-emerald-400 mb-3" />
-            <h2 className="font-display text-xl font-bold uppercase tracking-wide">
+          <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] transition-colors">
+            <Webhook className="w-5 h-5 text-[#11ff99] mb-3" />
+            <h2 className="text-base font-semibold text-[#fcfdff]">
               1-Click Webhooks
             </h2>
-            <p className="mt-1.5 text-xs text-zinc-400 leading-relaxed">
+            <p className="mt-1.5 text-xs text-[#a1a4a5] leading-relaxed">
               Set, check, or pause Telegram webhooks in one tap without touching
               curl or terminal commands.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#222222] bg-[#0a0a0a] p-5">
-            <ShieldCheck className="w-5 h-5 text-emerald-400 mb-3" />
-            <h2 className="font-display text-xl font-bold uppercase tracking-wide">
+          <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] transition-colors">
+            <ShieldCheck className="w-5 h-5 text-[#3b9eff] mb-3" />
+            <h2 className="text-base font-semibold text-[#fcfdff]">
               Secret Verified
             </h2>
-            <p className="mt-1.5 text-xs text-zinc-400 leading-relaxed">
+            <p className="mt-1.5 text-xs text-[#a1a4a5] leading-relaxed">
               Every incoming request is validated with{" "}
-              <code className="text-zinc-200">
+              <code className="text-[#fcfdff]">
                 X-Telegram-Bot-Api-Secret-Token
               </code>{" "}
               before execution.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#222222] bg-[#0a0a0a] p-5">
-            <Terminal className="w-5 h-5 text-emerald-400 mb-3" />
-            <h2 className="font-display text-xl font-bold uppercase tracking-wide">
+          <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] transition-colors">
+            <Terminal className="w-5 h-5 text-[#ffc53d] mb-3" />
+            <h2 className="text-base font-semibold text-[#fcfdff]">
               Live Event Logs
             </h2>
-            <p className="mt-1.5 text-xs text-zinc-400 leading-relaxed">
+            <p className="mt-1.5 text-xs text-[#a1a4a5] leading-relaxed">
               Inspect update types, user IDs, execution latency (ms), and error
               traces in real time.
             </p>
           </div>
         </section>
 
+        {/* Comparison */}
+        <section id="compare" className="mt-20">
+          <div className="text-center mb-8">
+            <h2
+              style={{ fontFamily: "var(--font-instrument-serif), serif" }}
+              className="text-3xl sm:text-4xl font-normal text-[#fcfdff]"
+            >
+              Why developers switch to Duhook
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div className="rounded-xl border border-white/[0.06] bg-[#0a0a0c] p-5 space-y-3">
+              <div className="text-sm font-semibold text-[#a1a4a5]">
+                Traditional VPS / PaaS
+              </div>
+              <div className="flex items-center gap-2 text-[#a1a4a5]">
+                <XCircle className="w-4 h-4 text-[#ff2047] shrink-0" />
+                $5–$20/month per bot
+              </div>
+              <div className="flex items-center gap-2 text-[#a1a4a5]">
+                <XCircle className="w-4 h-4 text-[#ff2047] shrink-0" />
+                Requires international credit card
+              </div>
+              <div className="flex items-center gap-2 text-[#a1a4a5]">
+                <XCircle className="w-4 h-4 text-[#ff2047] shrink-0" />
+                24/7 polling scripts crash &amp; sleep
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#11ff99]/30 bg-[#0a0a0c] p-5 space-y-3">
+              <div className="text-sm font-semibold text-[#11ff99]">
+                Duhook Serverless
+              </div>
+              <div className="flex items-center gap-2 text-[#fcfdff]">
+                <CheckCircle2 className="w-4 h-4 text-[#11ff99] shrink-0" />
+                ₹0/month forever on free tier
+              </div>
+              <div className="flex items-center gap-2 text-[#fcfdff]">
+                <CheckCircle2 className="w-4 h-4 text-[#11ff99] shrink-0" />
+                No credit card required
+              </div>
+              <div className="flex items-center gap-2 text-[#fcfdff]">
+                <CheckCircle2 className="w-4 h-4 text-[#11ff99] shrink-0" />
+                Instant webhooks + live Supabase logs
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* How it works */}
         <section id="how-it-works" className="mt-20">
-          <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 uppercase mb-2">
+          <div className="flex items-center gap-2 text-xs font-mono text-[#11ff99] uppercase mb-2">
             <Zap className="w-3.5 h-3.5" />3 Simple Steps
           </div>
-          <h2 className="font-display text-3xl font-bold uppercase tracking-wide">
-            Deploy in 60 Seconds
+          <h2
+            style={{ fontFamily: "var(--font-instrument-serif), serif" }}
+            className="text-3xl sm:text-4xl font-normal text-[#fcfdff]"
+          >
+            Deploy in 60 seconds
           </h2>
 
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono text-xs">
-            <div className="rounded-xl border border-[#222222] bg-[#0a0a0a] p-4">
-              <div className="text-zinc-500 mb-1">01</div>
-              <div className="text-sm font-sans font-semibold text-white">
+            <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-4">
+              <div className="text-[#888e90] mb-1">01</div>
+              <div className="text-sm font-sans font-semibold text-[#fcfdff]">
                 Connect Bot Token
               </div>
-              <p className="mt-1 text-zinc-400 font-sans">
+              <p className="mt-1 text-[#a1a4a5] font-sans">
                 Paste your @BotFather token and generate a webhook secret.
               </p>
             </div>
-            <div className="rounded-xl border border-[#222222] bg-[#0a0a0a] p-4">
-              <div className="text-zinc-500 mb-1">02</div>
-              <div className="text-sm font-sans font-semibold text-white">
+            <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-4">
+              <div className="text-[#888e90] mb-1">02</div>
+              <div className="text-sm font-sans font-semibold text-[#fcfdff]">
                 Activate Webhook
               </div>
-              <p className="mt-1 text-zinc-400 font-sans">
+              <p className="mt-1 text-[#a1a4a5] font-sans">
                 Tap Set to register your serverless endpoint with Telegram.
               </p>
             </div>
-            <div className="rounded-xl border border-[#222222] bg-[#0a0a0a] p-4">
-              <div className="text-zinc-500 mb-1">03</div>
-              <div className="text-sm font-sans font-semibold text-white">
+            <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-4">
+              <div className="text-[#888e90] mb-1">03</div>
+              <div className="text-sm font-sans font-semibold text-[#fcfdff]">
                 Monitor Live
               </div>
-              <p className="mt-1 text-zinc-400 font-sans">
+              <p className="mt-1 text-[#a1a4a5] font-sans">
                 Track updates today, last ping, and full error traces.
               </p>
             </div>
           </div>
         </section>
+
+        {/* Final CTA */}
+        <section className="mt-20 rounded-2xl border border-white/[0.1] bg-[#0a0a0c] p-8 text-center">
+          <h2
+            style={{ fontFamily: "var(--font-instrument-serif), serif" }}
+            className="text-3xl sm:text-4xl font-normal text-[#fcfdff]"
+          >
+            Ready to host your first bot?
+          </h2>
+          <p className="mt-2 text-xs sm:text-sm text-[#a1a4a5]">
+            Create a free account in 10 seconds. No credit card needed.
+          </p>
+          <div className="mt-6">
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#fcfdff] hover:bg-zinc-200 text-black font-semibold px-6 py-3 text-sm transition-colors"
+            >
+              Open Console Free
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </section>
       </main>
 
-      <footer className="border-t border-[#222222] py-6 text-center text-xs font-mono text-zinc-500">
+      <footer className="border-t border-white/[0.06] py-6 text-center text-xs font-mono text-[#888e90]">
         © {new Date().getFullYear()} Duhook · Zero-Cost Serverless Bot Hosting
       </footer>
     </div>
