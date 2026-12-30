@@ -6,12 +6,14 @@ import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 interface BotSetupSheetProps {
   open: boolean;
+  isAdmin?: boolean;
   onClose: () => void;
   onCreated: () => void;
 }
 
 export default function BotSetupSheet({
   open,
+  isAdmin = false,
   onClose,
   onCreated,
 }: BotSetupSheetProps) {
@@ -187,8 +189,12 @@ export default function BotSetupSheet({
               className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-zinc-50 dark:bg-black px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
             >
               <option value="default">Default (/start, /help, /status)</option>
-              <option value="tempmail">TempMailBot Handler</option>
-              <option value="arguearena">ArgueArenaBot Handler</option>
+              {isAdmin && (
+                <>
+                  <option value="tempmail">TempMailBot Handler</option>
+                  <option value="arguearena">ArgueArenaBot Handler</option>
+                </>
+              )}
               <option value="python_webhook">Python Webhook (/api/webhook)</option>
             </select>
           </div>

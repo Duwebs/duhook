@@ -534,6 +534,10 @@ export default function Dashboard() {
 
       <BotSetupSheet
         open={setupOpen}
+        isAdmin={
+          Boolean(process.env.NEXT_PUBLIC_ADMIN_EMAIL) &&
+          userEmail === process.env.NEXT_PUBLIC_ADMIN_EMAIL
+        }
         onClose={() => setSetupOpen(false)}
         onCreated={fetchBots}
       />
