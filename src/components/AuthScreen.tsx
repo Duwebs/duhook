@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import { Lock, Mail, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
@@ -19,8 +19,46 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   const [loadingAction, setLoadingAction] = useState<LoadingAction>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const oauthTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isBusy = loadingAction !== null;
+
+  useEffect(() => {
+    const resetOAuthLoading = () => {
+      if (oauthTimerRef.current) {
+        clearTimeout(oauthTimerRef.current);
+        oauthTimerRef.current = null;
+      }
+      setLoadingAction((prev) =>
+        prev === "google" || prev === "github" ? null : prev
+      );
+    };
+
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        resetOAuthLoading();
+      } else {
+        resetOAuthLoading();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        resetOAuthLoading();
+      }
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener("pageshow", handlePageShow);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (oauthTimerRef.current) {
+        clearTimeout(oauthTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -120,6 +158,15 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
     setLoadingAction(provider);
     setError(null);
     setMessage(null);
+
+    if (oauthTimerRef.current) {
+      clearTimeout(oauthTimerRef.current);
+    }
+    oauthTimerRef.current = setTimeout(() => {
+      setLoadingAction((prev) => (prev === provider ? null : prev));
+      oauthTimerRef.current = null;
+    }, 10000);
+
     const { error: oauthErr } = await getSupabaseBrowser().auth.signInWithOAuth({
       provider,
       options: {
@@ -127,6 +174,10 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       },
     });
     if (oauthErr) {
+      if (oauthTimerRef.current) {
+        clearTimeout(oauthTimerRef.current);
+        oauthTimerRef.current = null;
+      }
       setError(formatAuthError(oauthErr));
       setLoadingAction(null);
     }
