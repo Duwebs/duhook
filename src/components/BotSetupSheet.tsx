@@ -22,6 +22,8 @@ export default function BotSetupSheet({
   const [showToken, setShowToken] = useState(false);
   const [secretToken, setSecretToken] = useState("");
   const [targetHandler, setTargetHandler] = useState("default");
+  const [repoUrl, setRepoUrl] = useState("");
+  const [entryFile, setEntryFile] = useState("bot.py");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,6 +44,30 @@ export default function BotSetupSheet({
     navigator.vibrate?.(12);
     setSaving(true);
     setError(null);
+
+    if (targetHandler === "github_runner") {
+      try {
+        const res = await fetch("/api/runner", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "deploy",
+            repo_url: repoUrl.trim(),
+            bot_token: botToken.trim(),
+            entry_file: entryFile.trim() || "bot.py",
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Deploy failed");
+        onCreated();
+        onClose();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Deploy failed");
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
 
     try {
       const {
@@ -196,8 +222,38 @@ export default function BotSetupSheet({
                 </>
               )}
               <option value="python_webhook">Python Webhook (/api/webhook)</option>
+              <option value="github_runner">GitHub Repo (24/7 Runner)</option>
             </select>
           </div>
+
+          {targetHandler === "github_runner" && (
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  GitHub Repo URL
+                </label>
+                <input
+                  type="url"
+                  required
+                  placeholder="https://github.com/username/my-telegram-bot"
+                  value={repoUrl}
+                  onChange={(e) => setRepoUrl(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-zinc-50 dark:bg-black px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  Entry File
+                </label>
+                <input
+                  type="text"
+                  value={entryFile}
+                  onChange={(e) => setEntryFile(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-300 dark:border-[#222222] bg-zinc-50 dark:bg-black px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+          )}
 
           <div className="pt-2 flex gap-2">
             <button
