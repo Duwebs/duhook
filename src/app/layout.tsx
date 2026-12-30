@@ -55,7 +55,7 @@ export default function RootLayout({
       className={`dark ${barlowCondensed.variable} ${instrumentSerif.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-white text-zinc-900 dark:bg-black dark:text-zinc-100 antialiased selection:bg-emerald-500/30">
+      <body className="min-h-screen bg-[#f7f7f5] text-zinc-900 dark:bg-black dark:text-zinc-100 antialiased selection:bg-emerald-500/30">
         {children}
       </body>
     </html>

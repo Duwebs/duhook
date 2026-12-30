@@ -187,7 +187,7 @@ export default function Dashboard() {
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black text-zinc-500 text-xs font-mono">
+      <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] dark:bg-black text-zinc-500 text-xs font-mono">
         Checking session...
       </div>
     );
@@ -224,7 +224,7 @@ export default function Dashboard() {
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black text-zinc-500 text-xs font-mono">
+      <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] dark:bg-black text-zinc-500 text-xs font-mono">
         Checking session...
       </div>
     );
@@ -260,7 +260,7 @@ export default function Dashboard() {
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black text-zinc-500 text-xs font-mono">
+      <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] dark:bg-black text-zinc-500 text-xs font-mono">
         Checking session...
       </div>
     );
@@ -297,7 +297,7 @@ export default function Dashboard() {
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black text-zinc-500 text-xs font-mono">
+      <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] dark:bg-black text-zinc-500 text-xs font-mono">
         Checking session...
       </div>
     );
@@ -333,7 +333,7 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen pb-24">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200 dark:border-[#222222] bg-white/85 dark:bg-black/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-zinc-200 dark:border-[#222222] bg-[#f7f7f5]/85 dark:bg-black/85 backdrop-blur-md">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
@@ -465,7 +465,7 @@ export default function Dashboard() {
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black text-zinc-500 text-xs font-mono">
+      <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] dark:bg-black text-zinc-500 text-xs font-mono">
         Checking session...
       </div>
     );

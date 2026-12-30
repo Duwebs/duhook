@@ -69,8 +69,8 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-white dark:bg-black">
-      <div className="w-full max-w-sm rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-zinc-50 dark:bg-[#0a0a0c] p-6 shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center px-4 bg-[#f7f7f5] dark:bg-black">
+      <div className="w-full max-w-sm rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-[#fcfcfa] dark:bg-[#0a0a0c] p-6 shadow-2xl">
         <div className="mb-6">
           <h1
             style={{ fontFamily: "var(--font-instrument-serif), serif" }}
