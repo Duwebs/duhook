@@ -14,6 +14,8 @@ import {
   AlertTriangle,
   PauseCircle,
   LogOut,
+  Copy,
+  Check,
 } from "lucide-react";
 import BotSetupSheet from "./BotSetupSheet";
 import LogsSheet from "./LogsSheet";
@@ -54,6 +56,7 @@ export default function Dashboard() {
   const [statusMap, setStatusMap] = useState<Record<string, WebhookCheckResult>>(
     {}
   );
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -296,27 +299,45 @@ export default function Dashboard() {
     );
   }
 
+  const copyWebhookUrl = async (botId: string) => {
+    navigator.vibrate?.(8);
+    const url = `${window.location.origin}/api/webhook/${botId}`;
+    await navigator.clipboard?.writeText(url);
+    setCopiedId(botId);
+    showToast("Webhook URL copied");
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const totalUpdatesToday = bots.reduce((sum, b) => sum + b.updates_today, 0);
+  const activeCount = bots.filter((b) => b.status === "ACTIVE").length;
+
   return (
     <div className="min-h-screen pb-24">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200 dark:border-[#222222] bg-white/80 dark:bg-black/80 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
-          <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wider">
-              Bot Control Plane
-            </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 font-mono">
-              ₹0 Serverless · Vercel + Supabase
+      <header className="sticky top-0 z-30 border-b border-zinc-200 dark:border-[#222222] bg-white/85 dark:bg-black/85 backdrop-blur-md">
+        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wider">
+                Duhook
+              </h1>
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-mono text-emerald-400">
+                PRO
+              </span>
+            </div>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono truncate">
+              {userEmail}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() =>
                 setLogsTarget({ open: true, botId: null, botName: "All Bots" })
               }
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-[#222222] px-3 py-2 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-[#111111]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-[#222222] px-2.5 py-2 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-[#111111]"
+              aria-label="View all logs"
             >
               <Terminal className="w-4 h-4 text-emerald-500" />
               <span className="hidden sm:inline">Logs</span>
@@ -341,9 +362,9 @@ export default function Dashboard() {
                 navigator.vibrate?.(10);
                 setSetupOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-semibold px-3.5 py-2 text-xs sm:text-sm transition-colors"
+              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-semibold px-3 py-2 text-xs whitespace-nowrap transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5" />
               Add Bot
             </button>
 
@@ -361,7 +382,31 @@ export default function Dashboard() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-5xl mx-auto px-4 pt-6">
+      <main className="max-w-5xl mx-auto px-4 pt-5">
+        {/* Summary Metrics Strip */}
+        <div className="grid grid-cols-3 gap-2.5 mb-5 font-mono">
+          <div className="rounded-xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-[#0a0a0a] p-3">
+            <div className="text-[10px] uppercase text-zinc-500">Active Bots</div>
+            <div className="text-lg font-bold mt-0.5">
+              {activeCount}{" "}
+              <span className="text-xs font-normal text-zinc-500">
+                / {bots.length}
+              </span>
+            </div>
+          </div>
+          <div className="rounded-xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-[#0a0a0a] p-3">
+            <div className="text-[10px] uppercase text-zinc-500">
+              Updates Today
+            </div>
+            <div className="text-lg font-bold mt-0.5">{totalUpdatesToday}</div>
+          </div>
+          <div className="rounded-xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-[#0a0a0a] p-3">
+            <div className="text-[10px] uppercase text-zinc-500">Runtime</div>
+            <div className="text-xs font-semibold text-emerald-400 mt-1.5">
+              ● Operational
+            </div>
+          </div>
+        </div>
         {toast && (
           <div className="mb-4 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-mono text-emerald-400">
             {toast}
@@ -457,6 +502,21 @@ export default function Dashboard() {
                         </div>
                       </div>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => copyWebhookUrl(bot.id)}
+                      className="mt-2 w-full flex items-center justify-between gap-2 rounded-lg border border-zinc-200 dark:border-[#222222] bg-white dark:bg-black px-2.5 py-1.5 text-[11px] font-mono text-zinc-500 hover:text-zinc-300 transition-colors"
+                    >
+                      <span className="truncate">
+                        /api/webhook/{bot.id}
+                      </span>
+                      {copiedId === bot.id ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                    </button>
 
                     {checkInfo && (
                       <div className="mt-2 rounded-lg border border-zinc-200 dark:border-[#222222] bg-white dark:bg-black p-2.5 text-[11px] font-mono space-y-1">
