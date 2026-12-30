@@ -323,14 +323,17 @@ export default function Dashboard() {
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h1 className="font-display text-2xl font-bold uppercase tracking-wider">
+              <h1
+                style={{ fontFamily: "var(--font-instrument-serif), serif" }}
+                className="text-2xl tracking-tight text-zinc-900 dark:text-[#fcfdff]"
+              >
                 Duhook
               </h1>
-              <span className="hidden sm:inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-mono text-emerald-400">
-                PRO
+              <span className="hidden sm:inline-block rounded-full border border-white/[0.1] bg-[#0a0a0c] px-2 py-0.5 text-[10px] font-mono text-[#11ff99]">
+                CONSOLE
               </span>
             </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono truncate">
+            <p className="text-[11px] text-[#a1a4a5] font-mono truncate">
               {userEmail}
             </p>
           </div>
@@ -367,7 +370,7 @@ export default function Dashboard() {
                 navigator.vibrate?.(10);
                 setSetupOpen(true);
               }}
-              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-semibold px-2.5 py-2 text-xs whitespace-nowrap transition-colors"
+              className="inline-flex items-center gap-1 rounded-xl bg-zinc-900 dark:bg-[#fcfdff] hover:opacity-90 text-white dark:text-black font-semibold px-3 py-2 text-xs whitespace-nowrap transition-opacity"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Bot
@@ -390,24 +393,24 @@ export default function Dashboard() {
       <main className="max-w-5xl mx-auto px-4 pt-5">
         {/* Summary Metrics Strip */}
         <div className="grid grid-cols-3 gap-2.5 mb-5 font-mono">
-          <div className="rounded-xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-[#0a0a0a] p-3">
-            <div className="text-[10px] uppercase text-zinc-500">Active Bots</div>
+          <div className="rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-zinc-50 dark:bg-[#0a0a0c] p-3">
+            <div className="text-[10px] uppercase text-[#a1a4a5]">Active Bots</div>
             <div className="text-lg font-bold mt-0.5">
               {activeCount}{" "}
-              <span className="text-xs font-normal text-zinc-500">
+              <span className="text-xs font-normal text-[#a1a4a5]">
                 / {bots.length}
               </span>
             </div>
           </div>
-          <div className="rounded-xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-[#0a0a0a] p-3">
-            <div className="text-[10px] uppercase text-zinc-500">
+          <div className="rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-zinc-50 dark:bg-[#0a0a0c] p-3">
+            <div className="text-[10px] uppercase text-[#a1a4a5]">
               Updates Today
             </div>
             <div className="text-lg font-bold mt-0.5">{totalUpdatesToday}</div>
           </div>
-          <div className="rounded-xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-[#0a0a0a] p-3">
-            <div className="text-[10px] uppercase text-zinc-500">Runtime</div>
-            <div className="text-[11px] font-semibold text-emerald-400 mt-1.5 whitespace-nowrap">
+          <div className="rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-zinc-50 dark:bg-[#0a0a0c] p-3">
+            <div className="text-[10px] uppercase text-[#a1a4a5]">Runtime</div>
+            <div className="text-[11px] font-semibold text-[#11ff99] mt-1.5 whitespace-nowrap">
               ● Operational
             </div>
           </div>
