@@ -172,6 +172,11 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       oauthTimerRef.current = null;
     }, 10000);
 
+    if (provider === "google") {
+      window.location.href = "/api/auth/google";
+      return;
+    }
+
     const redirectUrl =
       window.location.hostname === "localhost"
         ? window.location.origin

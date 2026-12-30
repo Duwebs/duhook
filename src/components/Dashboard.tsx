@@ -107,7 +107,22 @@ export default function Dashboard({
 
   useEffect(() => {
     const supabase = getSupabaseBrowser();
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    const init = async () => {
+      const hashParams = new URLSearchParams(
+        window.location.hash.replace(/^#/, "")
+      );
+      const idToken = hashParams.get("google_id_token");
+      if (idToken) {
+        window.history.replaceState(null, "", window.location.pathname);
+        await supabase.auth.signInWithIdToken({
+          provider: "google",
+          token: idToken,
+        });
+      }
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       setUserEmail(session?.user?.email ?? null);
       setAuthChecked(true);
       if (session) {
@@ -115,7 +130,8 @@ export default function Dashboard({
       } else {
         setLoading(false);
       }
-    });
+    };
+    init();
   }, []);
 
   const handleWebhookAction = async (
