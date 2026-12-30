@@ -41,7 +41,13 @@ interface WebhookCheckResult {
   url?: string;
 }
 
-export default function Dashboard() {
+interface DashboardProps {
+  copyrightYear?: string;
+}
+
+export default function Dashboard({
+  copyrightYear = "2026",
+}: DashboardProps) {
   const [authChecked, setAuthChecked] = useState(false);
   const [hydrationDone, setHydrationDone] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -250,8 +256,6 @@ export default function Dashboard() {
 
   const totalUpdatesToday = bots.reduce((sum, b) => sum + b.updates_today, 0);
   const activeCount = bots.filter((b) => b.status === "ACTIVE").length;
-  const currentYear = new Date().getFullYear();
-  const copyrightYear = currentYear > 2026 ? `2026–${currentYear}` : "2026";
 
   return (
     <div className="min-h-screen bg-black text-white pb-24">

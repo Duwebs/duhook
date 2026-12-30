@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 export default function LandingPage() {
-  const currentYear = new Date().getFullYear();
+  const currentYear = new Date().getUTCFullYear();
   const copyrightYear = currentYear > 2026 ? `2026–${currentYear}` : "2026";
 
   return (
