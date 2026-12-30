@@ -133,21 +133,16 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-5 py-10 bg-black text-white">
+    <div className="min-h-screen flex flex-col items-center justify-center px-5 py-10 bg-black text-white overflow-x-clip">
       <div className="relative w-full max-w-sm">
         {/* Grounded radial emerald ambient glow behind auth card */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute z-0"
+          className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-[130%] h-[260px] z-0"
           style={{
-            top: "-42px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: "120%",
-            height: "240px",
             background:
-              "radial-gradient(ellipse 75% 45% at 50% 0%, rgba(16, 185, 129, 0.28), rgba(16, 185, 129, 0.08) 50%, transparent 78%)",
-            filter: "blur(48px)",
+              "radial-gradient(ellipse 70% 55% at 50% 35%, rgba(16, 185, 129, 0.34), rgba(5, 150, 105, 0.14) 52%, transparent 78%)",
+            filter: "blur(44px)",
           }}
         />
         <div className="relative z-10 w-full rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-7 shadow-2xl overflow-hidden">
