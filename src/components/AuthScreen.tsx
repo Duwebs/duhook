@@ -140,14 +140,14 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           aria-hidden="true"
           className="pointer-events-none absolute z-0"
           style={{
-            top: "-28px",
+            top: "-42px",
             left: "50%",
             transform: "translateX(-50%)",
-            width: "115%",
-            height: "220px",
+            width: "120%",
+            height: "240px",
             background:
-              "radial-gradient(ellipse at 50% 15%, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.03) 45%, transparent 70%)",
-            filter: "blur(40px)",
+              "radial-gradient(ellipse 75% 45% at 50% 0%, rgba(16, 185, 129, 0.28), rgba(16, 185, 129, 0.08) 50%, transparent 78%)",
+            filter: "blur(48px)",
           }}
         />
         <div className="relative z-10 w-full rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-7 shadow-2xl overflow-hidden">
@@ -328,24 +328,30 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               onClick={() => handleOAuth("google")}
               className="h-10 inline-flex items-center justify-center gap-2 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] disabled:opacity-50 text-xs font-medium text-white transition-colors"
             >
-              {loadingAction === "google" ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E5E5E5]" />
-                  <span>Connecting Google...</span>
-                </>
-              ) : (
-                <>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="#E5E5E5"
-                    aria-hidden="true"
-                  >
-                    <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z" />
-                  </svg>
-                  <span>Google</span>
-                </>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="#E5E5E5"
+                aria-hidden="true"
+              >
+                <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z" />
+              </svg>
+              <span>Google</span>
+              {loadingAction === "google" && (
+                <svg
+                  className="w-3.5 h-3.5 animate-spin text-[#E5E5E5]"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 3a9 9 0 1 1-9 9"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
               )}
             </button>
             <button
@@ -354,31 +360,37 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               onClick={() => handleOAuth("github")}
               className="h-10 inline-flex items-center justify-center gap-2 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] disabled:opacity-50 text-xs font-medium text-white transition-colors"
             >
-              {loadingAction === "github" ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E5E5E5]" />
-                  <span>Connecting GitHub...</span>
-                </>
-              ) : (
-                <>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="#E5E5E5"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 2C6.475 2 2 6.475 2 12a9.994 9.994 0 0 0 6.838 9.488c.5.087.687-.213.687-.476 0-.237-.013-1.024-.013-1.862-2.512.463-3.162-.612-3.362-1.175-.113-.288-.6-1.175-1.025-1.413-.35-.187-.85-.65-.013-.662.788-.013 1.35.725 1.538 1.025.9 1.512 2.338 1.087 2.912.825.088-.65.35-1.087.638-1.337-2.225-.25-4.55-1.113-4.55-4.938 0-1.088.387-1.987 1.025-2.688-.1-.25-.45-1.275.1-2.65 0 0 .837-.262 2.75 1.026a9.28 9.28 0 0 1 2.5-.338c.85 0 1.7.112 2.5.337 1.912-1.3 2.75-1.024 2.75-1.024.55 1.375.2 2.4.1 2.65.637.7 1.025 1.587 1.025 2.687 0 3.838-2.337 4.688-4.562 4.938.362.312.675.912.675 1.85 0 1.337-.013 2.412-.013 2.75 0 .262.188.574.688.474A10.016 10.016 0 0 0 22 12c0-5.525-4.475-10-10-10Z" />
-                  </svg>
-                  <span>GitHub</span>
-                </>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="#E5E5E5"
+                aria-hidden="true"
+              >
+                <path d="M12 2C6.475 2 2 6.475 2 12a9.994 9.994 0 0 0 6.838 9.488c.5.087.687-.213.687-.476 0-.237-.013-1.024-.013-1.862-2.512.463-3.162-.612-3.362-1.175-.113-.288-.6-1.175-1.025-1.413-.35-.187-.85-.65-.013-.662.788-.013 1.35.725 1.538 1.025.9 1.512 2.338 1.087 2.912.825.088-.65.35-1.087.638-1.337-2.225-.25-4.55-1.113-4.55-4.938 0-1.088.387-1.987 1.025-2.688-.1-.25-.45-1.275.1-2.65 0 0 .837-.262 2.75 1.026a9.28 9.28 0 0 1 2.5-.338c.85 0 1.7.112 2.5.337 1.912-1.3 2.75-1.024 2.75-1.024.55 1.375.2 2.4.1 2.65.637.7 1.025 1.587 1.025 2.687 0 3.838-2.337 4.688-4.562 4.938.362.312.675.912.675 1.85 0 1.337-.013 2.412-.013 2.75 0 .262.188.574.688.474A10.016 10.016 0 0 0 22 12c0-5.525-4.475-10-10-10Z" />
+              </svg>
+              <span>GitHub</span>
+              {loadingAction === "github" && (
+                <svg
+                  className="w-3.5 h-3.5 animate-spin text-[#E5E5E5]"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 3a9 9 0 1 1-9 9"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
               )}
             </button>
           </div>
         </div>
       </div>
 
-      <div className="text-xs text-neutral-500 text-center mt-6 space-y-1">
+      <div className="text-xs text-[#737373] text-center mt-6 space-y-2">
         <div>
           By continuing, you agree to our{" "}
           <Link
@@ -399,9 +411,23 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         <div>
           <a
             href="mailto:support@duhook.vercel.app"
-            className="text-neutral-500 no-underline hover:text-neutral-300 transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 text-[#737373] no-underline hover:text-[#D4D4D4] transition-colors"
           >
-            Support
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+            </svg>
+            <span>Need help? Contact Support</span>
           </a>
         </div>
       </div>
