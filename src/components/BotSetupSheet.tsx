@@ -208,6 +208,9 @@ export default function BotSetupSheet({
                 )}
               </button>
             </div>
+            <p className="mt-1.5 text-[11px] text-[#737373]">
+              Never logged or shared. You can revoke tokens anytime via @BotFather.
+            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#141414] border border-[#1F1F1F]">
