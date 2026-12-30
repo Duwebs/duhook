@@ -1,0 +1,361 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  Plus,
+  Sun,
+  Moon,
+  Activity,
+  Webhook,
+  Trash2,
+  Terminal,
+  RefreshCw,
+  CheckCircle2,
+  AlertTriangle,
+  PauseCircle,
+} from "lucide-react";
+import BotSetupSheet from "./BotSetupSheet";
+import LogsSheet from "./LogsSheet";
+import type { BotStatus } from "@/lib/supabase";
+
+interface BotItem {
+  id: string;
+  name: string;
+  bot_token_masked: string;
+  target_handler: string;
+  status: BotStatus;
+  last_ping_at: string | null;
+  last_error: string | null;
+  updates_today: number;
+}
+
+interface WebhookCheckResult {
+  pending_update_count?: number;
+  last_error_message?: string;
+  url?: string;
+}
+
+export default function Dashboard() {
+  const [bots, setBots] = useState<BotItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dark, setDark] = useState(true);
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [logsTarget, setLogsTarget] = useState<{
+    open: boolean;
+    botId: string | null;
+    botName?: string;
+  }>({ open: false, botId: null });
+  const [busyBotId, setBusyBotId] = useState<string | null>(null);
+  const [statusMap, setStatusMap] = useState<Record<string, WebhookCheckResult>>(
+    {}
+  );
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  const fetchBots = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/bots");
+      const data = await res.json();
+      setBots(data.bots ?? []);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchBots();
+  }, []);
+
+  const toggleTheme = () => {
+    navigator.vibrate?.(8);
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+  };
+
+  const handleWebhookAction = async (
+    botId: string,
+    action: "set_webhook" | "delete_webhook"
+  ) => {
+    navigator.vibrate?.(12);
+    setBusyBotId(botId);
+    try {
+      const res = await fetch(`/api/bots/${botId}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Action failed");
+      showToast(
+        action === "set_webhook"
+          ? "Webhook activated on Telegram"
+          : "Webhook deleted (bot paused)"
+      );
+      await fetchBots();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Action failed");
+    } finally {
+      setBusyBotId(null);
+    }
+  };
+
+  const handleCheckStatus = async (botId: string) => {
+    navigator.vibrate?.(10);
+    setBusyBotId(botId);
+    try {
+      const res = await fetch(`/api/bots/${botId}/status`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Status check failed");
+      const info = data.telegram?.result ?? {};
+      setStatusMap((prev) => ({ ...prev, [botId]: info }));
+      showToast(
+        `Pending updates: ${info.pending_update_count ?? 0}${
+          info.last_error_message ? ` · Error: ${info.last_error_message}` : ""
+        }`
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Check failed");
+    } finally {
+      setBusyBotId(null);
+    }
+  };
+
+  const statusBadge = (status: BotStatus) => {
+    if (status === "ACTIVE") {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-emerald-400 border border-emerald-500/30">
+          <CheckCircle2 className="w-3 h-3" /> ACTIVE
+        </span>
+      );
+    }
+    if (status === "ERROR") {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-red-400 border border-red-500/30">
+          <AlertTriangle className="w-3 h-3" /> ERROR
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-zinc-500/15 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-zinc-400 border border-zinc-500/30">
+        <PauseCircle className="w-3 h-3" /> PAUSED
+      </span>
+    );
+  };
+
+  return (
+    <div className="min-h-screen pb-24">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-zinc-200 dark:border-[#222222] bg-white/80 dark:bg-black/80 backdrop-blur-md">
+        <div className="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
+          <div>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wider">
+              Bot Control Plane
+            </h1>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 font-mono">
+              ₹0 Serverless · Vercel + Supabase
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setLogsTarget({ open: true, botId: null, botName: "All Bots" })
+              }
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-[#222222] px-3 py-2 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-[#111111]"
+            >
+              <Terminal className="w-4 h-4 text-emerald-500" />
+              <span className="hidden sm:inline">Logs</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-2 rounded-lg border border-zinc-200 dark:border-[#222222] hover:bg-zinc-100 dark:hover:bg-[#111111]"
+              aria-label="Toggle theme"
+            >
+              {dark ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-zinc-700" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                navigator.vibrate?.(10);
+                setSetupOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-semibold px-3.5 py-2 text-xs sm:text-sm transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              Add Bot
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-5xl mx-auto px-4 pt-6">
+        {toast && (
+          <div className="mb-4 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-mono text-emerald-400">
+            {toast}
+          </div>
+        )}
+
+        {loading ? (
+          <div className="flex items-center justify-center py-20 text-zinc-500 gap-2 text-sm font-mono">
+            <RefreshCw className="w-4 h-4 animate-spin" />
+            Loading bots from Supabase...
+          </div>
+        ) : bots.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-zinc-300 dark:border-[#222222] p-10 text-center">
+            <p className="font-display text-xl uppercase tracking-wide">
+              No Bots Connected
+            </p>
+            <p className="mt-1 text-xs text-zinc-500">
+              Tap &ldquo;Add Bot&rdquo; to register your first serverless
+              Telegram webhook.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {bots.map((bot) => {
+              const isBusy = busyBotId === bot.id;
+              const checkInfo = statusMap[bot.id];
+
+              return (
+                <div
+                  key={bot.id}
+                  className="rounded-2xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-[#0a0a0a] p-4 flex flex-col justify-between gap-4"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="font-display text-2xl font-bold uppercase tracking-wide">
+                          {bot.name}
+                        </h2>
+                        <p className="text-xs font-mono text-zinc-500">
+                          {bot.bot_token_masked} · {bot.target_handler}
+                        </p>
+                      </div>
+                      {statusBadge(bot.status)}
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-2 gap-2 text-xs font-mono">
+                      <div className="rounded-lg border border-zinc-200 dark:border-[#222222] bg-white dark:bg-black p-2.5">
+                        <div className="text-zinc-500 text-[10px] uppercase">
+                          Updates Today
+                        </div>
+                        <div className="text-base font-bold mt-0.5">
+                          {bot.updates_today}
+                        </div>
+                      </div>
+                      <div className="rounded-lg border border-zinc-200 dark:border-[#222222] bg-white dark:bg-black p-2.5">
+                        <div className="text-zinc-500 text-[10px] uppercase">
+                          Last Ping
+                        </div>
+                        <div className="text-xs mt-1 truncate">
+                          {bot.last_ping_at
+                            ? new Date(bot.last_ping_at).toLocaleTimeString()
+                            : "Never"}
+                        </div>
+                      </div>
+                    </div>
+
+                    {checkInfo && (
+                      <div className="mt-2 rounded-lg border border-zinc-200 dark:border-[#222222] bg-white dark:bg-black p-2.5 text-[11px] font-mono space-y-1">
+                        <div>
+                          Pending:{" "}
+                          <span className="text-emerald-400">
+                            {checkInfo.pending_update_count ?? 0}
+                          </span>
+                        </div>
+                        {checkInfo.last_error_message && (
+                          <div className="text-red-400 truncate">
+                            Last Error: {checkInfo.last_error_message}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* One-click Webhook Controls */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-zinc-200 dark:border-[#222222]">
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => handleWebhookAction(bot.id, "set_webhook")}
+                      className="inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 py-2 text-xs font-medium disabled:opacity-50"
+                    >
+                      <Webhook className="w-3.5 h-3.5" />
+                      Set
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => handleCheckStatus(bot.id)}
+                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-zinc-300 dark:border-[#222222] hover:bg-zinc-100 dark:hover:bg-[#161616] py-2 text-xs font-medium disabled:opacity-50"
+                    >
+                      <Activity className="w-3.5 h-3.5" />
+                      Check
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() =>
+                        handleWebhookAction(bot.id, "delete_webhook")
+                      }
+                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-zinc-300 dark:border-[#222222] hover:bg-red-500/10 hover:text-red-400 py-2 text-xs font-medium disabled:opacity-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Pause
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.vibrate?.(8);
+                        setLogsTarget({
+                          open: true,
+                          botId: bot.id,
+                          botName: bot.name,
+                        });
+                      }}
+                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-zinc-300 dark:border-[#222222] hover:bg-zinc-100 dark:hover:bg-[#161616] py-2 text-xs font-medium"
+                    >
+                      <Terminal className="w-3.5 h-3.5" />
+                      Logs
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </main>
+
+      <BotSetupSheet
+        open={setupOpen}
+        onClose={() => setSetupOpen(false)}
+        onCreated={fetchBots}
+      />
+
+      <LogsSheet
+        open={logsTarget.open}
+        botId={logsTarget.botId}
+        botName={logsTarget.botName}
+        onClose={() => setLogsTarget({ open: false, botId: null })}
+      />
+    </div>
+  );
+}

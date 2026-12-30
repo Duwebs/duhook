@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "src/app/api/webhook/[botId]/route.ts": {
+      "maxDuration": 10
+    },
+    "api/webhook.py": {
+      "maxDuration": 10
+    }
+  }
+}
