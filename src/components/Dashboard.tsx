@@ -138,6 +138,18 @@ export default function Dashboard() {
     }
   };
 
+  const handleDeleteBot = async (botId: string) => {
+    if (!confirm("Permanently delete this bot?")) return;
+    setBusyBotId(botId);
+    try {
+      const supabase = getSupabaseBrowser();
+      await supabase.from("bots").delete().eq("id", botId);
+      await fetchBots();
+    } finally {
+      setBusyBotId(null);
+    }
+  };
+
   const handleCheckStatus = async (botId: string) => {
     navigator.vibrate?.(10);
     setBusyBotId(botId);
@@ -591,6 +603,16 @@ export default function Dashboard() {
                     >
                       <Terminal className="w-3.5 h-3.5" />
                       Logs
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => handleDeleteBot(bot.id)}
+                      className="col-span-2 inline-flex items-center justify-center gap-1 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 py-2 text-xs font-medium disabled:opacity-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete Permanently
                     </button>
                   </div>
                 </div>
