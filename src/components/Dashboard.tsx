@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   Plus,
@@ -331,14 +332,14 @@ export default function Dashboard({
         {/* Summary Metrics Strip */}
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-2xl border border-white/[0.09] bg-[#070707] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] p-4">
-            <div className="text-[11px] text-[#8E8E93]">Active Bots</div>
-            <div className="text-lg font-semibold mt-1 text-white">
-              {activeCount} <span className="text-[#52525B] font-normal">/ {bots.length}</span>
+            <div className="text-[11px] text-[#8E8E93] whitespace-nowrap">Active Bots</div>
+            <div className="h-7 flex items-center text-lg font-semibold mt-1 text-white">
+              {activeCount} <span className="text-[#52525B] font-normal ml-1">/ {bots.length}</span>
             </div>
           </div>
           <div className="rounded-2xl border border-white/[0.09] bg-[#070707] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] p-4">
-            <div className="text-[11px] text-[#8E8E93]">Updates Today</div>
-            <div className="text-lg font-semibold mt-1 text-white">
+            <div className="text-[11px] text-[#8E8E93] whitespace-nowrap">Updates</div>
+            <div className="h-7 flex items-center text-lg font-semibold mt-1 text-white">
               {totalUpdatesToday}
             </div>
           </div>
@@ -351,8 +352,8 @@ export default function Dashboard({
                   "radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.14), rgba(52, 211, 153, 0.04) 45%, transparent 75%)",
               }}
             />
-            <div className="relative z-10 text-[11px] text-[#8E8E93]">Runtime</div>
-            <div className="relative z-10 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-200 mt-2 whitespace-nowrap">
+            <div className="relative z-10 text-[11px] text-[#8E8E93] whitespace-nowrap">Runtime</div>
+            <div className="relative z-10 h-7 flex items-center gap-1.5 text-xs font-medium text-zinc-200 mt-1 whitespace-nowrap">
               <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
               Operational
             </div>
@@ -400,7 +401,7 @@ export default function Dashboard({
                     className="pointer-events-none absolute inset-0"
                     style={{
                       background:
-                        "radial-gradient(circle at 90% 0%, rgba(16, 185, 129, 0.10), rgba(52, 211, 153, 0.03) 38%, transparent 68%)",
+                        "radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.09), transparent 65%)",
                     }}
                   />
                   <div className="relative z-10 space-y-3.5">
@@ -682,8 +683,30 @@ export default function Dashboard({
             Support (Crypto)
           </button>
         </div>
-        <div className="text-center text-[11px] text-[#52525B]">
-          © {copyrightYear} Duhook
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#737373]">
+          <div className="flex items-center gap-1.5">
+            <Link
+              href="/terms"
+              className="no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
+            >
+              Terms
+            </Link>
+            <span>·</span>
+            <Link
+              href="/privacy"
+              className="no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
+            >
+              Privacy
+            </Link>
+            <span>·</span>
+            <a
+              href="mailto:openmailon@gmail.com"
+              className="no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
+            >
+              Support
+            </a>
+          </div>
+          <span className="text-[#52525B]">© {copyrightYear} Duhook</span>
         </div>
       </footer>
 
