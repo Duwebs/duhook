@@ -1,0 +1,13 @@
+name: Keep Duhook Runner Awake
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Hugging Face Runner
+        run: curl -fsSL https://duwebs-duhook-runner.hf.space/ > /dev/null
