@@ -6,6 +6,11 @@ export default function LandingScrollEffects() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
+    if (window.location.hash.includes("access_token=")) {
+      window.location.replace(`/dashboard${window.location.hash}`);
+      return;
+    }
+
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
