@@ -1,0 +1,99 @@
+import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
+
+const RUNNER_URL = (
+  process.env.RUNNER_URL || "https://duwebs-duhook-runner.hf.space"
+).replace(/\/$/, "");
+
+function makeBotId(repoUrl: string, token: string): string {
+  return crypto
+    .createHash("sha256")
+    .update(`${repoUrl.trim()}::${token.trim()}`)
+    .digest("hex")
+    .slice(0, 12);
+}
+
+async function callGradioApi(fnName: string, data: unknown[]): Promise<string> {
+  const postRes = await fetch(`${RUNNER_URL}/gradio_api/call/${fnName}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ data }),
+  });
+
+  if (!postRes.ok) {
+    throw new Error(`Runner error: ${await postRes.text()}`);
+  }
+
+  const { event_id } = (await postRes.json()) as { event_id?: string };
+  if (!event_id) {
+    throw new Error("Runner did not return event_id");
+  }
+
+  const getRes = await fetch(
+    `${RUNNER_URL}/gradio_api/call/${fnName}/${event_id}`
+  );
+  if (!getRes.ok) {
+    throw new Error(`Runner stream error: ${await getRes.text()}`);
+  }
+
+  const text = await getRes.text();
+  let resultText = "";
+  for (const line of text.split("\n")) {
+    if (line.startsWith("data: ")) {
+      try {
+        const parsed = JSON.parse(line.slice(6).trim());
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          resultText = String(parsed[0]);
+        }
+      } catch {
+        // ignore non-JSON lines
+      }
+    }
+  }
+  return resultText || text;
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const action = body.action || "deploy";
+
+    if (action === "stop") {
+      const result = await callGradioApi("stop", [body.bot_id]);
+      return NextResponse.json({ bot_id: body.bot_id, result });
+    }
+
+    if (action === "logs") {
+      const result = await callGradioApi("logs", [body.bot_id]);
+      return NextResponse.json({ bot_id: body.bot_id, logs: result });
+    }
+
+    const repoUrl = String(body.repo_url || "").trim();
+    const botToken = String(body.bot_token || "").trim();
+    const entryFile = String(body.entry_file || "bot.py").trim() || "bot.py";
+
+    if (!repoUrl || !botToken) {
+      return NextResponse.json(
+        { error: "repo_url and bot_token are required" },
+        { status: 400 }
+      );
+    }
+
+    const botId = makeBotId(repoUrl, botToken);
+    const result = await callGradioApi("deploy", [
+      botId,
+      repoUrl,
+      botToken,
+      entryFile,
+    ]);
+
+    if (result.startsWith("ERROR:")) {
+      return NextResponse.json({ error: result }, { status: 400 });
+    }
+
+    return NextResponse.json({ bot_id: botId, result });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
