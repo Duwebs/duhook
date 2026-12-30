@@ -1,6 +1,7 @@
 import Link from "next/link";
 import DuhookMark from "@/components/DuhookMark";
 import CopySnippetButton from "@/components/CopySnippetButton";
+import LandingScrollEffects from "@/components/LandingScrollEffects";
 import {
   ArrowRight,
   Webhook,
@@ -17,6 +18,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-black text-[#fcfdff] selection:bg-[#11ff99]/25 relative overflow-x-hidden">
+      <LandingScrollEffects />
       {/* Atmospheric Top Glow (Resend / Railway style) */}
       <div
         aria-hidden="true"
@@ -105,7 +107,10 @@ export default function LandingPage() {
         </div>
 
         {/* Live Console Visual Mockup */}
-        <div className="mt-14 rounded-2xl border border-white/[0.1] bg-[#0a0a0c] p-1.5 shadow-[0_0_80px_-20px_rgba(17,255,153,0.18)]">
+        <div
+          data-preview-parallax=""
+          className="mt-14 rounded-2xl border border-white/[0.1] bg-[#0a0a0c] p-1.5 shadow-[0_0_80px_-20px_rgba(17,255,153,0.18)] will-change-transform"
+        >
           <div className="rounded-xl border border-white/[0.06] bg-black p-4 sm:p-6 font-mono text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/[0.06]">
               <span className="text-[#a1a4a5]">
@@ -162,7 +167,10 @@ export default function LandingPage() {
 
         {/* Features */}
         <section className="mt-20 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] hover:-translate-y-0.5 transition-all duration-200">
+          <div
+            data-reveal=""
+            className="reveal-on-scroll rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] hover:-translate-y-0.5 transition-all duration-200"
+          >
             <Webhook className="w-5 h-5 text-[#10B981] mb-3" />
             <h2 className="text-base font-semibold text-[#fcfdff]">
               1-Click Webhooks
@@ -173,7 +181,10 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] hover:-translate-y-0.5 transition-all duration-200">
+          <div
+            data-reveal=""
+            className="reveal-on-scroll rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] hover:-translate-y-0.5 transition-all duration-200"
+          >
             <ShieldCheck className="w-5 h-5 text-[#10B981] mb-3" />
             <h2 className="text-base font-semibold text-[#fcfdff]">
               Secret Verified
@@ -187,7 +198,10 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] hover:-translate-y-0.5 transition-all duration-200">
+          <div
+            data-reveal=""
+            className="reveal-on-scroll rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] hover:-translate-y-0.5 transition-all duration-200"
+          >
             <Terminal className="w-5 h-5 text-[#10B981] mb-3" />
             <h2 className="text-base font-semibold text-[#fcfdff]">
               Live Event Logs
@@ -211,7 +225,10 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div className="rounded-xl border border-white/[0.06] bg-[#0a0a0c] p-5 space-y-3">
+            <div
+              data-reveal=""
+              className="reveal-on-scroll rounded-xl border border-white/[0.06] bg-[#0a0a0c] p-5 space-y-3"
+            >
               <div className="text-sm font-semibold text-[#a1a4a5]">
                 Traditional VPS / PaaS
               </div>
@@ -229,7 +246,10 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#11ff99]/30 bg-[#0a0a0c] p-5 space-y-3">
+            <div
+              data-reveal=""
+              className="reveal-on-scroll rounded-xl border border-[#11ff99]/30 bg-[#0a0a0c] p-5 space-y-3"
+            >
               <div className="text-sm font-semibold text-[#11ff99]">
                 Duhook Serverless
               </div>
@@ -262,7 +282,10 @@ export default function LandingPage() {
           </h2>
 
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono text-xs">
-            <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-4">
+            <div
+              data-reveal=""
+              className="reveal-on-scroll rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-4"
+            >
               <div className="text-[#888e90] mb-1">01</div>
               <div className="text-sm font-sans font-semibold text-[#fcfdff]">
                 Connect Bot Token
@@ -271,7 +294,10 @@ export default function LandingPage() {
                 Paste your @BotFather token and generate a webhook secret.
               </p>
             </div>
-            <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-4">
+            <div
+              data-reveal=""
+              className="reveal-on-scroll rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-4"
+            >
               <div className="text-[#888e90] mb-1">02</div>
               <div className="text-sm font-sans font-semibold text-[#fcfdff]">
                 Activate Webhook
@@ -280,7 +306,10 @@ export default function LandingPage() {
                 Tap Set to register your serverless endpoint with Telegram.
               </p>
             </div>
-            <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-4">
+            <div
+              data-reveal=""
+              className="reveal-on-scroll rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-4"
+            >
               <div className="text-[#888e90] mb-1">03</div>
               <div className="text-sm font-sans font-semibold text-[#fcfdff]">
                 Monitor Live
