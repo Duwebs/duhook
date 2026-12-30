@@ -9,6 +9,7 @@ interface LogsSheetProps {
   open: boolean;
   botId: string | null;
   botName?: string;
+  targetHandler?: string;
   onClose: () => void;
 }
 
@@ -16,10 +17,13 @@ export default function LogsSheet({
   open,
   botId,
   botName,
+  targetHandler,
   onClose,
 }: LogsSheetProps) {
   const [logs, setLogs] = useState<WebhookLogRecord[]>([]);
+  const [runnerLogs, setRunnerLogs] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const isRunner = targetHandler === "github_runner" && Boolean(botId);
 
   const fetchLogs = async () => {
     setLoading(true);
@@ -27,14 +31,25 @@ export default function LogsSheet({
       const {
         data: { session },
       } = await getSupabaseBrowser().auth.getSession();
-      const url = botId ? `/api/logs?botId=${botId}` : "/api/logs";
-      const res = await fetch(url, {
-        headers: session?.access_token
-          ? { Authorization: `Bearer ${session.access_token}` }
-          : {},
-      });
-      const data = await res.json();
-      setLogs(data.logs ?? []);
+      const authHeaders: Record<string, string> = session?.access_token
+        ? { Authorization: `Bearer ${session.access_token}` }
+        : {};
+
+      if (isRunner && botId) {
+        const res = await fetch("/api/runner", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeaders },
+          body: JSON.stringify({ action: "logs", supabase_bot_id: botId }),
+        });
+        const data = await res.json();
+        setRunnerLogs(data.logs || data.error || "No runner logs yet.");
+      } else {
+        setRunnerLogs(null);
+        const url = botId ? `/api/logs?botId=${botId}` : "/api/logs";
+        const res = await fetch(url, { headers: authHeaders });
+        const data = await res.json();
+        setLogs(data.logs ?? []);
+      }
     } finally {
       setLoading(false);
     }
@@ -44,7 +59,7 @@ export default function LogsSheet({
     if (open) {
       fetchLogs();
     }
-  }, [open, botId]);
+  }, [open, botId, targetHandler]);
 
   if (!open) return null;
 
@@ -59,10 +74,13 @@ export default function LogsSheet({
                 style={{ fontFamily: "var(--font-inter), sans-serif" }}
                 className="text-base font-semibold tracking-tight text-white"
               >
-                Webhook Event Logs {botName ? `· ${botName}` : ""}
+                {isRunner ? "Runner Logs" : "Webhook Event Logs"}{" "}
+                {botName ? `· ${botName}` : ""}
               </h2>
               <p className="text-xs text-[#8E8E93]">
-                Live feed from Supabase webhook_logs
+                {isRunner
+                  ? "Live Python runner output (stdout / stderr)"
+                  : "Live feed from Supabase webhook_logs"}
               </p>
             </div>
           </div>
@@ -93,60 +111,70 @@ export default function LogsSheet({
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-2.5 font-mono text-xs">
-          {logs.length === 0 && !loading && (
-            <div className="text-center py-10 text-zinc-500">
-              No webhook events recorded yet.
-            </div>
-          )}
+          {isRunner ? (
+            <pre className="rounded-xl border border-[#1F1F1F] bg-black p-4 text-[11px] leading-relaxed text-zinc-200 whitespace-pre-wrap break-words min-h-[200px]">
+              {loading && !runnerLogs
+                ? "Fetching live runner logs..."
+                : runnerLogs || "No runner logs yet."}
+            </pre>
+          ) : (
+            <>
+              {logs.length === 0 && !loading && (
+                <div className="text-center py-10 text-zinc-500">
+                  No webhook events recorded yet.
+                </div>
+              )}
 
-          {logs.map((log) => {
-            const isOk = log.status_code >= 200 && log.status_code < 300;
-            return (
-              <div
-                key={log.id}
-                className="rounded-lg border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-black p-3 space-y-1.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                        isOk
-                          ? "bg-emerald-500/15 text-emerald-400"
-                          : "bg-red-500/15 text-red-400"
-                      }`}
-                    >
-                      {log.status_code}
-                    </span>
-                    <span className="text-zinc-700 dark:text-zinc-200 font-semibold">
-                      {log.update_type}
-                    </span>
-                    {log.telegram_user_id && (
-                      <span className="text-zinc-500">
-                        uid:{log.telegram_user_id}
-                      </span>
+              {logs.map((log) => {
+                const isOk = log.status_code >= 200 && log.status_code < 300;
+                return (
+                  <div
+                    key={log.id}
+                    className="rounded-xl border border-[#1F1F1F] bg-black p-3 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                            isOk
+                              ? "bg-emerald-500/15 text-emerald-400"
+                              : "bg-red-500/15 text-red-400"
+                          }`}
+                        >
+                          {log.status_code}
+                        </span>
+                        <span className="text-zinc-200 font-semibold">
+                          {log.update_type}
+                        </span>
+                        {log.telegram_user_id && (
+                          <span className="text-zinc-500">
+                            uid:{log.telegram_user_id}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-zinc-500">{log.execution_ms}ms</span>
+                    </div>
+
+                    {log.payload_summary && (
+                      <p className="text-zinc-400 truncate">
+                        {log.payload_summary}
+                      </p>
                     )}
+
+                    {log.error_trace && (
+                      <pre className="mt-1 rounded bg-red-950/30 p-2 text-[11px] text-red-400 overflow-x-auto">
+                        {log.error_trace}
+                      </pre>
+                    )}
+
+                    <div className="text-[10px] text-zinc-500">
+                      {new Date(log.created_at).toLocaleString()}
+                    </div>
                   </div>
-                  <span className="text-zinc-500">{log.execution_ms}ms</span>
-                </div>
-
-                {log.payload_summary && (
-                  <p className="text-zinc-600 dark:text-zinc-400 truncate">
-                    {log.payload_summary}
-                  </p>
-                )}
-
-                {log.error_trace && (
-                  <pre className="mt-1 rounded bg-red-950/30 p-2 text-[11px] text-red-400 overflow-x-auto">
-                    {log.error_trace}
-                  </pre>
-                )}
-
-                <div className="text-[10px] text-zinc-500">
-                  {new Date(log.created_at).toLocaleString()}
-                </div>
-              </div>
-            );
-          })}
+                );
+              })}
+            </>
+          )}
         </div>
       </div>
     </div>

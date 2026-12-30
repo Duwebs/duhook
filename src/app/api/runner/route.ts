@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { deleteWebhook } from "@/lib/telegram";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { getAuthenticatedUser } from "@/lib/auth";
 
 export const maxDuration = 60;
 
@@ -8,18 +10,10 @@ const RUNNER_URL = (
   process.env.RUNNER_URL || "https://duwebs-duhook-runner.hf.space"
 ).replace(/\/$/, "");
 
-function makeBotId(repoUrl: string, token: string): string {
+function makeRunnerId(token: string): string {
   return crypto
     .createHash("sha256")
-    .update(`${repoUrl.trim()}::${token.trim()}`)
-    .digest("hex")
-    .slice(0, 12);
-}
-
-function make_bot_id_zip(token: string): string {
-  return crypto
-    .createHash("sha256")
-    .update(`zip::${token.trim()}`)
+    .update(`runner::${token.trim()}`)
     .digest("hex")
     .slice(0, 12);
 }
@@ -75,8 +69,25 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "logs") {
-      const result = await callGradioApi("logs", [body.bot_id]);
-      return NextResponse.json({ bot_id: body.bot_id, logs: result });
+      let runnerId = body.bot_id;
+      if (body.supabase_bot_id) {
+        const user = await getAuthenticatedUser(req);
+        if (!user) {
+          return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+        const { data: bot } = await getSupabaseAdmin()
+          .from("bots")
+          .select("bot_token")
+          .eq("id", body.supabase_bot_id)
+          .eq("user_id", user.id)
+          .maybeSingle<{ bot_token: string }>();
+        if (!bot) {
+          return NextResponse.json({ error: "Bot not found" }, { status: 404 });
+        }
+        runnerId = makeRunnerId(bot.bot_token);
+      }
+      const result = await callGradioApi("logs", [runnerId]);
+      return NextResponse.json({ bot_id: runnerId, logs: result });
     }
 
     if (action === "deploy_zip") {
@@ -92,7 +103,7 @@ export async function POST(req: NextRequest) {
       }
 
       await deleteWebhook(botToken, false).catch(() => null);
-      const botId = make_bot_id_zip(botToken);
+      const botId = makeRunnerId(botToken);
       const result = await callGradioApi("deploy_zip", [
         botId,
         zipBase64,
@@ -119,7 +130,7 @@ export async function POST(req: NextRequest) {
     }
 
     await deleteWebhook(botToken, false).catch(() => null);
-    const botId = makeBotId(repoUrl, botToken);
+    const botId = makeRunnerId(botToken);
     const result = await callGradioApi("deploy", [
       botId,
       repoUrl,

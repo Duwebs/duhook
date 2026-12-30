@@ -49,6 +49,7 @@ export default function Dashboard() {
     open: boolean;
     botId: string | null;
     botName?: string;
+    targetHandler?: string;
   }>({ open: false, botId: null });
   const [busyBotId, setBusyBotId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -442,6 +443,7 @@ export default function Dashboard() {
                           open: true,
                           botId: bot.id,
                           botName: bot.name,
+                          targetHandler: bot.target_handler,
                         });
                       }}
                       className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] py-2 text-xs font-medium text-white transition-colors"
@@ -540,6 +542,7 @@ export default function Dashboard() {
         open={logsTarget.open}
         botId={logsTarget.botId}
         botName={logsTarget.botName}
+        targetHandler={logsTarget.targetHandler}
         onClose={() => setLogsTarget({ open: false, botId: null })}
       />
 
