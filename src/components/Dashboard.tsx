@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import {
   Plus,
-  Sun,
-  Moon,
   Activity,
   Webhook,
   Trash2,
@@ -47,7 +45,6 @@ export default function Dashboard() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [bots, setBots] = useState<BotItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [dark, setDark] = useState(true);
   const [setupOpen, setSetupOpen] = useState(false);
   const [logsTarget, setLogsTarget] = useState<{
     open: boolean;
@@ -102,13 +99,6 @@ export default function Dashboard() {
       }
     });
   }, []);
-
-  const toggleTheme = () => {
-    navigator.vibrate?.(8);
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-  };
 
   const handleWebhookAction = async (
     botId: string,
@@ -363,19 +353,6 @@ export default function Dashboard() {
             >
               <Terminal className="w-4 h-4 text-emerald-500" />
               <span className="hidden sm:inline">Logs</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="p-2 rounded-lg border border-zinc-200 dark:border-[#222222] hover:bg-zinc-100 dark:hover:bg-[#111111]"
-              aria-label="Toggle theme"
-            >
-              {dark ? (
-                <Sun className="w-4 h-4 text-amber-400" />
-              ) : (
-                <Moon className="w-4 h-4 text-zinc-700" />
-              )}
             </button>
 
             <button
