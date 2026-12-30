@@ -1,28 +1,11 @@
 import { getSupabaseAdmin } from "./supabase";
 
-const MAIL_TM_API = "https://api.mail.tm";
-const MAIL_TM_HEADERS = {
-  "Content-Type": "application/json",
-  Accept: "application/json",
-  "User-Agent": "duhook-tempmail-bot/1.0",
-};
-
-async function safeJson(res: Response, label: string) {
-  const text = await res.text();
-  if (!text) {
-    throw new Error(`${label} returned empty body (HTTP ${res.status})`);
-  }
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new Error(`${label} invalid JSON (HTTP ${res.status}): ${text.slice(0, 120)}`);
-  }
-}
+const ONESECMAIL_API = "https://www.1secmail.com/api/v1/";
 
 export interface TempMailSession {
   email: string;
   password: string;
-  token: string;
+  token: string; // stores "login|domain" for 1secmail
 }
 
 export interface TempMailMessageSummary {
@@ -35,15 +18,6 @@ export interface TempMailMessageSummary {
 
 export interface TempMailMessageDetail extends TempMailMessageSummary {
   text?: string;
-}
-
-function randomString(len: number): string {
-  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-  let out = "";
-  for (let i = 0; i < len; i++) {
-    out += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return out;
 }
 
 export async function getSavedTempMail(
@@ -60,8 +34,12 @@ export async function getSavedTempMail(
     .maybeSingle();
 
   const val = data?.state_value as Partial<TempMailSession> | undefined;
-  if (val?.email && val?.token && val?.password) {
-    return val as TempMailSession;
+  if (val?.email && val?.token) {
+    return {
+      email: val.email,
+      password: val.password ?? "",
+      token: val.token,
+    };
   }
   return null;
 }
@@ -70,49 +48,30 @@ export async function createTempMail(
   botId: string,
   userId: number
 ): Promise<TempMailSession> {
-  // 1. Get available domain
-  const domRes = await fetch(`${MAIL_TM_API}/domains`, {
-    headers: MAIL_TM_HEADERS,
+  const res = await fetch(`${ONESECMAIL_API}?action=genRandomMailbox&count=1`, {
+    headers: {
+      Accept: "application/json",
+      "User-Agent": "Mozilla/5.0 (compatible; DuhookBot/1.0)",
+    },
   });
-  const domJson = await safeJson(domRes, "mail.tm /domains");
-  const domains = domJson["hydra:member"] as Array<{ domain: string }> | undefined;
-  const domain = domains?.[0]?.domain;
-  if (!domain) {
-    throw new Error("No TempMail domains available right now.");
+
+  if (!res.ok) {
+    throw new Error(`1secmail genRandomMailbox failed (HTTP ${res.status})`);
   }
 
-  const email = `${randomString(10)}@${domain}`;
-  const password = randomString(14);
-
-  // 2. Create account
-  const accRes = await fetch(`${MAIL_TM_API}/accounts`, {
-    method: "POST",
-    headers: MAIL_TM_HEADERS,
-    body: JSON.stringify({ address: email, password }),
-  });
-  if (!accRes.ok) {
-    const errText = await accRes.text();
-    throw new Error(`Account creation failed (${accRes.status}): ${errText}`);
+  const list = (await res.json()) as string[];
+  const email = list?.[0];
+  if (!email || !email.includes("@")) {
+    throw new Error("Failed to generate temporary email address.");
   }
 
-  // 3. Get JWT token
-  const tokRes = await fetch(`${MAIL_TM_API}/token`, {
-    method: "POST",
-    headers: MAIL_TM_HEADERS,
-    body: JSON.stringify({ address: email, password }),
-  });
-  const tokJson = await safeJson(tokRes, "mail.tm /token");
-  if (!tokRes.ok || !tokJson.token) {
-    throw new Error(`Failed to authenticate TempMail session (${tokRes.status}).`);
-  }
-
+  const [login, domain] = email.split("@");
   const session: TempMailSession = {
     email,
-    password,
-    token: tokJson.token,
+    password: "",
+    token: `${login}|${domain}`,
   };
 
-  // 4. Persist in Supabase bot_state
   const supabase = getSupabaseAdmin();
   await supabase.from("bot_state").upsert(
     {
@@ -130,25 +89,81 @@ export async function createTempMail(
 export async function fetchInbox(
   token: string
 ): Promise<TempMailMessageSummary[]> {
-  const res = await fetch(`${MAIL_TM_API}/messages`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const [login, domain] = token.split("|");
+  if (!login || !domain) return [];
+
+  const res = await fetch(
+    `${ONESECMAIL_API}?action=getMessages&login=${encodeURIComponent(
+      login
+    )}&domain=${encodeURIComponent(domain)}`,
+    {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "Mozilla/5.0 (compatible; DuhookBot/1.0)",
+      },
+    }
+  );
+
   if (!res.ok) {
-    throw new Error(`Inbox fetch failed (${res.status})`);
+    throw new Error(`1secmail getMessages failed (HTTP ${res.status})`);
   }
-  const json = await res.json();
-  return (json["hydra:member"] as TempMailMessageSummary[]) ?? [];
+
+  const rows = (await res.json()) as Array<{
+    id: number;
+    from: string;
+    subject: string;
+    date: string;
+  }>;
+
+  return (rows ?? []).map((r) => ({
+    id: String(r.id),
+    from: { address: r.from },
+    subject: r.subject,
+    createdAt: r.date,
+  }));
 }
 
 export async function fetchMessageDetail(
   token: string,
   messageId: string
 ): Promise<TempMailMessageDetail> {
-  const res = await fetch(`${MAIL_TM_API}/messages/${messageId}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!res.ok) {
-    throw new Error(`Message fetch failed (${res.status})`);
+  const [login, domain] = token.split("|");
+  if (!login || !domain) {
+    throw new Error("Invalid TempMail session.");
   }
-  return (await res.json()) as TempMailMessageDetail;
+
+  const res = await fetch(
+    `${ONESECMAIL_API}?action=readMessage&login=${encodeURIComponent(
+      login
+    )}&domain=${encodeURIComponent(domain)}&id=${encodeURIComponent(
+      messageId
+    )}`,
+    {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "Mozilla/5.0 (compatible; DuhookBot/1.0)",
+      },
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error(`1secmail readMessage failed (HTTP ${res.status})`);
+  }
+
+  const msg = (await res.json()) as {
+    id: number;
+    from: string;
+    subject: string;
+    date: string;
+    textBody?: string;
+    body?: string;
+  };
+
+  return {
+    id: String(msg.id),
+    from: { address: msg.from },
+    subject: msg.subject,
+    createdAt: msg.date,
+    text: msg.textBody || msg.body || "(Empty body)",
+  };
 }
