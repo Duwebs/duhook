@@ -1,5 +1,6 @@
 import Link from "next/link";
 import DuhookMark from "@/components/DuhookMark";
+import CopySnippetButton from "@/components/CopySnippetButton";
 import {
   ArrowRight,
   Webhook,
@@ -96,7 +97,7 @@ export default function LandingPage() {
             </Link>
             <a
               href="#how-it-works"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.14] bg-[#0a0a0c] hover:bg-[#101012] active:scale-[0.98] text-[#fcfdff] px-6 py-3 text-sm font-medium transition-all"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#0a0a0c] hover:bg-[#101012] active:scale-[0.98] text-[#fcfdff] px-6 py-3 text-sm font-medium transition-all"
             >
               See How It Works
             </a>
@@ -107,15 +108,10 @@ export default function LandingPage() {
         <div className="mt-14 rounded-2xl border border-white/[0.1] bg-[#0a0a0c] p-1.5 shadow-[0_0_80px_-20px_rgba(17,255,153,0.18)]">
           <div className="rounded-xl border border-white/[0.06] bg-black p-4 sm:p-6 font-mono text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/[0.06]">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#ff2047]/80" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#ffc53d]/80" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#11ff99]/80" />
-                <span className="ml-2 text-[#a1a4a5]">
-                  duhook.vercel.app/dashboard
-                </span>
-              </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#11ff99]/10 border border-[#11ff99]/30 px-2.5 py-0.5 text-[10px] text-[#11ff99]">
+              <span className="text-[#a1a4a5]">
+                duhook.vercel.app/dashboard
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10B981]/10 border border-[#10B981]/25 px-2.5 py-0.5 text-[10px] text-[#10B981]">
                 ● 200 OK · 38ms
               </span>
             </div>
@@ -167,7 +163,7 @@ export default function LandingPage() {
         {/* Features */}
         <section className="mt-20 grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] hover:-translate-y-0.5 transition-all duration-200">
-            <Webhook className="w-5 h-5 text-[#11ff99] mb-3" />
+            <Webhook className="w-5 h-5 text-[#10B981] mb-3" />
             <h2 className="text-base font-semibold text-[#fcfdff]">
               1-Click Webhooks
             </h2>
@@ -177,8 +173,8 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] transition-colors">
-            <ShieldCheck className="w-5 h-5 text-[#3b9eff] mb-3" />
+          <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] hover:-translate-y-0.5 transition-all duration-200">
+            <ShieldCheck className="w-5 h-5 text-[#10B981] mb-3" />
             <h2 className="text-base font-semibold text-[#fcfdff]">
               Secret Verified
             </h2>
@@ -191,8 +187,8 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] transition-colors">
-            <Terminal className="w-5 h-5 text-[#ffc53d] mb-3" />
+          <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-5 hover:border-white/[0.16] hover:-translate-y-0.5 transition-all duration-200">
+            <Terminal className="w-5 h-5 text-[#10B981] mb-3" />
             <h2 className="text-base font-semibold text-[#fcfdff]">
               Live Event Logs
             </h2>
@@ -239,7 +235,7 @@ export default function LandingPage() {
               </div>
               <div className="flex items-center gap-2 text-[#fcfdff]">
                 <CheckCircle2 className="w-4 h-4 text-[#11ff99] shrink-0" />
-                ₹0/month forever on free tier
+                $0/month forever on free tier
               </div>
               <div className="flex items-center gap-2 text-[#fcfdff]">
                 <CheckCircle2 className="w-4 h-4 text-[#11ff99] shrink-0" />
@@ -292,6 +288,28 @@ export default function LandingPage() {
               <p className="mt-1 text-[#a1a4a5] font-sans">
                 Track updates today, last ping, and full error traces.
               </p>
+            </div>
+          </div>
+
+          {/* Endpoint & Limits Strip */}
+          <div className="mt-4 rounded-xl border border-white/[0.09] bg-[#070707] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#A1A1AA]">
+              <span className="font-semibold text-white">
+                Endpoint &amp; Limits
+              </span>
+              <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#8E8E93]">
+                <span>Header: X-Telegram-Bot-Api-Secret-Token</span>
+                <span className="text-[#3F3F46]">·</span>
+                <span>Timeout: 10s webhook / 60s runner</span>
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.08] bg-[#050505] px-3 py-2">
+              <code className="text-[11px] font-mono text-zinc-300 truncate">
+                curl -X POST &quot;https://api.telegram.org/bot&lt;TOKEN&gt;/setWebhook&quot; -d &quot;url=https://duhook.vercel.app/api/webhook/&lt;BOT_ID&gt;&quot; -d &quot;secret_token=&lt;SECRET&gt;&quot;
+              </code>
+              <CopySnippetButton
+                text={`curl -X POST "https://api.telegram.org/bot<TOKEN>/setWebhook" -d "url=https://duhook.vercel.app/api/webhook/<BOT_ID>" -d "secret_token=<SECRET>"`}
+              />
             </div>
           </div>
         </section>
