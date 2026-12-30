@@ -20,6 +20,8 @@ function generateHexSecret(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+const CANONICAL_BASE_URL = "https://duhook.vercel.app";
+
 export default function SettingsSheet({
   open,
   userEmail,
@@ -32,7 +34,6 @@ export default function SettingsSheet({
   const [defaultEntry, setDefaultEntry] = useState("bot.py");
   const [webhookSecret, setWebhookSecret] = useState("");
   const [logLines, setLogLines] = useState("100");
-  const [baseUrl, setBaseUrl] = useState("");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -42,7 +43,6 @@ export default function SettingsSheet({
       setConfirmLogout(false);
       return;
     }
-    setBaseUrl(window.location.origin);
     setDefaultEntry(localStorage.getItem("duhook_default_entry") || "bot.py");
     setLogLines(localStorage.getItem("duhook_log_lines") || "100");
     const savedSecret = localStorage.getItem("duhook_default_secret");
@@ -152,14 +152,14 @@ export default function SettingsSheet({
                 </span>
                 <button
                   type="button"
-                  onClick={() => copyText("baseUrl", baseUrl, "Base URL")}
+                  onClick={() => copyText("baseUrl", CANONICAL_BASE_URL, "Base URL")}
                   className="w-full h-8 flex items-center justify-between gap-1.5 rounded-lg border border-white/[0.08] bg-black px-2.5 text-[11px] font-mono text-[#A1A1AA] hover:text-white transition-colors"
                 >
                   <span className="truncate">
-                    {baseUrl.replace(/^https?:\/\//, "")}
+                    {copiedKey === "baseUrl" ? "Copied" : "duhook.vercel.app"}
                   </span>
                   {copiedKey === "baseUrl" ? (
-                    <Check className="w-3 h-3 text-white shrink-0" />
+                    <Check className="w-3 h-3 text-[#10B981] shrink-0" />
                   ) : (
                     <Copy className="w-3 h-3 shrink-0" />
                   )}
@@ -173,7 +173,7 @@ export default function SettingsSheet({
                   Webhook secret
                 </span>
                 <span className="text-[11px] font-mono text-[#A1A1AA]">
-                  {maskedSecret}
+                  {copiedKey === "secret" ? "Copied" : maskedSecret}
                 </span>
               </div>
               <div className="flex items-center gap-1 shrink-0">
@@ -201,7 +201,7 @@ export default function SettingsSheet({
                   title="Copy"
                 >
                   {copiedKey === "secret" ? (
-                    <Check className="w-3 h-3 text-white" />
+                    <Check className="w-3 h-3 text-[#10B981]" />
                   ) : (
                     <Copy className="w-3 h-3" />
                   )}
@@ -241,14 +241,23 @@ export default function SettingsSheet({
                 onClick={() =>
                   copyText(
                     "diag",
-                    `user=${userEmail}\nbase_url=${baseUrl}\nentry=${defaultEntry}\nlog_lines=${logLines}`,
+                    `user=${userEmail}\nbase_url=${CANONICAL_BASE_URL}\nentry=${defaultEntry}\nlog_lines=${logLines}`,
                     "Diagnostics"
                   )
                 }
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-white/[0.08] bg-black text-[11px] text-[#A1A1AA] hover:text-white transition-colors"
               >
-                <Copy className="w-3 h-3" />
-                Copy
+                {copiedKey === "diag" ? (
+                  <>
+                    <Check className="w-3 h-3 text-[#10B981]" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3 h-3" />
+                    <span>Copy</span>
+                  </>
+                )}
               </button>
               <button
                 type="button"
@@ -299,7 +308,7 @@ export default function SettingsSheet({
               <button
                 type="button"
                 onClick={() => setConfirmLogout(true)}
-                className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-black hover:bg-red-500/10 hover:border-red-500/25 hover:text-red-400 text-xs font-medium text-[#A1A1AA] transition-colors"
+                className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-black hover:border-red-500/35 hover:bg-red-500/10 hover:text-red-300 focus:border-red-500/35 focus:bg-red-500/10 focus:text-red-300 active:border-red-500/35 active:bg-red-500/10 active:text-red-300 text-xs font-medium text-[#A1A1AA] transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Log out

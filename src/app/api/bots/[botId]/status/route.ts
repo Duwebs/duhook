@@ -76,8 +76,7 @@ export async function POST(
 
       const baseUrl =
         process.env.BOT_WEBHOOK_BASE_URL ||
-        request.headers.get("origin") ||
-        "";
+        "https://duhook.vercel.app";
 
       if (!baseUrl) {
         return NextResponse.json(

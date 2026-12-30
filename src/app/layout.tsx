@@ -30,9 +30,13 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://duhook.vercel.app"),
   title: "Duhook — Free Serverless Telegram Bot & Webhook Hosting",
   description:
     "Host Telegram bots on serverless HTTP webhooks without a credit card. Manage tokens, verify secret headers, and inspect live delivery logs.",
+  alternates: {
+    canonical: "https://duhook.vercel.app",
+  },
   icons: {
     icon: "/logo.svg",
     shortcut: "/logo.svg",
@@ -42,6 +46,7 @@ export const metadata: Metadata = {
     title: "Duhook — Serverless Telegram Bot Hosting",
     description:
       "Run Telegram bots on serverless webhooks with live logs and zero server management.",
+    url: "https://duhook.vercel.app",
     type: "website",
   },
 };

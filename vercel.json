@@ -1,5 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "hook.vercel.app"
+        }
+      ],
+      "destination": "https://duhook.vercel.app/:path*",
+      "permanent": true
+    }
+  ],
   "functions": {
     "src/app/api/webhook/[botId]/route.ts": {
       "maxDuration": 10

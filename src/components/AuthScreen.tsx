@@ -140,10 +140,14 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
     setLoadingAction("reset");
     setError(null);
     setMessage(null);
+    const redirectUrl =
+      window.location.hostname === "localhost"
+        ? window.location.origin
+        : "https://duhook.vercel.app";
     try {
       const { error: resetErr } =
         await getSupabaseBrowser().auth.resetPasswordForEmail(trimmed, {
-          redirectTo: window.location.origin,
+          redirectTo: redirectUrl,
         });
       if (resetErr) throw resetErr;
       setMessage("Password reset link sent. Check your inbox.");
@@ -168,10 +172,15 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       oauthTimerRef.current = null;
     }, 10000);
 
+    const redirectUrl =
+      window.location.hostname === "localhost"
+        ? window.location.origin
+        : "https://duhook.vercel.app";
+
     const { error: oauthErr } = await getSupabaseBrowser().auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: window.location.origin,
+        redirectTo: redirectUrl,
       },
     });
     if (oauthErr) {
