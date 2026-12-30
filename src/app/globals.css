@@ -52,3 +52,47 @@
 .animate-fade-up {
   animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+.duhook-hook-line {
+  animation: ackPulse 1.45s ease-in-out infinite;
+}
+
+.duhook-hook-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dotLock 1.45s ease-in-out infinite;
+}
+
+@keyframes ackPulse {
+  0%, 70% {
+    stroke: #059669;
+  }
+  84% {
+    stroke: #34d399;
+  }
+  100% {
+    stroke: #059669;
+  }
+}
+
+@keyframes dotLock {
+  0%, 70% {
+    transform: scale(1);
+    fill: #10b981;
+  }
+  84% {
+    transform: scale(1.2);
+    fill: #34d399;
+  }
+  100% {
+    transform: scale(1);
+    fill: #10b981;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duhook-hook-line,
+  .duhook-hook-dot {
+    animation: none;
+  }
+}

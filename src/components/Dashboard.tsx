@@ -20,6 +20,7 @@ import BotSetupSheet from "./BotSetupSheet";
 import LogsSheet from "./LogsSheet";
 import AuthScreen from "./AuthScreen";
 import DuhookMark from "./DuhookMark";
+import DuhookLoader from "./DuhookLoader";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import type { BotStatus } from "@/lib/supabase";
 
@@ -42,6 +43,7 @@ interface WebhookCheckResult {
 
 export default function Dashboard() {
   const [authChecked, setAuthChecked] = useState(false);
+  const [hydrationDone, setHydrationDone] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [bots, setBots] = useState<BotItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -222,11 +224,12 @@ export default function Dashboard() {
     );
   };
 
-  if (!authChecked) {
+  if (!authChecked || !hydrationDone) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-black text-[#8E8E93] text-xs">
-        Checking session...
-      </div>
+      <DuhookLoader
+        active={!authChecked}
+        onDone={() => setHydrationDone(true)}
+      />
     );
   }
 
