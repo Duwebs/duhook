@@ -127,3 +127,48 @@ export async function POST(
     );
   }
 }
+
+export async function DELETE(
+  request: NextRequest,
+  context: { params: Promise<{ botId: string }> }
+) {
+  try {
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { botId } = await context.params;
+    const supabase = getSupabaseAdmin();
+
+    const { data: bot } = await supabase
+      .from("bots")
+      .select("id, bot_token")
+      .eq("id", botId)
+      .eq("user_id", user.id)
+      .maybeSingle<{ id: string; bot_token: string }>();
+
+    if (!bot) {
+      return NextResponse.json({ error: "Bot not found" }, { status: 404 });
+    }
+
+    await deleteWebhook(bot.bot_token, false).catch(() => null);
+
+    const { error } = await supabase
+      .from("bots")
+      .delete()
+      .eq("id", botId)
+      .eq("user_id", user.id);
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Delete failed" },
+      { status: 500 }
+    );
+  }
+}

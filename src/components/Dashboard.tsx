@@ -133,14 +133,17 @@ export default function Dashboard() {
     setOpenMenuId(null);
     setBusyBotId(botId);
     try {
-      const supabase = getSupabaseBrowser();
-      const { error } = await supabase.from("bots").delete().eq("id", botId);
-      if (error) {
-        showToast(error.message);
-      } else {
-        showToast("Bot deleted");
-      }
+      const authHeaders = await getAuthHeaders();
+      const res = await fetch(`/api/bots/${botId}/status`, {
+        method: "DELETE",
+        headers: authHeaders,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Delete failed");
+      showToast("Bot deleted");
       await fetchBots();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Delete failed");
     } finally {
       setBusyBotId(null);
     }
