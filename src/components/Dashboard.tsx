@@ -480,10 +480,10 @@ export default function Dashboard() {
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h2 className="font-display text-2xl font-bold uppercase tracking-wide">
+                        <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-[#fcfdff]">
                           {bot.name}
                         </h2>
-                        <p className="text-xs font-mono text-zinc-500">
+                        <p className="text-xs font-mono text-[#a1a4a5]">
                           {bot.bot_token_masked} · {bot.target_handler}
                         </p>
                       </div>

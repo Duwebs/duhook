@@ -64,9 +64,9 @@ export default function LandingPage() {
       <main className="relative max-w-5xl mx-auto px-4 pt-16 sm:pt-24 pb-24">
         {/* Centered Hero */}
         <div className="text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#0a0a0c] px-3.5 py-1 text-[11px] font-mono text-[#11ff99] mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#11ff99] animate-pulse" />
-            ₹0/mo Serverless · No Credit Card Required
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#0a0a0c] px-3.5 py-1 text-[11px] font-mono text-[#a1a4a5] mb-6">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#11ff99]" />
+            Serverless Telegram Webhooks
           </div>
 
           <h1
@@ -79,9 +79,9 @@ export default function LandingPage() {
           </h1>
 
           <p className="mt-6 text-sm sm:text-base text-[#fcfdff]/75 leading-relaxed max-w-xl mx-auto">
-            Replace 24/7 polling scripts with instant serverless webhooks.
-            Manage tokens, verify secret headers, and inspect live execution
-            logs from one matte-black control plane.
+            Run Telegram bots on serverless HTTP webhooks instead of 24/7
+            polling processes. Manage tokens, verify secret headers, and inspect
+            live delivery logs.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -141,11 +141,13 @@ export default function LandingPage() {
               </div>
               <div className="rounded-xl border border-white/[0.06] bg-[#0a0a0c] p-3.5">
                 <div className="text-[10px] text-[#a1a4a5] uppercase">
-                  Monthly Cost
+                  Runtime
                 </div>
-                <div className="text-xl font-bold text-[#11ff99] mt-1">₹0</div>
+                <div className="text-xl font-bold text-[#11ff99] mt-1">
+                  Edge
+                </div>
                 <div className="text-[11px] text-[#a1a4a5] mt-0.5">
-                  No card required
+                  On-demand execution
                 </div>
               </div>
             </div>
@@ -298,17 +300,17 @@ export default function LandingPage() {
             style={{ fontFamily: "var(--font-instrument-serif), serif" }}
             className="text-3xl sm:text-4xl font-normal text-[#fcfdff]"
           >
-            Ready to host your first bot?
+            Ready to connect your bot?
           </h2>
           <p className="mt-2 text-xs sm:text-sm text-[#a1a4a5]">
-            Create a free account in 10 seconds. No credit card needed.
+            Open the console to register a bot token and set your webhook.
           </p>
           <div className="mt-6">
             <Link
               href="/dashboard"
               className="inline-flex items-center gap-2 rounded-xl bg-[#fcfdff] hover:bg-zinc-200 text-black font-semibold px-6 py-3 text-sm transition-colors"
             >
-              Open Console Free
+              Open Console
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
