@@ -52,6 +52,11 @@ export default function Dashboard() {
   }>({ open: false, botId: null });
   const [busyBotId, setBusyBotId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [statusMap, setStatusMap] = useState<Record<string, WebhookCheckResult>>(
     {}
   );
@@ -492,7 +497,11 @@ export default function Dashboard() {
                           <div className="my-1 h-px bg-[#1F1F1F]" />
                           <button
                             type="button"
-                            onClick={() => handleDeleteBot(bot.id)}
+                            onClick={() => {
+                              setOpenMenuId(null);
+                              setDeleteConfirmText("");
+                              setDeleteTarget({ id: bot.id, name: bot.name });
+                            }}
                             className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-red-400 hover:bg-red-500/10 text-left transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -525,6 +534,77 @@ export default function Dashboard() {
         botName={logsTarget.botName}
         onClose={() => setLogsTarget({ open: false, botId: null })}
       />
+
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm">
+          <div className="animate-sheet-up w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-6 shadow-2xl">
+            <div className="flex items-start justify-between pb-4 border-b border-[#1F1F1F]">
+              <div>
+                <h2
+                  style={{ fontFamily: "var(--font-inter), sans-serif" }}
+                  className="text-base font-semibold tracking-tight text-white"
+                >
+                  Delete bot permanently
+                </h2>
+                <p className="text-xs text-[#8E8E93] mt-0.5">
+                  This action cannot be undone.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="p-2 -mr-1 rounded-xl text-[#8E8E93] hover:text-white hover:bg-[#141414] transition-colors"
+                aria-label="Close delete confirmation"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-4">
+              <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                Type{" "}
+                <span className="font-mono text-white bg-[#141414] border border-[#262626] px-1.5 py-0.5 rounded">
+                  {deleteTarget.name}
+                </span>{" "}
+                to confirm permanent deletion.
+              </p>
+
+              <input
+                type="text"
+                value={deleteConfirmText}
+                onChange={(e) => setDeleteConfirmText(e.target.value)}
+                placeholder={deleteTarget.name}
+                className="w-full rounded-xl border border-[#1F1F1F] bg-black px-3.5 py-2.5 text-sm text-white placeholder:text-[#52525B] focus:outline-none focus:border-[#3F3F46] transition-colors"
+              />
+
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(null)}
+                  className="flex-1 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] py-2.5 text-sm font-medium text-white transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={
+                    deleteConfirmText.trim() !== deleteTarget.name ||
+                    busyBotId === deleteTarget.id
+                  }
+                  onClick={async () => {
+                    const id = deleteTarget.id;
+                    setDeleteTarget(null);
+                    await handleDeleteBot(id);
+                  }}
+                  className="flex-1 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed text-black font-semibold py-2.5 text-sm transition-colors"
+                >
+                  Delete Bot
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <footer className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-10 mt-6 space-y-4">
         <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-4 flex items-center justify-between gap-3">
