@@ -60,6 +60,7 @@ export default function Dashboard() {
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [supportOpen, setSupportOpen] = useState(false);
+  const [supportCoin, setSupportCoin] = useState<"usdt" | "ltc">("usdt");
   const [supportCopied, setSupportCopied] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -648,48 +649,92 @@ export default function Dashboard() {
 
             <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
               Duhook runs 100% free without ads. If it helps you host your
-              Telegram bots, you can support us with USDT (TRC20):
+              Telegram bots, you can support us with crypto:
             </p>
 
-            <div className="mt-4 rounded-xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-black p-3 space-y-3">
-              <div className="flex justify-center">
-                <img
-                  src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=TEGufmQCndSUmKNGTco4cw8nqdFkE1wSSX"
-                  alt="USDT TRC20 QR Code"
-                  width={160}
-                  height={160}
-                  className="rounded-lg bg-white p-1.5"
-                />
-              </div>
-              <div className="text-[10px] font-mono uppercase text-zinc-500">
-                USDT · TRC20 (Tron Network)
-              </div>
-              <div className="font-mono text-xs break-all text-zinc-800 dark:text-zinc-200">
-                TEGufmQCndSUmKNGTco4cw8nqdFkE1wSSX
-              </div>
+            <div className="mt-3 grid grid-cols-2 gap-1 p-1 rounded-lg bg-zinc-100 dark:bg-black border border-zinc-200 dark:border-[#222222] text-xs font-medium">
               <button
                 type="button"
-                onClick={async () => {
-                  navigator.vibrate?.(10);
-                  await navigator.clipboard?.writeText(
-                    "TEGufmQCndSUmKNGTco4cw8nqdFkE1wSSX"
-                  );
-                  setSupportCopied(true);
-                  setTimeout(() => setSupportCopied(false), 2000);
+                onClick={() => {
+                  setSupportCoin("usdt");
+                  setSupportCopied(false);
                 }}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-semibold py-2 text-xs transition-colors"
+                className={`py-1.5 rounded-md transition-colors ${
+                  supportCoin === "usdt"
+                    ? "bg-white dark:bg-[#161616] text-zinc-900 dark:text-white shadow-sm"
+                    : "text-zinc-500"
+                }`}
               >
-                {supportCopied ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" /> Address Copied!
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" /> Copy USDT (TRC20) Address
-                  </>
-                )}
+                USDT / TRX
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSupportCoin("ltc");
+                  setSupportCopied(false);
+                }}
+                className={`py-1.5 rounded-md transition-colors ${
+                  supportCoin === "ltc"
+                    ? "bg-white dark:bg-[#161616] text-zinc-900 dark:text-white shadow-sm"
+                    : "text-zinc-500"
+                }`}
+              >
+                Litecoin (LTC)
               </button>
             </div>
+
+            {(() => {
+              const activeAddress =
+                supportCoin === "usdt"
+                  ? "TEGufmQCndSUmKNGTco4cw8nqdFkE1wSSX"
+                  : "ltc1q6q95q5pjxv8x6r8u9ss42xfl6pzsgahnxp5amy";
+              const activeLabel =
+                supportCoin === "usdt"
+                  ? "USDT / TRX · TRC20 (Tron Network)"
+                  : "Litecoin (LTC) · Native SegWit";
+
+              return (
+                <div className="mt-3 rounded-xl border border-zinc-200 dark:border-[#222222] bg-zinc-50 dark:bg-black p-3 space-y-3">
+                  <div className="flex justify-center">
+                    <img
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
+                        activeAddress
+                      )}`}
+                      alt={`${activeLabel} QR Code`}
+                      width={160}
+                      height={160}
+                      className="rounded-lg bg-white p-1.5"
+                    />
+                  </div>
+                  <div className="text-[10px] font-mono uppercase text-zinc-500">
+                    {activeLabel}
+                  </div>
+                  <div className="font-mono text-xs break-all text-zinc-800 dark:text-zinc-200">
+                    {activeAddress}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      navigator.vibrate?.(10);
+                      await navigator.clipboard?.writeText(activeAddress);
+                      setSupportCopied(true);
+                      setTimeout(() => setSupportCopied(false), 2000);
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-semibold py-2 text-xs transition-colors"
+                  >
+                    {supportCopied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" /> Address Copied!
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" /> Copy Address
+                      </>
+                    )}
+                  </button>
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}
