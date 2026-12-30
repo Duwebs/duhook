@@ -364,6 +364,14 @@ export default function Dashboard() {
               )}
             </button>
 
+            <a
+              href="/runner"
+              className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 dark:border-[#222222] hover:bg-zinc-100 dark:hover:bg-[#111111] font-semibold px-3 py-2 text-xs whitespace-nowrap transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5 text-emerald-500" />
+              GitHub Bot
+            </a>
+
             <button
               type="button"
               onClick={() => {
