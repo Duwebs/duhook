@@ -1,11 +1,15 @@
 import { getSupabaseAdmin } from "./supabase";
 
-const ONESECMAIL_API = "https://www.1secmail.com/api/v1/";
+const GUERRILLA_API = "https://api.guerrillamail.com/ajax.php";
+const HEADERS = {
+  Accept: "application/json",
+  "User-Agent": "Mozilla/5.0 (compatible; DuhookBot/1.0)",
+};
 
 export interface TempMailSession {
   email: string;
   password: string;
-  token: string; // stores "login|domain" for 1secmail
+  token: string; // sid_token for Guerrilla Mail
 }
 
 export interface TempMailMessageSummary {
@@ -18,6 +22,15 @@ export interface TempMailMessageSummary {
 
 export interface TempMailMessageDetail extends TempMailMessageSummary {
   text?: string;
+}
+
+function stripHtml(html: string): string {
+  return html
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "")
+    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export async function getSavedTempMail(
@@ -48,28 +61,27 @@ export async function createTempMail(
   botId: string,
   userId: number
 ): Promise<TempMailSession> {
-  const res = await fetch(`${ONESECMAIL_API}?action=genRandomMailbox&count=1`, {
-    headers: {
-      Accept: "application/json",
-      "User-Agent": "Mozilla/5.0 (compatible; DuhookBot/1.0)",
-    },
+  const res = await fetch(`${GUERRILLA_API}?f=get_email_address`, {
+    headers: HEADERS,
   });
 
   if (!res.ok) {
-    throw new Error(`1secmail genRandomMailbox failed (HTTP ${res.status})`);
+    throw new Error(`GuerrillaMail get_email_address failed (HTTP ${res.status})`);
   }
 
-  const list = (await res.json()) as string[];
-  const email = list?.[0];
-  if (!email || !email.includes("@")) {
+  const data = (await res.json()) as {
+    email_addr?: string;
+    sid_token?: string;
+  };
+
+  if (!data.email_addr || !data.sid_token) {
     throw new Error("Failed to generate temporary email address.");
   }
 
-  const [login, domain] = email.split("@");
   const session: TempMailSession = {
-    email,
+    email: data.email_addr,
     password: "",
-    token: `${login}|${domain}`,
+    token: data.sid_token,
   };
 
   const supabase = getSupabaseAdmin();
@@ -89,37 +101,33 @@ export async function createTempMail(
 export async function fetchInbox(
   token: string
 ): Promise<TempMailMessageSummary[]> {
-  const [login, domain] = token.split("|");
-  if (!login || !domain) return [];
-
   const res = await fetch(
-    `${ONESECMAIL_API}?action=getMessages&login=${encodeURIComponent(
-      login
-    )}&domain=${encodeURIComponent(domain)}`,
-    {
-      headers: {
-        Accept: "application/json",
-        "User-Agent": "Mozilla/5.0 (compatible; DuhookBot/1.0)",
-      },
-    }
+    `${GUERRILLA_API}?f=get_email_list&offset=0&sid_token=${encodeURIComponent(
+      token
+    )}`,
+    { headers: HEADERS }
   );
 
   if (!res.ok) {
-    throw new Error(`1secmail getMessages failed (HTTP ${res.status})`);
+    throw new Error(`GuerrillaMail get_email_list failed (HTTP ${res.status})`);
   }
 
-  const rows = (await res.json()) as Array<{
-    id: number;
-    from: string;
-    subject: string;
-    date: string;
-  }>;
+  const data = (await res.json()) as {
+    list?: Array<{
+      mail_id: string | number;
+      mail_from: string;
+      mail_subject: string;
+      mail_excerpt?: string;
+      mail_date?: string;
+    }>;
+  };
 
-  return (rows ?? []).map((r) => ({
-    id: String(r.id),
-    from: { address: r.from },
-    subject: r.subject,
-    createdAt: r.date,
+  return (data.list ?? []).map((m) => ({
+    id: String(m.mail_id),
+    from: { address: m.mail_from },
+    subject: m.mail_subject,
+    intro: m.mail_excerpt,
+    createdAt: m.mail_date,
   }));
 }
 
@@ -127,43 +135,30 @@ export async function fetchMessageDetail(
   token: string,
   messageId: string
 ): Promise<TempMailMessageDetail> {
-  const [login, domain] = token.split("|");
-  if (!login || !domain) {
-    throw new Error("Invalid TempMail session.");
-  }
-
   const res = await fetch(
-    `${ONESECMAIL_API}?action=readMessage&login=${encodeURIComponent(
-      login
-    )}&domain=${encodeURIComponent(domain)}&id=${encodeURIComponent(
+    `${GUERRILLA_API}?f=fetch_email&email_id=${encodeURIComponent(
       messageId
-    )}`,
-    {
-      headers: {
-        Accept: "application/json",
-        "User-Agent": "Mozilla/5.0 (compatible; DuhookBot/1.0)",
-      },
-    }
+    )}&sid_token=${encodeURIComponent(token)}`,
+    { headers: HEADERS }
   );
 
   if (!res.ok) {
-    throw new Error(`1secmail readMessage failed (HTTP ${res.status})`);
+    throw new Error(`GuerrillaMail fetch_email failed (HTTP ${res.status})`);
   }
 
   const msg = (await res.json()) as {
-    id: number;
-    from: string;
-    subject: string;
-    date: string;
-    textBody?: string;
-    body?: string;
+    mail_id: string | number;
+    mail_from: string;
+    mail_subject: string;
+    mail_date?: string;
+    mail_body?: string;
   };
 
   return {
-    id: String(msg.id),
-    from: { address: msg.from },
-    subject: msg.subject,
-    createdAt: msg.date,
-    text: msg.textBody || msg.body || "(Empty body)",
+    id: String(msg.mail_id ?? messageId),
+    from: { address: msg.mail_from },
+    subject: msg.mail_subject,
+    createdAt: msg.mail_date,
+    text: msg.mail_body ? stripHtml(msg.mail_body) : "(Empty body)",
   };
 }
