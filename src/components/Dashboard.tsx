@@ -526,7 +526,12 @@ export default function Dashboard() {
           userEmail === process.env.NEXT_PUBLIC_ADMIN_EMAIL
         }
         onClose={() => setSetupOpen(false)}
-        onCreated={fetchBots}
+        onCreated={(botName) => {
+          fetchBots();
+          if (botName) {
+            showToast(`${botName} connected successfully`);
+          }
+        }}
       />
 
       <LogsSheet

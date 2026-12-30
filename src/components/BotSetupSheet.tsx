@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { X, KeyRound, RefreshCw, Eye, EyeOff, ChevronDown, Check } from "lucide-react";
+import { X, KeyRound, RefreshCw, Eye, EyeOff, ChevronDown, Check, Loader2 } from "lucide-react";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 interface BotSetupSheetProps {
   open: boolean;
   isAdmin?: boolean;
   onClose: () => void;
-  onCreated: () => void;
+  onCreated: (botName?: string) => void;
 }
 
 export default function BotSetupSheet({
@@ -48,14 +48,24 @@ export default function BotSetupSheet({
     handlerOptions.find((o) => o.value === targetHandler)?.label ||
     handlerOptions[0].label;
 
-  const generateSecret = () => {
-    navigator.vibrate?.(10);
+  const makeHexSecret = () => {
     const bytes = new Uint8Array(24);
     crypto.getRandomValues(bytes);
-    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
-      ""
-    );
-    setSecretToken(hex);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  };
+
+  const generateSecret = () => {
+    navigator.vibrate?.(10);
+    setSecretToken(makeHexSecret());
+  };
+
+  const parseJsonSafe = async (res: Response) => {
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch {
+      throw new Error(text.slice(0, 180) || `Request failed (${res.status})`);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -63,6 +73,15 @@ export default function BotSetupSheet({
     navigator.vibrate?.(12);
     setSaving(true);
     setError(null);
+
+    const trimmedName = name.trim();
+    const trimmedToken = botToken.trim();
+
+    if (!trimmedToken.includes(":")) {
+      setError("Invalid Bot Token format. Expected format: 123456789:ABCdef...");
+      setSaving(false);
+      return;
+    }
 
     if (targetHandler === "github_runner") {
       try {
@@ -78,26 +97,64 @@ export default function BotSetupSheet({
           payload = {
             action: "deploy_zip",
             zip_base64: btoa(binary),
-            bot_token: botToken.trim(),
+            bot_token: trimmedToken,
             entry_file: entryFile.trim() || "bot.py",
           };
         } else {
+          if (!repoUrl.trim().startsWith("http")) {
+            throw new Error("Please enter a valid GitHub repository URL.");
+          }
           payload = {
             action: "deploy",
             repo_url: repoUrl.trim(),
-            bot_token: botToken.trim(),
+            bot_token: trimmedToken,
             entry_file: entryFile.trim() || "bot.py",
           };
         }
 
-        const res = await fetch("/api/runner", {
+        const runnerRes = await fetch("/api/runner", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Deploy failed");
-        onCreated();
+        const runnerData = await parseJsonSafe(runnerRes);
+        if (!runnerRes.ok) {
+          throw new Error(runnerData.error || "Runner deployment failed");
+        }
+
+        // Persist bot card in Supabase so it appears in the dashboard list
+        const {
+          data: { session },
+        } = await getSupabaseBrowser().auth.getSession();
+        const botRes = await fetch("/api/bots", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(session?.access_token
+              ? { Authorization: `Bearer ${session.access_token}` }
+              : {}),
+          },
+          body: JSON.stringify({
+            name: trimmedName,
+            bot_token: trimmedToken,
+            webhook_secret: secretToken.trim() || makeHexSecret(),
+            target_handler: "github_runner",
+          }),
+        });
+        const botData = await parseJsonSafe(botRes);
+        if (!botRes.ok) {
+          throw new Error(
+            botData.error ? `Database error: ${botData.error}` : "Failed to save bot"
+          );
+        }
+
+        setName("");
+        setBotToken("");
+        setSecretToken("");
+        setRepoUrl("");
+        setZipFile(null);
+        setTargetHandler("default");
+        onCreated(trimmedName);
         onClose();
       } catch (err) {
         setError(err instanceof Error ? err.message : "Deploy failed");
@@ -120,23 +177,23 @@ export default function BotSetupSheet({
             : {}),
         },
         body: JSON.stringify({
-          name,
-          bot_token: botToken,
-          webhook_secret: secretToken,
+          name: trimmedName,
+          bot_token: trimmedToken,
+          webhook_secret: secretToken.trim() || makeHexSecret(),
           target_handler: targetHandler,
         }),
       });
 
-      const data = await res.json();
+      const data = await parseJsonSafe(res);
       if (!res.ok) {
-        throw new Error(data.error || "Failed to save bot");
+        throw new Error(data.error ? `Database error: ${data.error}` : "Failed to save bot");
       }
 
       setName("");
       setBotToken("");
       setSecretToken("");
       setTargetHandler("default");
-      onCreated();
+      onCreated(trimmedName);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save bot");
@@ -366,17 +423,25 @@ export default function BotSetupSheet({
           <div className="pt-3 flex gap-2.5">
             <button
               type="button"
+              disabled={saving}
               onClick={onClose}
-              className="flex-1 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] py-2.5 text-sm font-medium text-white transition-colors"
+              className="flex-1 h-10 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] disabled:opacity-50 text-sm font-medium text-white transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-50 text-black font-semibold py-2.5 text-sm transition-colors"
+              className="flex-1 h-10 inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-50 text-black font-semibold text-sm transition-colors"
             >
-              {saving ? "Saving..." : "Save Bot"}
+              {saving ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-black" />
+                  <span>Saving...</span>
+                </>
+              ) : (
+                "Save Bot"
+              )}
             </button>
           </div>
         </form>

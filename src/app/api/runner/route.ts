@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 
+export const maxDuration = 60;
+
 const RUNNER_URL = (
   process.env.RUNNER_URL || "https://duwebs-duhook-runner.hf.space"
 ).replace(/\/$/, "");
