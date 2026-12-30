@@ -8,7 +8,7 @@ import {
   Trash2,
   Terminal,
   RefreshCw,
-  LogOut,
+  Settings,
   Copy,
   Check,
   Heart,
@@ -21,6 +21,7 @@ import LogsSheet from "./LogsSheet";
 import AuthScreen from "./AuthScreen";
 import DuhookMark from "./DuhookMark";
 import DuhookLoader from "./DuhookLoader";
+import SettingsSheet from "./SettingsSheet";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import type { BotStatus } from "@/lib/supabase";
 
@@ -67,7 +68,7 @@ export default function Dashboard({
     name: string;
   } | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
-  const [logoutOpen, setLogoutOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [statusMap, setStatusMap] = useState<Record<string, WebhookCheckResult>>(
     {}
   );
@@ -304,12 +305,12 @@ export default function Dashboard({
 
             <button
               type="button"
-              onClick={() => setLogoutOpen(true)}
+              onClick={() => setSettingsOpen(true)}
               className="p-2 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] text-[#A1A1AA] hover:text-white transition-colors"
-              aria-label="Sign out"
-              title={`Sign out (${userEmail})`}
+              aria-label="Settings"
+              title="Settings"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <Settings className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
@@ -621,53 +622,18 @@ export default function Dashboard({
         </div>
       )}
 
-      {logoutOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm">
-          <div className="animate-sheet-up w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-6 shadow-2xl">
-            <div className="flex items-start justify-between pb-4 border-b border-[#1F1F1F]">
-              <div>
-                <h2
-                  style={{ fontFamily: "var(--font-inter), sans-serif" }}
-                  className="text-base font-semibold tracking-tight text-white"
-                >
-                  Sign out
-                </h2>
-                <p className="text-xs text-[#8E8E93] mt-0.5">
-                  Are you sure you want to sign out?
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setLogoutOpen(false)}
-                className="p-2 -mr-1 rounded-xl text-[#8E8E93] hover:text-white hover:bg-[#141414] transition-colors"
-                aria-label="Close sign out confirmation"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="mt-5 flex gap-2.5">
-              <button
-                type="button"
-                onClick={() => setLogoutOpen(false)}
-                className="flex-1 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] py-2.5 text-sm font-medium text-white transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  setLogoutOpen(false);
-                  await handleSignOut();
-                }}
-                className="flex-1 rounded-xl bg-white hover:bg-zinc-200 text-black font-semibold py-2.5 text-sm transition-colors"
-              >
-                Sign out
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <SettingsSheet
+        open={settingsOpen}
+        userEmail={userEmail}
+        copyrightYear={copyrightYear}
+        onClose={() => setSettingsOpen(false)}
+        onSignOut={handleSignOut}
+        onClearDiagnostics={() => {
+          localStorage.removeItem("duhook_bot_id");
+          setStatusMap({});
+        }}
+        onNotify={showToast}
+      />
 
       <footer className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-10 mt-6 space-y-4">
         <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-4 flex items-center justify-between gap-3">
