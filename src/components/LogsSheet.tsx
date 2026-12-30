@@ -23,6 +23,7 @@ export default function LogsSheet({
   const [logs, setLogs] = useState<WebhookLogRecord[]>([]);
   const [runnerLogs, setRunnerLogs] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [autoRefresh, setAutoRefresh] = useState(false);
   const isRunner = targetHandler === "github_runner" && Boolean(botId);
 
   const fetchLogs = async () => {
@@ -58,8 +59,18 @@ export default function LogsSheet({
   useEffect(() => {
     if (open) {
       fetchLogs();
+    } else {
+      setAutoRefresh(false);
     }
   }, [open, botId, targetHandler]);
+
+  useEffect(() => {
+    if (!open || !autoRefresh) return;
+    const timer = setInterval(() => {
+      fetchLogs();
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [open, autoRefresh, botId, targetHandler]);
 
   if (!open) return null;
 
@@ -85,7 +96,24 @@ export default function LogsSheet({
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setAutoRefresh((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-colors ${
+                autoRefresh
+                  ? "border-white/20 bg-[#141414] text-white"
+                  : "border-white/[0.08] bg-black text-[#8E8E93] hover:text-white"
+              }`}
+              title="Auto-refresh every 5s"
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  autoRefresh ? "bg-[#10B981] animate-pulse" : "bg-[#52525B]"
+                }`}
+              />
+              Live
+            </button>
             <button
               type="button"
               onClick={() => {
