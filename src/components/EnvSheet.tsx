@@ -214,10 +214,6 @@ export default function EnvSheet({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (initialSourceType !== "zip" && !repoUrl.startsWith("http")) {
-      setError("Repository URL is not saved on this bot record.");
-      return;
-    }
 
     const envVars: Record<string, string> = {};
     const secretKeys: string[] = [];
