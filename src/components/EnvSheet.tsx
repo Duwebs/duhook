@@ -518,7 +518,7 @@ export default function EnvSheet({
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.1] bg-[#050505] hover:bg-[#141414] text-[11px] font-medium text-zinc-200 transition-colors"
                     >
                       <Upload className="w-3 h-3" />
-                      Import .env
+                      Upload file
                     </button>
                     {importStatus && (
                       <span className="text-[11px] text-[#10B981]">
