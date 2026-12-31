@@ -37,6 +37,10 @@ interface BotItem {
   last_ping_at: string | null;
   last_error: string | null;
   updates_today: number;
+  repo_url?: string;
+  branch?: string;
+  entry_file?: string;
+  env_masked?: Record<string, string>;
 }
 
 interface WebhookCheckResult {
@@ -68,6 +72,9 @@ export default function Dashboard({
     open: boolean;
     botId: string | null;
     botName?: string;
+    repoUrl?: string;
+    entryFile?: string;
+    envMasked?: Record<string, string>;
   }>({ open: false, botId: null });
   const [busyBotId, setBusyBotId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -630,6 +637,9 @@ export default function Dashboard({
                                   open: true,
                                   botId: bot.id,
                                   botName: bot.name,
+                                  repoUrl: bot.repo_url,
+                                  entryFile: bot.entry_file,
+                                  envMasked: bot.env_masked,
                                 });
                               }}
                               className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-white hover:bg-[#141414] text-left transition-colors"
@@ -710,8 +720,14 @@ export default function Dashboard({
         open={envTarget.open}
         botId={envTarget.botId}
         botName={envTarget.botName}
+        initialRepoUrl={envTarget.repoUrl}
+        initialEntryFile={envTarget.entryFile}
+        initialEnvMasked={envTarget.envMasked}
         onClose={() => setEnvTarget({ open: false, botId: null })}
-        onSaved={(msg) => showToast(msg)}
+        onSaved={(msg) => {
+          showToast(msg);
+          fetchBots();
+        }}
       />
 
       {deleteTarget && (

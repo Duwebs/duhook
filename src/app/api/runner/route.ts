@@ -153,25 +153,77 @@ export async function POST(req: NextRequest) {
 
     let repoUrl = String(body.repo_url || "").trim();
     let botToken = String(body.bot_token || "").trim();
-    const entryFile = String(body.entry_file || "bot.py").trim() || "bot.py";
-    const envVars = sanitizeEnvVars(body.env_vars);
+    let entryFile = String(body.entry_file || "bot.py").trim() || "bot.py";
+    let envVars = sanitizeEnvVars(body.env_vars);
+    let savedBranch = "main";
 
-    if (body.supabase_bot_id && !botToken) {
-      const { data: bot } = await getSupabaseAdmin()
-        .from("bots")
-        .select("bot_token")
-        .eq("id", body.supabase_bot_id)
-        .eq("user_id", user.id)
-        .maybeSingle<{ bot_token: string }>();
+    if (body.supabase_bot_id) {
+      const supabase = getSupabaseAdmin();
+      const [{ data: bot }, { data: metaRow }] = await Promise.all([
+        supabase
+          .from("bots")
+          .select("bot_token")
+          .eq("id", body.supabase_bot_id)
+          .eq("user_id", user.id)
+          .maybeSingle<{ bot_token: string }>(),
+        supabase
+          .from("bot_state")
+          .select("state_value")
+          .eq("bot_id", body.supabase_bot_id)
+          .eq("telegram_user_id", 0)
+          .eq("state_key", "runner_meta")
+          .maybeSingle<{
+            state_value: {
+              repo_url?: string;
+              branch?: string;
+              entry_file?: string;
+              env_vars?: Record<string, string>;
+            };
+          }>(),
+      ]);
+
       if (!bot) {
         return NextResponse.json({ error: "Bot not found" }, { status: 404 });
       }
-      botToken = bot.bot_token;
+      if (!botToken) botToken = bot.bot_token;
+
+      const prevMeta = metaRow?.state_value || {};
+      if (!repoUrl && prevMeta.repo_url) repoUrl = prevMeta.repo_url;
+      if (prevMeta.branch) savedBranch = prevMeta.branch;
+      if (!body.entry_file && prevMeta.entry_file) entryFile = prevMeta.entry_file;
+
+      // Preserve masked secrets when unchanged in UI
+      const prevEnv = prevMeta.env_vars || {};
+      const mergedEnv: Record<string, string> = {};
+      for (const [k, v] of Object.entries(envVars)) {
+        mergedEnv[k] = v === "••••••••" && prevEnv[k] !== undefined ? prevEnv[k] : v;
+      }
+      envVars = mergedEnv;
+
+      if (repoUrl) {
+        await supabase
+          .from("bot_state")
+          .upsert(
+            {
+              bot_id: body.supabase_bot_id,
+              telegram_user_id: 0,
+              state_key: "runner_meta",
+              state_value: {
+                repo_url: repoUrl,
+                branch: savedBranch,
+                entry_file: entryFile,
+                env_vars: envVars,
+              },
+            },
+            { onConflict: "bot_id,telegram_user_id,state_key" }
+          )
+          .then(() => null);
+      }
     }
 
     if (!repoUrl || !botToken) {
       return NextResponse.json(
-        { error: "repo_url and bot_token are required" },
+        { error: "Repository URL is not saved on this bot record." },
         { status: 400 }
       );
     }

@@ -8,6 +8,9 @@ interface EnvSheetProps {
   open: boolean;
   botId: string | null;
   botName?: string;
+  initialRepoUrl?: string;
+  initialEntryFile?: string;
+  initialEnvMasked?: Record<string, string>;
   onClose: () => void;
   onSaved: (msg: string) => void;
 }
@@ -21,6 +24,31 @@ interface EnvRow {
 
 function makeRowId(): string {
   return Math.random().toString(36).slice(2, 10);
+}
+
+function isSensitiveKey(k: string): boolean {
+  return /KEY|SECRET|TOKEN|PASSWORD|PASS|AUTH/i.test(k);
+}
+
+function maskRecord(rec: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(rec)) {
+    out[k] = isSensitiveKey(k) ? "••••••••" : v;
+  }
+  return out;
+}
+
+function recordToRows(rec: Record<string, string>): EnvRow[] {
+  const entries = Object.entries(rec);
+  if (entries.length === 0) {
+    return [{ id: makeRowId(), key: "", value: "", revealed: false }];
+  }
+  return entries.map(([key, value]) => ({
+    id: makeRowId(),
+    key,
+    value,
+    revealed: false,
+  }));
 }
 
 function parseEnvToRows(raw: string): EnvRow[] {
@@ -40,13 +68,19 @@ function parseEnvToRows(raw: string): EnvRow[] {
     }
     if (key) rows.push({ id: makeRowId(), key, value: val, revealed: false });
   }
-  return rows.length > 0 ? rows : [{ id: makeRowId(), key: "", value: "", revealed: false }];
+  return rows.length > 0
+    ? rows
+    : [{ id: makeRowId(), key: "", value: "", revealed: false }];
 }
 
-function serializeRows(rows: EnvRow[]): string {
+function serializeRows(rows: EnvRow[], maskSecrets = false): string {
   return rows
     .filter((r) => r.key.trim().length > 0)
-    .map((r) => `${r.key.trim()}=${r.value}`)
+    .map((r) => {
+      const k = r.key.trim();
+      const v = maskSecrets && isSensitiveKey(k) ? "••••••••" : r.value;
+      return `${k}=${v}`;
+    })
     .join("\n");
 }
 
@@ -63,11 +97,14 @@ export default function EnvSheet({
   open,
   botId,
   botName,
+  initialRepoUrl = "",
+  initialEntryFile = "bot.py",
+  initialEnvMasked = {},
   onClose,
   onSaved,
 }: EnvSheetProps) {
   const [mode, setMode] = useState<"rows" | "bulk">("rows");
-  const [savedRepoUrl, setSavedRepoUrl] = useState("");
+  const [repoUrl, setRepoUrl] = useState("");
   const [entryFile, setEntryFile] = useState("bot.py");
   const [editingEntry, setEditingEntry] = useState(false);
   const [rows, setRows] = useState<EnvRow[]>([
@@ -83,6 +120,11 @@ export default function EnvSheet({
     setMode("rows");
     setEditingEntry(false);
 
+    // Hydrate from DB record first; fall back to localStorage cache if needed
+    let resolvedRepo = initialRepoUrl;
+    let resolvedEntry = initialEntryFile || "bot.py";
+    let resolvedEnv = initialEnvMasked;
+
     try {
       const raw = localStorage.getItem(`duhook_bot_meta_${botId}`);
       if (raw) {
@@ -91,34 +133,48 @@ export default function EnvSheet({
           entry_file?: string;
           env_text?: string;
         };
-        setSavedRepoUrl(parsed.repo_url || "");
-        setEntryFile(parsed.entry_file || "bot.py");
-        const initialText = parsed.env_text || "";
-        setBulkText(initialText);
-        setRows(parseEnvToRows(initialText));
-      } else {
-        setSavedRepoUrl("");
-        setEntryFile(localStorage.getItem("duhook_default_entry") || "bot.py");
-        setBulkText("");
-        setRows([{ id: makeRowId(), key: "", value: "", revealed: false }]);
+        if (!resolvedRepo && parsed.repo_url) resolvedRepo = parsed.repo_url;
+        if (!initialEntryFile && parsed.entry_file) {
+          resolvedEntry = parsed.entry_file;
+        }
+        if (
+          Object.keys(resolvedEnv).length === 0 &&
+          parsed.env_text
+        ) {
+          resolvedEnv = maskRecord(rowsToRecord(parseEnvToRows(parsed.env_text)));
+        }
       }
     } catch {
-      // ignore malformed local cache
+      // ignore malformed cache
     }
+
+    setRepoUrl(resolvedRepo);
+    setEntryFile(resolvedEntry);
+    const hydratedRows = recordToRows(resolvedEnv);
+    setRows(hydratedRows);
+    setBulkText(serializeRows(hydratedRows, true));
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !saving) onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, botId, saving, onClose]);
+  }, [
+    open,
+    botId,
+    initialRepoUrl,
+    initialEntryFile,
+    initialEnvMasked,
+    saving,
+    onClose,
+  ]);
 
   if (!open || !botId) return null;
 
   const switchMode = (next: "rows" | "bulk") => {
     if (next === mode) return;
     if (next === "bulk") {
-      setBulkText(serializeRows(rows));
+      setBulkText(serializeRows(rows, true));
     } else {
       setRows(parseEnvToRows(bulkText));
     }
@@ -128,12 +184,9 @@ export default function EnvSheet({
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const activeRows = mode === "bulk" ? parseEnvToRows(bulkText) : rows;
-    const serialized = serializeRows(activeRows);
 
-    if (!savedRepoUrl.startsWith("http")) {
-      setError(
-        "Repository metadata not cached for this bot. Re-add it once via + Add Bot to enable 1-click env restarts."
-      );
+    if (!repoUrl.startsWith("http")) {
+      setError("Repository URL is not saved on this bot record.");
       return;
     }
 
@@ -155,7 +208,7 @@ export default function EnvSheet({
         body: JSON.stringify({
           action: "deploy",
           supabase_bot_id: botId,
-          repo_url: savedRepoUrl,
+          repo_url: repoUrl,
           entry_file: entryFile.trim() || "bot.py",
           env_vars: rowsToRecord(activeRows),
         }),
@@ -163,12 +216,13 @@ export default function EnvSheet({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to restart bot");
 
+      const maskedText = serializeRows(activeRows, true);
       localStorage.setItem(
         `duhook_bot_meta_${botId}`,
         JSON.stringify({
-          repo_url: savedRepoUrl,
+          repo_url: repoUrl,
           entry_file: entryFile.trim() || "bot.py",
-          env_text: serialized,
+          env_text: maskedText,
         })
       );
       onSaved("Saved & restarted");
@@ -350,7 +404,14 @@ export default function EnvSheet({
                         setRows((prev) =>
                           prev.length > 1
                             ? prev.filter((r) => r.id !== row.id)
-                            : [{ id: makeRowId(), key: "", value: "", revealed: false }]
+                            : [
+                                {
+                                  id: makeRowId(),
+                                  key: "",
+                                  value: "",
+                                  revealed: false,
+                                },
+                              ]
                         )
                       }
                       className="p-1.5 rounded-lg text-[#737373] hover:text-red-400 hover:bg-white/[0.04] transition-colors"

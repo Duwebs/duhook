@@ -283,6 +283,10 @@ export default function BotSetupSheet({
           bot_token: trimmedToken,
           webhook_secret: makeHexSecret(),
           target_handler: "github_runner",
+          repo_url: runnerMode === "github" ? repoUrl.trim() : "",
+          branch: selectedRepo?.default_branch || "main",
+          entry_file: entryFile.trim() || "bot.py",
+          env_vars: envVars,
         }),
       });
       const botData = await parseJsonSafe(botRes);
