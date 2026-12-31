@@ -374,6 +374,12 @@ export default function LandingPage() {
 
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
+              href="/about"
+              className="inline-flex items-center min-h-[40px] px-1 text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
+            >
+              About
+            </Link>
+            <Link
               href="/terms"
               className="inline-flex items-center min-h-[40px] px-1 text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
             >
