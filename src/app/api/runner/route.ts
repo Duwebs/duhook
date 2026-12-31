@@ -19,6 +19,14 @@ function makeRunnerId(token: string): string {
     .slice(0, 12);
 }
 
+function resolveRunnerBaseUrl(rawUrl: string, botId: string): string {
+  const clean = rawUrl.trim().replace(/\/$/, "");
+  if (!clean || clean === RUNNER_URL) {
+    return `${RUNNER_URL}/b/${botId}`;
+  }
+  return clean;
+}
+
 async function callGradioApi(fnName: string, data: unknown[]): Promise<string> {
   const postRes = await fetch(`${RUNNER_URL}/gradio_api/call/${fnName}`, {
     method: "POST",
@@ -136,13 +144,17 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      await deleteWebhook(botToken, false).catch(() => null);
       const botId = makeRunnerId(botToken);
-      const envBaseUrl = (envVars.BASE_URL || "").trim().replace(/\/$/, "");
+      const effectiveBaseUrl = resolveRunnerBaseUrl(envVars.BASE_URL || "", botId);
+      const isWebhookZip = Boolean(envVars.WEBHOOK_SECRET);
+      if (!isWebhookZip) {
+        await deleteWebhook(botToken, false).catch(() => null);
+      }
+
       const runnerEnv: Record<string, string> = {
-        PORT: "8000",
-        ...(envBaseUrl.startsWith("http") ? { BASE_URL: envBaseUrl } : {}),
         ...envVars,
+        PORT: "8000",
+        BASE_URL: effectiveBaseUrl,
       };
       const args: unknown[] = [
         botId,
@@ -157,10 +169,10 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: result }, { status: 400 });
       }
 
-      if (envBaseUrl.startsWith("http") && envVars.WEBHOOK_SECRET) {
+      if (isWebhookZip) {
         await setWebhook(
           botToken,
-          `${envBaseUrl}/webhook/telegram`,
+          `${effectiveBaseUrl}/webhook/telegram`,
           envVars.WEBHOOK_SECRET
         ).catch(() => null);
       }
@@ -301,18 +313,21 @@ export async function POST(req: NextRequest) {
       cloneUrl = `https://x-access-token:${ghSession.token}@github.com/${ghMatch[1]}.git`;
     }
 
-    const isWebhookRunner =
-      publicBaseUrl.startsWith("http") && Boolean(envVars.WEBHOOK_SECRET);
+    const botId = makeRunnerId(botToken);
+    const effectiveBaseUrl = resolveRunnerBaseUrl(
+      publicBaseUrl || envVars.BASE_URL || "",
+      botId
+    );
+    const isWebhookRunner = Boolean(envVars.WEBHOOK_SECRET);
 
     if (!isWebhookRunner) {
       await deleteWebhook(botToken, false).catch(() => null);
     }
 
-    const botId = makeRunnerId(botToken);
     const runnerEnv: Record<string, string> = {
-      PORT: "8000",
-      ...(publicBaseUrl ? { BASE_URL: publicBaseUrl } : {}),
       ...envVars,
+      PORT: "8000",
+      BASE_URL: effectiveBaseUrl,
     };
     const args: unknown[] = [
       botId,
@@ -356,7 +371,7 @@ export async function POST(req: NextRequest) {
     if (isWebhookRunner) {
       await setWebhook(
         botToken,
-        `${publicBaseUrl.replace(/\/$/, "")}/webhook/telegram`,
+        `${effectiveBaseUrl}/webhook/telegram`,
         envVars.WEBHOOK_SECRET
       ).catch(() => null);
     }
