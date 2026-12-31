@@ -1,7 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { X, Eye, EyeOff, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  X,
+  Eye,
+  EyeOff,
+  Loader2,
+  GitBranch,
+  FileArchive,
+  Upload,
+} from "lucide-react";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 interface BotSetupSheetProps {
@@ -9,6 +17,12 @@ interface BotSetupSheetProps {
   isAdmin?: boolean;
   onClose: () => void;
   onCreated: (botName?: string) => void;
+}
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
 export default function BotSetupSheet({
@@ -25,6 +39,19 @@ export default function BotSetupSheet({
   const [entryFile, setEntryFile] = useState("bot.py");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const savedEntry = localStorage.getItem("duhook_default_entry");
+    if (savedEntry) setEntryFile(savedEntry);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !saving) onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, saving, onClose]);
 
   if (!open) return null;
 
@@ -53,7 +80,9 @@ export default function BotSetupSheet({
     const trimmedToken = botToken.trim();
 
     if (!trimmedToken.includes(":")) {
-      setError("Invalid Bot Token format. Expected format: 123456789:ABCdef...");
+      setError(
+        "Invalid Bot Token format. Expected format: 123456789:ABCdef..."
+      );
       setSaving(false);
       return;
     }
@@ -135,180 +164,278 @@ export default function BotSetupSheet({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm">
-      <div className="animate-sheet-up w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-6 shadow-2xl">
-        <div className="flex items-start justify-between pb-4 border-b border-[#1F1F1F]">
-          <div>
-            <h2
-              style={{ fontFamily: "var(--font-inter), sans-serif" }}
-              className="text-lg font-semibold tracking-tight text-white"
-            >
-              Connect Telegram bot
-            </h2>
-            <p className="text-xs text-[#8E8E93] mt-0.5">
-              Deploy from a GitHub repository or ZIP archive
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 -mr-1 rounded-xl text-[#8E8E93] hover:text-white hover:bg-[#141414] transition-colors"
-            aria-label="Close modal"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm px-3"
+      onClick={() => {
+        if (!saving) onClose();
+      }}
+    >
+      <div
+        className="animate-modal-in relative w-[calc(100%-24px)] max-w-md max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl border border-white/[0.09] bg-[#070707] shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Soft top-right radial emerald/mint corner glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.14), rgba(52, 211, 153, 0.05) 35%, transparent 65%)",
+          }}
+        />
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          {error && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
-              {error}
-            </div>
-          )}
-
-          <div>
-            <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
-              Bot Name
-            </label>
-            <input
-              type="text"
-              required
-              disabled={saving}
-              placeholder="e.g. YTThumbnailBot"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-[#1F1F1F] bg-black px-3.5 py-2.5 text-sm text-white placeholder:text-[#52525B] focus:outline-none focus:border-[#3F3F46] disabled:opacity-50 transition-colors"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
-              Bot Token (from @BotFather)
-            </label>
-            <div className="relative">
-              <input
-                type={showToken ? "text" : "password"}
-                required
-                disabled={saving}
-                placeholder="123456789:ABCdef..."
-                value={botToken}
-                onChange={(e) => setBotToken(e.target.value)}
-                className="w-full rounded-xl border border-[#1F1F1F] bg-black px-3.5 py-2.5 pr-10 text-sm font-mono text-white placeholder:text-[#52525B] focus:outline-none focus:border-[#3F3F46] disabled:opacity-50 transition-colors"
-              />
-              <button
-                type="button"
-                onClick={() => setShowToken((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-white transition-colors"
-                aria-label="Toggle token visibility"
+        <div className="relative z-10">
+          {/* Header */}
+          <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
+            <div>
+              <h2
+                style={{ fontFamily: "var(--font-inter), sans-serif" }}
+                className="text-sm font-semibold tracking-tight text-white"
               >
-                {showToken ? (
-                  <EyeOff className="w-4 h-4" />
-                ) : (
-                  <Eye className="w-4 h-4" />
-                )}
-              </button>
+                Connect Telegram bot
+              </h2>
+              <p className="text-[11px] text-[#8E8E93] mt-0.5">
+                Deploy from GitHub or a ZIP archive
+              </p>
             </div>
-            <p className="mt-1.5 text-[11px] text-[#737373]">
-              Never logged or shared. You can revoke tokens anytime via @BotFather.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#141414] border border-[#1F1F1F]">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => setRunnerMode("github")}
-              className={`py-2 text-xs font-medium rounded-lg transition-colors disabled:opacity-50 ${
-                runnerMode === "github"
-                  ? "bg-[#262626] text-white"
-                  : "text-[#8E8E93] hover:text-white"
-              }`}
-            >
-              GitHub URL
-            </button>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => setRunnerMode("zip")}
-              className={`py-2 text-xs font-medium rounded-lg transition-colors disabled:opacity-50 ${
-                runnerMode === "zip"
-                  ? "bg-[#262626] text-white"
-                  : "text-[#8E8E93] hover:text-white"
-              }`}
-            >
-              Upload ZIP
-            </button>
-          </div>
-
-          {runnerMode === "github" ? (
-            <div>
-              <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
-                GitHub Repo URL
-              </label>
-              <input
-                type="url"
-                required
-                disabled={saving}
-                placeholder="https://github.com/username/my-telegram-bot"
-                value={repoUrl}
-                onChange={(e) => setRepoUrl(e.target.value)}
-                className="w-full rounded-xl border border-[#1F1F1F] bg-black px-3.5 py-2.5 text-sm text-white placeholder:text-[#52525B] focus:outline-none focus:border-[#3F3F46] disabled:opacity-50 transition-colors"
-              />
-            </div>
-          ) : (
-            <div>
-              <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
-                Bot Code (.zip)
-              </label>
-              <input
-                type="file"
-                accept=".zip"
-                required
-                disabled={saving}
-                onChange={(e) => setZipFile(e.target.files?.[0] || null)}
-                className="w-full rounded-xl border border-[#1F1F1F] bg-black px-3 py-2 text-xs text-[#A1A1AA] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#262626] file:text-white file:font-medium hover:file:bg-[#323232] disabled:opacity-50"
-              />
-            </div>
-          )}
-
-          <div>
-            <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
-              Entry File
-            </label>
-            <input
-              type="text"
-              disabled={saving}
-              value={entryFile}
-              onChange={(e) => setEntryFile(e.target.value)}
-              className="w-full rounded-xl border border-[#1F1F1F] bg-black px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-[#3F3F46] disabled:opacity-50 transition-colors"
-            />
-          </div>
-
-          <div className="pt-3 flex gap-2.5">
             <button
               type="button"
               disabled={saving}
               onClick={onClose}
-              className="flex-1 h-10 rounded-xl border border-[#262626] bg-[#141414] hover:bg-[#1C1C1C] disabled:opacity-50 text-sm font-medium text-white transition-colors"
+              className="p-2 -mr-1.5 min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-[#8E8E93] hover:text-white hover:bg-white/[0.06] disabled:opacity-50 transition-colors"
+              aria-label="Close modal"
             >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex-1 h-10 inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-50 text-black font-semibold text-sm transition-colors"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin text-black" />
-                  <span>Saving...</span>
-                </>
-              ) : (
-                "Save Bot"
-              )}
+              <X className="w-4 h-4" />
             </button>
           </div>
-        </form>
+
+          <form onSubmit={handleSubmit}>
+            {error && (
+              <div className="px-4 pt-3">
+                <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+                  {error}
+                </div>
+              </div>
+            )}
+
+            {/* Identity Fields */}
+            <div className="px-4 py-3 border-b border-white/[0.06] space-y-2.5">
+              <div>
+                <label className="block text-[11px] text-[#737373] mb-1">
+                  Bot Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  disabled={saving}
+                  placeholder="e.g. YTThumbnailBot"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full h-9 rounded-lg border border-white/[0.08] bg-black px-3 text-xs text-white placeholder:text-[#52525B] focus:outline-none focus:border-white/25 disabled:opacity-50 transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-[#737373] mb-1">
+                  Bot Token (from @BotFather)
+                </label>
+                <div className="relative">
+                  <input
+                    type={showToken ? "text" : "password"}
+                    required
+                    disabled={saving}
+                    placeholder="123456789:ABCdef..."
+                    value={botToken}
+                    onChange={(e) => setBotToken(e.target.value)}
+                    className="w-full h-9 rounded-lg border border-white/[0.08] bg-black pl-3 pr-9 text-xs font-mono text-white placeholder:text-[#52525B] focus:outline-none focus:border-white/25 disabled:opacity-50 transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowToken((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-white transition-colors"
+                    aria-label="Toggle token visibility"
+                  >
+                    {showToken ? (
+                      <EyeOff className="w-3.5 h-3.5" />
+                    ) : (
+                      <Eye className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                </div>
+                <p className="mt-1 text-[11px] text-[#737373]">
+                  Never logged or shared. Revoke anytime via @BotFather.
+                </p>
+              </div>
+            </div>
+
+            {/* Stacked Vertical Source Cards */}
+            <div className="px-4 py-3 border-b border-white/[0.06] space-y-2.5">
+              {/* GitHub Repository Card */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  if (!saving) setRunnerMode("github");
+                }}
+                onKeyDown={(e) => {
+                  if ((e.key === "Enter" || e.key === " ") && !saving) {
+                    e.preventDefault();
+                    setRunnerMode("github");
+                  }
+                }}
+                className={`rounded-xl border p-3 transition-colors cursor-pointer ${
+                  runnerMode === "github"
+                    ? "border-emerald-500/40 bg-emerald-500/[0.06]"
+                    : "border-white/[0.08] bg-black hover:border-white/20"
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <GitBranch
+                    className={`w-4 h-4 shrink-0 ${
+                      runnerMode === "github"
+                        ? "text-[#10B981]"
+                        : "text-[#8E8E93]"
+                    }`}
+                  />
+                  <div className="min-w-0">
+                    <div className="text-xs font-medium text-white">
+                      GitHub Repository
+                    </div>
+                    <div className="text-[11px] text-[#8E8E93]">
+                      Clone &amp; run from a public repo
+                    </div>
+                  </div>
+                </div>
+
+                {runnerMode === "github" && (
+                  <div
+                    className="mt-2.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <input
+                      type="url"
+                      required
+                      disabled={saving}
+                      placeholder="https://github.com/username/my-telegram-bot"
+                      value={repoUrl}
+                      onChange={(e) => setRepoUrl(e.target.value)}
+                      className="w-full h-9 rounded-lg border border-white/[0.1] bg-black px-3 text-xs text-white placeholder:text-[#52525B] focus:outline-none focus:border-emerald-500/50 disabled:opacity-50 transition-colors"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Upload ZIP Archive Card */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  if (!saving) setRunnerMode("zip");
+                }}
+                onKeyDown={(e) => {
+                  if ((e.key === "Enter" || e.key === " ") && !saving) {
+                    e.preventDefault();
+                    setRunnerMode("zip");
+                  }
+                }}
+                className={`rounded-xl border p-3 transition-colors cursor-pointer ${
+                  runnerMode === "zip"
+                    ? "border-emerald-500/40 bg-emerald-500/[0.06]"
+                    : "border-white/[0.08] bg-black hover:border-white/20"
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <FileArchive
+                    className={`w-4 h-4 shrink-0 ${
+                      runnerMode === "zip" ? "text-[#10B981]" : "text-[#8E8E93]"
+                    }`}
+                  />
+                  <div className="min-w-0">
+                    <div className="text-xs font-medium text-white">
+                      Upload ZIP Archive
+                    </div>
+                    <div className="text-[11px] text-[#8E8E93]">
+                      Deploy directly from a .zip bundle
+                    </div>
+                  </div>
+                </div>
+
+                {runnerMode === "zip" && (
+                  <div
+                    className="mt-2.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".zip"
+                      disabled={saving}
+                      onChange={(e) => setZipFile(e.target.files?.[0] || null)}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="w-full min-h-[40px] flex items-center justify-between gap-2 rounded-lg border border-dashed border-white/[0.16] bg-black hover:border-white/30 px-3 py-2 text-xs transition-colors"
+                    >
+                      <span className="inline-flex items-center gap-2 truncate text-zinc-200">
+                        <Upload className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+                        <span className="truncate">
+                          {zipFile ? zipFile.name : "Select .zip archive"}
+                        </span>
+                      </span>
+                      <span className="text-[11px] font-mono text-[#8E8E93] shrink-0">
+                        {zipFile ? formatFileSize(zipFile.size) : "Browse"}
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Entry File + Footer Actions */}
+            <div className="px-4 py-3 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <label className="text-[11px] text-[#737373] shrink-0">
+                  Entry File
+                </label>
+                <input
+                  type="text"
+                  disabled={saving}
+                  value={entryFile}
+                  onChange={(e) => setEntryFile(e.target.value)}
+                  className="w-40 h-8 rounded-lg border border-white/[0.08] bg-black px-2.5 text-xs font-mono text-white text-right focus:outline-none focus:border-white/25 disabled:opacity-50 transition-colors"
+                />
+              </div>
+
+              <div className="flex gap-2.5">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={onClose}
+                  className="flex-1 h-10 rounded-xl border border-white/[0.08] bg-black hover:bg-[#141414] disabled:opacity-50 text-xs font-medium text-white transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="flex-1 h-10 inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-50 text-black font-semibold text-xs transition-colors"
+                >
+                  {saving ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-black" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    "Save Bot"
+                  )}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
