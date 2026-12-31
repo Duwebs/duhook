@@ -66,9 +66,63 @@ export default function LandingScrollEffects() {
     updateScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
+    let scrollAnimRaf = 0;
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const onAnchorClick = (e: MouseEvent) => {
+      const target = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>(
+        'a[href^="#"]'
+      );
+      if (!target) return;
+      const hash = target.getAttribute("href");
+      if (!hash || hash.length < 2) return;
+      const dest = document.querySelector<HTMLElement>(hash);
+      if (!dest) return;
+
+      e.preventDefault();
+      if (scrollAnimRaf) window.cancelAnimationFrame(scrollAnimRaf);
+
+      const style = window.getComputedStyle(dest);
+      const scrollMarginTop = parseFloat(style.scrollMarginTop) || 76;
+      const startY = window.scrollY;
+      const destY = Math.max(
+        0,
+        dest.getBoundingClientRect().top + window.scrollY - scrollMarginTop
+      );
+
+      if (reducedMotion) {
+        window.scrollTo({ top: destY, behavior: "auto" });
+        window.history.replaceState(null, "", hash);
+        return;
+      }
+
+      const distance = destY - startY;
+      const duration = 700;
+      const startTime = performance.now();
+
+      const step = (now: number) => {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        window.scrollTo(0, startY + distance * easeInOutCubic(t));
+        if (t < 1) {
+          scrollAnimRaf = window.requestAnimationFrame(step);
+        } else {
+          scrollAnimRaf = 0;
+          window.history.replaceState(null, "", hash);
+        }
+      };
+
+      scrollAnimRaf = window.requestAnimationFrame(step);
+    };
+
+    document.addEventListener("click", onAnchorClick);
+
     return () => {
       window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("click", onAnchorClick);
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (scrollAnimRaf) window.cancelAnimationFrame(scrollAnimRaf);
       observer?.disconnect();
     };
   }, []);

@@ -2,6 +2,7 @@ import Link from "next/link";
 import DuhookMark from "@/components/DuhookMark";
 import CopySnippetButton from "@/components/CopySnippetButton";
 import LandingScrollEffects from "@/components/LandingScrollEffects";
+import DeployStepsShowcase from "@/components/DeployStepsShowcase";
 import {
   ArrowRight,
   Webhook,
@@ -241,7 +242,7 @@ export default function LandingPage() {
         </section>
 
         {/* Comparison */}
-        <section id="compare" className="mt-20">
+        <section id="compare" className="mt-20 scroll-mt-20">
           <div className="text-center mb-8">
             <h2
               style={{ fontFamily: "var(--font-instrument-serif), serif" }}
@@ -297,7 +298,7 @@ export default function LandingPage() {
         </section>
 
         {/* How it works */}
-        <section id="how-it-works" className="mt-20">
+        <section id="how-it-works" className="mt-20 scroll-mt-20">
           <div className="flex items-center gap-2 text-xs font-mono text-[#11ff99] uppercase mb-2">
             <Zap className="w-3.5 h-3.5" />3 Simple Steps
           </div>
@@ -308,47 +309,7 @@ export default function LandingPage() {
             Deploy in 60 seconds
           </h2>
 
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono text-xs">
-            <div
-              data-reveal=""
-              className="reveal-on-scroll rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-4"
-            >
-              <div className="text-[#888e90] mb-1">01</div>
-              <div className="text-sm font-sans font-semibold text-[#fcfdff]">
-                Connect Repo or ZIP
-              </div>
-              <p className="mt-1 text-[#a1a4a5] font-sans">
-                Pick a GitHub repo or upload a .zip bundle with your @BotFather
-                token.
-              </p>
-            </div>
-            <div
-              data-reveal=""
-              className="reveal-on-scroll rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-4"
-            >
-              <div className="text-[#888e90] mb-1">02</div>
-              <div className="text-sm font-sans font-semibold text-[#fcfdff]">
-                Configure .env &amp; Webhook
-              </div>
-              <p className="mt-1 text-[#a1a4a5] font-sans">
-                Import or paste Secret/Config variables—ports and webhooks wire
-                up on save.
-              </p>
-            </div>
-            <div
-              data-reveal=""
-              className="reveal-on-scroll rounded-xl border border-white/[0.08] bg-[#0a0a0c] p-4"
-            >
-              <div className="text-[#888e90] mb-1">03</div>
-              <div className="text-sm font-sans font-semibold text-[#fcfdff]">
-                Monitor &amp; Stream
-              </div>
-              <p className="mt-1 text-[#a1a4a5] font-sans">
-                Watch live Python logs, webhook pings, and Range-ready
-                streaming routes.
-              </p>
-            </div>
-          </div>
+          <DeployStepsShowcase />
 
           {/* Endpoint & Limits Strip */}
           <div className="mt-4 rounded-xl border border-white/[0.09] bg-[#070707] p-4 space-y-3">
