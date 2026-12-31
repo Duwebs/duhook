@@ -38,17 +38,28 @@ export default function SettingsSheet({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [confirmGhDisconnect, setConfirmGhDisconnect] = useState(false);
+  const [ghDisconnecting, setGhDisconnecting] = useState(false);
+  const [ghError, setGhError] = useState<string | null>(null);
   const [ghStatus, setGhStatus] = useState<{
     connected: boolean;
     username?: string;
   }>({ connected: false });
 
   useEffect(() => {
+    if (!confirmGhDisconnect) return;
+    const timer = setTimeout(() => setConfirmGhDisconnect(false), 5000);
+    return () => clearTimeout(timer);
+  }, [confirmGhDisconnect]);
+
+  useEffect(() => {
     if (!open) {
       setConfirmLogout(false);
+      setConfirmGhDisconnect(false);
+      setGhError(null);
       return;
     }
-    fetch("/api/github/session")
+    fetch("/api/github/session", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => setGhStatus({ connected: Boolean(d.connected), username: d.username }))
       .catch(() => null);
@@ -150,21 +161,58 @@ export default function SettingsSheet({
                 )}
               </span>
               {ghStatus.connected ? (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await fetch("/api/github/session", { method: "DELETE" });
-                    setGhStatus({ connected: false });
-                    onNotify("GitHub disconnected");
-                  }}
-                  className="text-[#8E8E93] hover:text-white transition-colors"
-                >
-                  Disconnect
-                </button>
+                confirmGhDisconnect ? (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      disabled={ghDisconnecting}
+                      onClick={async () => {
+                        setGhDisconnecting(true);
+                        setGhError(null);
+                        try {
+                          const res = await fetch("/api/github/disconnect", {
+                            method: "POST",
+                          });
+                          if (!res.ok) {
+                            throw new Error("Disconnect failed");
+                          }
+                          localStorage.removeItem("duhook_gh_connecting");
+                          setGhStatus({ connected: false });
+                          setConfirmGhDisconnect(false);
+                          onNotify("GitHub disconnected");
+                        } catch {
+                          setGhError("Could not disconnect GitHub. Try again.");
+                        } finally {
+                          setGhDisconnecting(false);
+                        }
+                      }}
+                      className="px-2 py-0.5 rounded-md border border-red-500/30 bg-red-500/10 text-[11px] font-medium text-red-300 hover:bg-red-500/20 disabled:opacity-50 transition-colors"
+                    >
+                      {ghDisconnecting ? "..." : "Confirm disconnect"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={ghDisconnecting}
+                      onClick={() => setConfirmGhDisconnect(false)}
+                      className="px-2 py-0.5 rounded-md border border-white/[0.08] bg-black text-[11px] text-[#A1A1AA] hover:text-white transition-colors"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmGhDisconnect(true)}
+                    className="text-[#8E8E93] hover:text-white transition-colors"
+                  >
+                    Disconnect
+                  </button>
+                )
               ) : (
                 <button
                   type="button"
                   onClick={async () => {
+                    localStorage.setItem("duhook_gh_connecting", "1");
                     const redirectUrl =
                       window.location.hostname === "localhost"
                         ? `${window.location.origin}/dashboard`
@@ -180,6 +228,9 @@ export default function SettingsSheet({
                 </button>
               )}
             </div>
+            {ghError && (
+              <div className="text-[11px] text-red-300">{ghError}</div>
+            )}
           </div>
 
           {/* Runner & Webhooks */}

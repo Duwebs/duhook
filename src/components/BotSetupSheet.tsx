@@ -58,15 +58,26 @@ export default function BotSetupSheet({
   const [ghQuery, setGhQuery] = useState("");
   const [repoDropdownOpen, setRepoDropdownOpen] = useState(false);
   const [selectedRepo, setSelectedRepo] = useState<GitHubRepoItem | null>(null);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
+  const [disconnecting, setDisconnecting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!confirmDisconnect) return;
+    const timer = setTimeout(() => setConfirmDisconnect(false), 5000);
+    return () => clearTimeout(timer);
+  }, [confirmDisconnect]);
+
+  useEffect(() => {
+    if (!open) {
+      setConfirmDisconnect(false);
+      return;
+    }
     const savedEntry = localStorage.getItem("duhook_default_entry");
     if (savedEntry) setEntryFile(savedEntry);
 
     setGhLoading(true);
-    fetch("/api/github/repos")
+    fetch("/api/github/repos", { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
         if (data.connected) {
@@ -90,6 +101,7 @@ export default function BotSetupSheet({
   }, [open, saving, onClose]);
 
   const handleConnectGitHub = async () => {
+    localStorage.setItem("duhook_gh_connecting", "1");
     const redirectUrl =
       window.location.hostname === "localhost"
         ? `${window.location.origin}/dashboard`
@@ -101,6 +113,29 @@ export default function BotSetupSheet({
         redirectTo: redirectUrl,
       },
     });
+  };
+
+  const handleDisconnectGitHub = async () => {
+    setDisconnecting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/github/disconnect", { method: "POST" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to disconnect GitHub");
+      }
+      localStorage.removeItem("duhook_gh_connecting");
+      setGhConnected(false);
+      setGhUsername(null);
+      setGhRepos([]);
+      setSelectedRepo(null);
+      setRepoDropdownOpen(false);
+      setConfirmDisconnect(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to disconnect GitHub");
+    } finally {
+      setDisconnecting(false);
+    }
   };
 
   const handleSelectRepo = async (repo: GitHubRepoItem) => {
@@ -383,22 +418,41 @@ export default function BotSetupSheet({
                     </div>
                   </div>
                   {ghConnected ? (
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={async (e) => {
-                        e.stopPropagation();
-                        await fetch("/api/github/session", { method: "DELETE" });
-                        setGhConnected(false);
-                        setGhUsername(null);
-                        setGhRepos([]);
-                        setSelectedRepo(null);
-                        setRepoDropdownOpen(false);
-                      }}
-                      className="text-[11px] text-[#8E8E93] hover:text-white shrink-0 transition-colors"
-                    >
-                      Disconnect
-                    </button>
+                    confirmDisconnect ? (
+                      <div
+                        className="flex items-center gap-1.5 shrink-0"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          disabled={disconnecting}
+                          onClick={handleDisconnectGitHub}
+                          className="px-2 py-1 rounded-lg border border-red-500/30 bg-red-500/10 text-[11px] font-medium text-red-300 hover:bg-red-500/20 disabled:opacity-50 transition-colors"
+                        >
+                          {disconnecting ? "..." : "Confirm disconnect"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={disconnecting}
+                          onClick={() => setConfirmDisconnect(false)}
+                          className="px-2 py-1 rounded-lg border border-white/[0.1] bg-black text-[11px] text-[#A1A1AA] hover:text-white transition-colors"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setConfirmDisconnect(true);
+                        }}
+                        className="text-[11px] text-[#8E8E93] hover:text-white shrink-0 transition-colors"
+                      >
+                        Disconnect
+                      </button>
+                    )
                   ) : (
                     <button
                       type="button"

@@ -125,13 +125,21 @@ export default function Dashboard({
       } = await supabase.auth.getSession();
 
       if (session?.provider_token && session?.access_token) {
+        const isExplicitConnect =
+          localStorage.getItem("duhook_gh_connecting") === "1";
+        if (isExplicitConnect) {
+          localStorage.removeItem("duhook_gh_connecting");
+        }
         await fetch("/api/github/session", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${session.access_token}`,
           },
-          body: JSON.stringify({ provider_token: session.provider_token }),
+          body: JSON.stringify({
+            provider_token: session.provider_token,
+            explicit: isExplicitConnect,
+          }),
         }).catch(() => null);
       }
 

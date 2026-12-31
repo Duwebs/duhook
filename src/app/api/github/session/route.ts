@@ -17,6 +17,11 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json();
+  const explicit = Boolean(body.explicit);
+  if (!explicit && req.cookies.get("duhook_gh_disconnected")?.value === "1") {
+    return NextResponse.json({ connected: false });
+  }
+
   const providerToken = String(body.provider_token || "").trim();
   if (!providerToken) {
     return NextResponse.json(
@@ -43,6 +48,13 @@ export async function POST(req: NextRequest) {
   const username = ghUser.login || "github";
 
   const res = NextResponse.json({ connected: true, username });
+  res.cookies.set("duhook_gh_disconnected", "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: req.nextUrl.protocol === "https:",
+    maxAge: 0,
+    path: "/",
+  });
   setGhCookie(
     res,
     { token: providerToken, username },
