@@ -193,24 +193,27 @@ export default function EnvSheet({
       })
       .catch(() => null);
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !saving) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
     return () => {
       cancelled = true;
-      window.removeEventListener("keydown", onKeyDown);
     };
   }, [
     open,
     botId,
+    initialSourceType,
     initialRepoUrl,
     initialEntryFile,
     initialEnvMasked,
     initialSecretKeys,
-    saving,
-    onClose,
   ]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !saving) onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, saving, onClose]);
 
   if (!open || !botId) return null;
 
