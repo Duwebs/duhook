@@ -39,7 +39,7 @@ export default function EnvSheet({
   onClose,
   onSaved,
 }: EnvSheetProps) {
-  const [repoUrl, setRepoUrl] = useState("");
+  const [savedRepoUrl, setSavedRepoUrl] = useState("");
   const [entryFile, setEntryFile] = useState("bot.py");
   const [envText, setEnvText] = useState("");
   const [saving, setSaving] = useState(false);
@@ -56,11 +56,11 @@ export default function EnvSheet({
           entry_file?: string;
           env_text?: string;
         };
-        setRepoUrl(parsed.repo_url || "");
+        setSavedRepoUrl(parsed.repo_url || "");
         setEntryFile(parsed.entry_file || "bot.py");
         setEnvText(parsed.env_text || "");
       } else {
-        setRepoUrl("");
+        setSavedRepoUrl("");
         setEntryFile(localStorage.getItem("duhook_default_entry") || "bot.py");
         setEnvText("");
       }
@@ -79,8 +79,10 @@ export default function EnvSheet({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!repoUrl.trim().startsWith("http")) {
-      setError("Please enter the bot's GitHub repository URL.");
+    if (!savedRepoUrl.startsWith("http")) {
+      setError(
+        "Repository metadata not cached for this bot. Re-add it once via + Add Bot to enable 1-click env restarts."
+      );
       return;
     }
     setSaving(true);
@@ -101,7 +103,7 @@ export default function EnvSheet({
         body: JSON.stringify({
           action: "deploy",
           supabase_bot_id: botId,
-          repo_url: repoUrl.trim(),
+          repo_url: savedRepoUrl,
           entry_file: entryFile.trim() || "bot.py",
           env_vars: parseEnvText(envText),
         }),
@@ -112,7 +114,7 @@ export default function EnvSheet({
       localStorage.setItem(
         `duhook_bot_meta_${botId}`,
         JSON.stringify({
-          repo_url: repoUrl.trim(),
+          repo_url: savedRepoUrl,
           entry_file: entryFile.trim() || "bot.py",
           env_text: envText,
         })
@@ -179,25 +181,10 @@ export default function EnvSheet({
 
             <div>
               <label className="block text-[11px] text-[#737373] mb-1">
-                GitHub Repo URL
-              </label>
-              <input
-                type="url"
-                required
-                disabled={saving}
-                placeholder="https://github.com/username/telegram-bot"
-                value={repoUrl}
-                onChange={(e) => setRepoUrl(e.target.value)}
-                className="w-full h-9 rounded-lg border border-white/[0.11] bg-[#050505] px-3 text-xs text-white placeholder:text-zinc-500 truncate focus:outline-none focus:border-white/25 disabled:opacity-50"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] text-[#737373] mb-1">
                 .env Variables (Bulk paste supported)
               </label>
               <textarea
-                rows={5}
+                rows={6}
                 disabled={saving}
                 value={envText}
                 onChange={(e) => setEnvText(e.target.value)}
