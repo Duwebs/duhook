@@ -99,10 +99,23 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ bot_id: runnerId, logs: result });
     }
 
+    const sanitizeEnvVars = (raw: unknown): Record<string, string> => {
+      if (!raw || typeof raw !== "object") return {};
+      const out: Record<string, string> = {};
+      for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+        const key = k.trim();
+        if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) && key !== "PATH") {
+          out[key] = String(v ?? "");
+        }
+      }
+      return out;
+    };
+
     if (action === "deploy_zip") {
       const zipBase64 = String(body.zip_base64 || "").trim();
       const botToken = String(body.bot_token || "").trim();
       const entryFile = String(body.entry_file || "bot.py").trim() || "bot.py";
+      const envVars = sanitizeEnvVars(body.env_vars);
 
       if (!zipBase64 || !botToken) {
         return NextResponse.json(
@@ -125,12 +138,11 @@ export async function POST(req: NextRequest) {
 
       await deleteWebhook(botToken, false).catch(() => null);
       const botId = makeRunnerId(botToken);
-      const result = await callGradioApi("deploy_zip", [
-        botId,
-        zipBase64,
-        botToken,
-        entryFile,
-      ]);
+      const args: unknown[] = [botId, zipBase64, botToken, entryFile];
+      if (Object.keys(envVars).length > 0) {
+        args.push(JSON.stringify(envVars));
+      }
+      const result = await callGradioApi("deploy_zip", args);
 
       if (result.startsWith("ERROR:")) {
         return NextResponse.json({ error: result }, { status: 400 });
@@ -142,6 +154,7 @@ export async function POST(req: NextRequest) {
     const repoUrl = String(body.repo_url || "").trim();
     const botToken = String(body.bot_token || "").trim();
     const entryFile = String(body.entry_file || "bot.py").trim() || "bot.py";
+    const envVars = sanitizeEnvVars(body.env_vars);
 
     if (!repoUrl || !botToken) {
       return NextResponse.json(
@@ -167,12 +180,11 @@ export async function POST(req: NextRequest) {
 
     await deleteWebhook(botToken, false).catch(() => null);
     const botId = makeRunnerId(botToken);
-    let result = await callGradioApi("deploy", [
-      botId,
-      cloneUrl,
-      botToken,
-      entryFile,
-    ]);
+    const args: unknown[] = [botId, cloneUrl, botToken, entryFile];
+    if (Object.keys(envVars).length > 0) {
+      args.push(JSON.stringify(envVars));
+    }
+    let result = await callGradioApi("deploy", args);
 
     if (ghSession?.token) {
       result = result.replaceAll(ghSession.token, "***");

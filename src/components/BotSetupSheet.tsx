@@ -49,6 +49,8 @@ export default function BotSetupSheet({
   const [repoUrl, setRepoUrl] = useState("");
   const [zipFile, setZipFile] = useState<File | null>(null);
   const [entryFile, setEntryFile] = useState("bot.py");
+  const [envOpen, setEnvOpen] = useState(false);
+  const [envText, setEnvText] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ghConnected, setGhConnected] = useState(false);
@@ -195,8 +197,29 @@ export default function BotSetupSheet({
       return;
     }
 
+    const parseEnvText = (raw: string): Record<string, string> => {
+      const out: Record<string, string> = {};
+      for (const line of raw.split(/\r?\n/)) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) continue;
+        const idx = trimmed.indexOf("=");
+        if (idx <= 0) continue;
+        const key = trimmed.slice(0, idx).trim();
+        let val = trimmed.slice(idx + 1).trim();
+        if (
+          (val.startsWith('"') && val.endsWith('"')) ||
+          (val.startsWith("'") && val.endsWith("'"))
+        ) {
+          val = val.slice(1, -1);
+        }
+        if (key) out[key] = val;
+      }
+      return out;
+    };
+
     try {
-      let payload: Record<string, string>;
+      const envVars = parseEnvText(envText);
+      let payload: Record<string, unknown>;
       if (runnerMode === "zip") {
         if (!zipFile) throw new Error("Please select a .zip file.");
         if (zipFile.size > 5 * 1024 * 1024) {
@@ -213,6 +236,7 @@ export default function BotSetupSheet({
           zip_base64: btoa(binary),
           bot_token: trimmedToken,
           entry_file: entryFile.trim() || "bot.py",
+          env_vars: envVars,
         };
       } else {
         if (!repoUrl.trim().startsWith("http")) {
@@ -223,6 +247,7 @@ export default function BotSetupSheet({
           repo_url: repoUrl.trim(),
           bot_token: trimmedToken,
           entry_file: entryFile.trim() || "bot.py",
+          env_vars: envVars,
         };
       }
 
@@ -271,6 +296,8 @@ export default function BotSetupSheet({
       setBotToken("");
       setRepoUrl("");
       setZipFile(null);
+      setEnvText("");
+      setEnvOpen(false);
       onCreated(trimmedName);
       onClose();
     } catch (err) {
@@ -660,7 +687,7 @@ export default function BotSetupSheet({
               </div>
             </div>
 
-            {/* Entry File + Footer Actions */}
+            {/* Entry File + Optional Env Vars + Footer Actions */}
             <div className="px-4 py-3 space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <label className="text-[11px] text-[#737373] shrink-0">
@@ -674,6 +701,36 @@ export default function BotSetupSheet({
                   onChange={(e) => setEntryFile(e.target.value)}
                   className="w-40 h-8 rounded-lg border border-white/20 bg-[#050505] px-2.5 text-xs font-mono text-white placeholder:text-zinc-500 text-right focus:outline-none focus:border-white/35 disabled:opacity-50 transition-colors"
                 />
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => setEnvOpen((v) => !v)}
+                  className="w-full flex items-center justify-between text-[11px] text-[#8E8E93] hover:text-white py-1 transition-colors"
+                >
+                  <span>
+                    Environment Variables{" "}
+                    <span className="text-[#52525B]">(optional .env)</span>
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${
+                      envOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {envOpen && (
+                  <textarea
+                    rows={3}
+                    disabled={saving}
+                    value={envText}
+                    onChange={(e) => setEnvText(e.target.value)}
+                    placeholder={"WEBHOOK_SECRET=my_secret\nAPI_ID=123456"}
+                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#050505] px-3 py-2 text-xs font-mono text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 disabled:opacity-50 transition-colors"
+                  />
+                )}
               </div>
 
               <div className="flex gap-2.5">
