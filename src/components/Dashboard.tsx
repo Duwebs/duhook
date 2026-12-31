@@ -41,6 +41,7 @@ interface BotItem {
   branch?: string;
   entry_file?: string;
   env_masked?: Record<string, string>;
+  secret_keys?: string[];
 }
 
 interface WebhookCheckResult {
@@ -75,6 +76,7 @@ export default function Dashboard({
     repoUrl?: string;
     entryFile?: string;
     envMasked?: Record<string, string>;
+    secretKeys?: string[];
   }>({ open: false, botId: null });
   const [busyBotId, setBusyBotId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -640,6 +642,7 @@ export default function Dashboard({
                                   repoUrl: bot.repo_url,
                                   entryFile: bot.entry_file,
                                   envMasked: bot.env_masked,
+                                  secretKeys: bot.secret_keys,
                                 });
                               }}
                               className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-white hover:bg-[#141414] text-left transition-colors"
@@ -723,6 +726,7 @@ export default function Dashboard({
         initialRepoUrl={envTarget.repoUrl}
         initialEntryFile={envTarget.entryFile}
         initialEnvMasked={envTarget.envMasked}
+        initialSecretKeys={envTarget.secretKeys}
         onClose={() => setEnvTarget({ open: false, botId: null })}
         onSaved={(msg) => {
           showToast(msg);

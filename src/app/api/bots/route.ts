@@ -52,7 +52,13 @@ export async function GET(request: NextRequest) {
 
     const metaMap: Record<
       string,
-      { repo_url?: string; branch?: string; entry_file?: string; env_masked?: Record<string, string> }
+      {
+        repo_url?: string;
+        branch?: string;
+        entry_file?: string;
+        env_masked?: Record<string, string>;
+        secret_keys?: string[];
+      }
     > = {};
     for (const row of metaRows ?? []) {
       const val = (row.state_value || {}) as {
@@ -60,16 +66,27 @@ export async function GET(request: NextRequest) {
         branch?: string;
         entry_file?: string;
         env_vars?: Record<string, string>;
+        secret_keys?: string[];
       };
+      const secretSet = new Set(val.secret_keys || []);
       const masked: Record<string, string> = {};
+      const resolvedSecrets: string[] = [];
       for (const [k, v] of Object.entries(val.env_vars || {})) {
-        masked[k] = isSensitiveKey(k) ? "••••••••" : String(v);
+        const isSec =
+          val.secret_keys !== undefined ? secretSet.has(k) : isSensitiveKey(k);
+        if (isSec) {
+          masked[k] = "••••••••";
+          resolvedSecrets.push(k);
+        } else {
+          masked[k] = String(v);
+        }
       }
       metaMap[row.bot_id] = {
         repo_url: val.repo_url || "",
         branch: val.branch || "main",
         entry_file: val.entry_file || "bot.py",
         env_masked: masked,
+        secret_keys: resolvedSecrets,
       };
     }
 
@@ -86,6 +103,7 @@ export async function GET(request: NextRequest) {
       branch: metaMap[b.id]?.branch || "main",
       entry_file: metaMap[b.id]?.entry_file || "bot.py",
       env_masked: metaMap[b.id]?.env_masked || {},
+      secret_keys: metaMap[b.id]?.secret_keys || [],
     }));
 
     return NextResponse.json({ bots: enriched });

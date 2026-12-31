@@ -200,6 +200,10 @@ export async function POST(req: NextRequest) {
       }
       envVars = mergedEnv;
 
+      const secretKeys = Array.isArray(body.secret_keys)
+        ? body.secret_keys.map((k: unknown) => String(k).trim()).filter(Boolean)
+        : prevMeta.secret_keys;
+
       if (repoUrl) {
         await supabase
           .from("bot_state")
@@ -213,6 +217,7 @@ export async function POST(req: NextRequest) {
                 branch: savedBranch,
                 entry_file: entryFile,
                 env_vars: envVars,
+                secret_keys: secretKeys,
               },
             },
             { onConflict: "bot_id,telegram_user_id,state_key" }
