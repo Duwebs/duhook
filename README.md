@@ -1,48 +1,69 @@
-# Zero-Cost Serverless Bot Control Plane (No-Card Architecture)
+# Duhook
 
-A matte-black, mobile-first "mini-Railway" dashboard and serverless Telegram bot webhook runtime built with **Next.js + Tailwind CSS + Supabase**, designed to run permanently at **₹0 cost** on Vercel's Hobby (Free) tier without a credit card.
+A minimal, matte-black **serverless Telegram bot control plane** and lightweight bot runner built with Next.js, Supabase, and Vercel.
+
+**Live:** [https://duhook.vercel.app](https://duhook.vercel.app)
+
+---
 
 ## Features
-- **Matte-Black Mobile-First UI:** `#000000` background, `#0a0a0a` cards, `#222222` borders, light-mode parity toggle, bottom-sheet modals, and tactile haptic feedback.
-- **Dynamic Webhook Endpoint (`/api/webhook/[botId]`):** Validates `X-Telegram-Bot-Api-Secret-Token` (`401` on mismatch), routes updates modularly, logs execution time & errors to Supabase, and always returns `200 OK` quickly to prevent Telegram retry loops.
-- **One-Click Webhook Controls:** `Set Webhook`, `Check Status` (`getWebhookInfo`), and `Delete Webhook` directly from the dashboard.
-- **Python Serverless Handler (`api/webhook.py`):** Drop-in example showing how to migrate a `run_polling()` Python Telegram bot to a zero-cost Vercel webhook.
+
+- **GitHub & ZIP Deployment**: Connect your GitHub account (public or private repositories) or upload a `.zip` bundle (up to 5 MB) to run Python Telegram bots 24/7.
+- **Serverless Webhook Routing**: Register `@BotFather` tokens, verify incoming updates via `X-Telegram-Bot-Api-Secret-Token` (`crypto.timingSafeEqual`), and inspect delivery latency.
+- **Live Logs**: Real-time webhook event logs and live Python runner `stdout`/`stderr` streaming with a 5-second auto-refresh toggle.
+- **Security First**:
+  - GitHub OAuth tokens are stored strictly in AES-256-GCM encrypted `HttpOnly` cookies (`duhook_gh_token`)—never exposed to client bundles.
+  - Row Level Security (RLS) scoped to `auth.uid()` on all Supabase tables.
+  - Standard security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`).
 
 ---
 
-## 1. Setup Supabase (Free Tier, No Card)
-1. Create a free project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor** in your Supabase dashboard.
-3. Paste and run the contents of [`schema.sql`](./schema.sql) to create `bots`, `bot_users`, `bot_state`, and `webhook_logs`.
-4. Go to **Project Settings → API** and copy:
-   - `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
-   - `anon public` key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `service_role` key → `SUPABASE_SERVICE_ROLE_KEY`
+## Tech Stack
+
+- **Frontend / API**: Next.js 15 (App Router), React 19, Tailwind CSS
+- **Auth & Database**: Supabase (Email/Password, Google OAuth, GitHub OAuth, PostgreSQL + RLS)
+- **Bot Runner**: External Python runner (`duhook-runner`) with automated 30-minute GitHub Actions keep-alive
 
 ---
 
-## 2. Deploy to Vercel (Free Tier, No Card)
-1. Push this repository to GitHub.
-2. Go to [vercel.com/new](https://vercel.com/new) and import the repository.
-3. Add the environment variables from `.env.example`:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `BOT_WEBHOOK_BASE_URL` (set to your Vercel URL, e.g. `https://your-app.vercel.app`)
-4. Click **Deploy**.
+## Environment Variables
+
+Create a `.env.local` file (or configure in Vercel Project Settings):
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+
+# Optional: Custom Google OAuth (displays duhook.vercel.app on consent screen)
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+
+# Optional: Override runner URL & cookie encryption secret
+RUNNER_URL=https://duwebs-duhook-runner.hf.space
+GH_COOKIE_SECRET=your_random_32_byte_secret
+BOT_WEBHOOK_BASE_URL=https://duhook.vercel.app
+```
 
 ---
 
-## 3. Local Development & Testing
+## Database Setup
+
+Run [`schema.sql`](./schema.sql) in the **Supabase SQL Editor** to create the `bots`, `bot_users`, `bot_state`, and `webhook_logs` tables along with `auth.uid()` RLS policies.
+
+---
+
+## Local Development
+
 ```bash
 pnpm install
-cp .env.example .env.local
-# Fill in your Supabase credentials in .env.local
 pnpm dev
 ```
 
-### Verify Webhook with Telegram `getWebhookInfo`
-Once deployed, open your dashboard, tap **Add Bot**, generate a secret token, save, and tap **Set**. You can also verify directly via `curl`:
-```bash
-curl "https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getWebhookInfo"
-```
+Open [http://localhost:3000](http://localhost:3000).
+
+---
+
+## Author & Support
+
+Built by **Durgesh ([Duwebs](https://github.com/Duwebs))** · Support: `openmailon@gmail.com`
