@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { X, Loader2 } from "lucide-react";
+import { X, Loader2, Plus, Trash2, Eye, EyeOff } from "lucide-react";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 interface EnvSheetProps {
@@ -12,8 +12,19 @@ interface EnvSheetProps {
   onSaved: (msg: string) => void;
 }
 
-function parseEnvText(raw: string): Record<string, string> {
-  const out: Record<string, string> = {};
+interface EnvRow {
+  id: string;
+  key: string;
+  value: string;
+  revealed?: boolean;
+}
+
+function makeRowId(): string {
+  return Math.random().toString(36).slice(2, 10);
+}
+
+function parseEnvToRows(raw: string): EnvRow[] {
+  const rows: EnvRow[] = [];
   for (const line of raw.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith("#")) continue;
@@ -27,7 +38,23 @@ function parseEnvText(raw: string): Record<string, string> {
     ) {
       val = val.slice(1, -1);
     }
-    if (key) out[key] = val;
+    if (key) rows.push({ id: makeRowId(), key, value: val, revealed: false });
+  }
+  return rows.length > 0 ? rows : [{ id: makeRowId(), key: "", value: "", revealed: false }];
+}
+
+function serializeRows(rows: EnvRow[]): string {
+  return rows
+    .filter((r) => r.key.trim().length > 0)
+    .map((r) => `${r.key.trim()}=${r.value}`)
+    .join("\n");
+}
+
+function rowsToRecord(rows: EnvRow[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const r of rows) {
+    const k = r.key.trim();
+    if (k) out[k] = r.value;
   }
   return out;
 }
@@ -39,15 +66,23 @@ export default function EnvSheet({
   onClose,
   onSaved,
 }: EnvSheetProps) {
+  const [mode, setMode] = useState<"rows" | "bulk">("rows");
   const [savedRepoUrl, setSavedRepoUrl] = useState("");
   const [entryFile, setEntryFile] = useState("bot.py");
-  const [envText, setEnvText] = useState("");
+  const [editingEntry, setEditingEntry] = useState(false);
+  const [rows, setRows] = useState<EnvRow[]>([
+    { id: "init", key: "", value: "", revealed: false },
+  ]);
+  const [bulkText, setBulkText] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || !botId) return;
     setError(null);
+    setMode("rows");
+    setEditingEntry(false);
+
     try {
       const raw = localStorage.getItem(`duhook_bot_meta_${botId}`);
       if (raw) {
@@ -58,11 +93,14 @@ export default function EnvSheet({
         };
         setSavedRepoUrl(parsed.repo_url || "");
         setEntryFile(parsed.entry_file || "bot.py");
-        setEnvText(parsed.env_text || "");
+        const initialText = parsed.env_text || "";
+        setBulkText(initialText);
+        setRows(parseEnvToRows(initialText));
       } else {
         setSavedRepoUrl("");
         setEntryFile(localStorage.getItem("duhook_default_entry") || "bot.py");
-        setEnvText("");
+        setBulkText("");
+        setRows([{ id: makeRowId(), key: "", value: "", revealed: false }]);
       }
     } catch {
       // ignore malformed local cache
@@ -77,14 +115,28 @@ export default function EnvSheet({
 
   if (!open || !botId) return null;
 
+  const switchMode = (next: "rows" | "bulk") => {
+    if (next === mode) return;
+    if (next === "bulk") {
+      setBulkText(serializeRows(rows));
+    } else {
+      setRows(parseEnvToRows(bulkText));
+    }
+    setMode(next);
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const activeRows = mode === "bulk" ? parseEnvToRows(bulkText) : rows;
+    const serialized = serializeRows(activeRows);
+
     if (!savedRepoUrl.startsWith("http")) {
       setError(
         "Repository metadata not cached for this bot. Re-add it once via + Add Bot to enable 1-click env restarts."
       );
       return;
     }
+
     setSaving(true);
     setError(null);
     try {
@@ -105,7 +157,7 @@ export default function EnvSheet({
           supabase_bot_id: botId,
           repo_url: savedRepoUrl,
           entry_file: entryFile.trim() || "bot.py",
-          env_vars: parseEnvText(envText),
+          env_vars: rowsToRecord(activeRows),
         }),
       });
       const data = await res.json();
@@ -116,10 +168,10 @@ export default function EnvSheet({
         JSON.stringify({
           repo_url: savedRepoUrl,
           entry_file: entryFile.trim() || "bot.py",
-          env_text: envText,
+          env_text: serialized,
         })
       );
-      onSaved("Environment updated & bot restarted");
+      onSaved("Saved & restarted");
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update env");
@@ -149,16 +201,17 @@ export default function EnvSheet({
         />
 
         <div className="relative z-10">
+          {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
-            <div>
+            <div className="min-w-0">
               <h2
                 style={{ fontFamily: "var(--font-inter), sans-serif" }}
-                className="text-sm font-semibold tracking-tight text-white"
+                className="text-sm font-semibold tracking-tight text-white truncate"
               >
-                Environment Variables {botName ? `· ${botName}` : ""}
+                Environment {botName ? `· ${botName}` : ""}
               </h2>
               <p className="text-[11px] text-[#8E8E93] mt-0.5">
-                Paste KEY=VALUE lines and restart your bot
+                Manage runtime variables &amp; restart
               </p>
             </div>
             <button
@@ -179,32 +232,160 @@ export default function EnvSheet({
               </div>
             )}
 
-            <div>
-              <label className="block text-[11px] text-[#737373] mb-1">
-                .env Variables (Bulk paste supported)
-              </label>
+            {/* Mode Switch + Compact Entry Chip */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex rounded-lg border border-white/[0.08] bg-black p-0.5 text-[11px]">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => switchMode("rows")}
+                  className={`px-2.5 py-1 rounded-md transition-colors ${
+                    mode === "rows"
+                      ? "bg-[#262626] text-white font-medium"
+                      : "text-[#8E8E93] hover:text-white"
+                  }`}
+                >
+                  Rows
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => switchMode("bulk")}
+                  className={`px-2.5 py-1 rounded-md transition-colors ${
+                    mode === "bulk"
+                      ? "bg-[#262626] text-white font-medium"
+                      : "text-[#8E8E93] hover:text-white"
+                  }`}
+                >
+                  Bulk .env
+                </button>
+              </div>
+
+              {!editingEntry ? (
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-black px-2.5 py-1 text-[11px]">
+                  <span className="text-[#737373]">Entry:</span>
+                  <span className="font-mono text-zinc-200">{entryFile}</span>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => setEditingEntry(true)}
+                    className="text-[#8E8E93] hover:text-white ml-1 transition-colors"
+                  >
+                    Edit
+                  </button>
+                </div>
+              ) : (
+                <input
+                  type="text"
+                  disabled={saving}
+                  value={entryFile}
+                  onChange={(e) => setEntryFile(e.target.value)}
+                  onBlur={() => setEditingEntry(false)}
+                  autoFocus
+                  className="w-32 h-7 rounded-lg border border-white/20 bg-[#050505] px-2 text-[11px] font-mono text-white text-right focus:outline-none"
+                />
+              )}
+            </div>
+
+            {mode === "rows" ? (
+              <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5">
+                {rows.map((row) => (
+                  <div key={row.id} className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      disabled={saving}
+                      placeholder="KEY"
+                      value={row.key}
+                      onChange={(e) =>
+                        setRows((prev) =>
+                          prev.map((r) =>
+                            r.id === row.id ? { ...r, key: e.target.value } : r
+                          )
+                        )
+                      }
+                      className="w-[42%] h-8 rounded-lg border border-white/[0.11] bg-[#050505] px-2.5 text-xs font-mono text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/25"
+                    />
+                    <div className="relative flex-1">
+                      <input
+                        type={row.revealed ? "text" : "password"}
+                        disabled={saving}
+                        placeholder="VALUE"
+                        value={row.value}
+                        onChange={(e) =>
+                          setRows((prev) =>
+                            prev.map((r) =>
+                              r.id === row.id
+                                ? { ...r, value: e.target.value }
+                                : r
+                            )
+                          )
+                        }
+                        className="w-full h-8 rounded-lg border border-white/[0.11] bg-[#050505] pl-2.5 pr-7 text-xs font-mono text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/25"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRows((prev) =>
+                            prev.map((r) =>
+                              r.id === row.id
+                                ? { ...r, revealed: !r.revealed }
+                                : r
+                            )
+                          )
+                        }
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-white"
+                        aria-label="Toggle value visibility"
+                      >
+                        {row.revealed ? (
+                          <EyeOff className="w-3 h-3" />
+                        ) : (
+                          <Eye className="w-3 h-3" />
+                        )}
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() =>
+                        setRows((prev) =>
+                          prev.length > 1
+                            ? prev.filter((r) => r.id !== row.id)
+                            : [{ id: makeRowId(), key: "", value: "", revealed: false }]
+                        )
+                      }
+                      className="p-1.5 rounded-lg text-[#737373] hover:text-red-400 hover:bg-white/[0.04] transition-colors"
+                      aria-label="Remove variable"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() =>
+                    setRows((prev) => [
+                      ...prev,
+                      { id: makeRowId(), key: "", value: "", revealed: false },
+                    ])
+                  }
+                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#A1A1AA] hover:text-white py-1 transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add Variable
+                </button>
+              </div>
+            ) : (
               <textarea
                 rows={6}
                 disabled={saving}
-                value={envText}
-                onChange={(e) => setEnvText(e.target.value)}
+                value={bulkText}
+                onChange={(e) => setBulkText(e.target.value)}
                 placeholder={"WEBHOOK_SECRET=my_secret\nAPI_ID=123456"}
                 className="w-full rounded-lg border border-white/[0.11] bg-[#050505] px-3 py-2 text-xs font-mono text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/25 disabled:opacity-50"
               />
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <label className="text-[11px] text-[#737373] shrink-0">
-                Entry File
-              </label>
-              <input
-                type="text"
-                disabled={saving}
-                value={entryFile}
-                onChange={(e) => setEntryFile(e.target.value)}
-                className="w-40 h-8 rounded-lg border border-white/20 bg-[#050505] px-2.5 text-xs font-mono text-white text-right focus:outline-none focus:border-white/35 disabled:opacity-50"
-              />
-            </div>
+            )}
 
             <div className="flex gap-2.5 pt-1">
               <button
