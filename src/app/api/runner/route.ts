@@ -151,10 +151,23 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ bot_id: botId, result });
     }
 
-    const repoUrl = String(body.repo_url || "").trim();
-    const botToken = String(body.bot_token || "").trim();
+    let repoUrl = String(body.repo_url || "").trim();
+    let botToken = String(body.bot_token || "").trim();
     const entryFile = String(body.entry_file || "bot.py").trim() || "bot.py";
     const envVars = sanitizeEnvVars(body.env_vars);
+
+    if (body.supabase_bot_id && !botToken) {
+      const { data: bot } = await getSupabaseAdmin()
+        .from("bots")
+        .select("bot_token")
+        .eq("id", body.supabase_bot_id)
+        .eq("user_id", user.id)
+        .maybeSingle<{ bot_token: string }>();
+      if (!bot) {
+        return NextResponse.json({ error: "Bot not found" }, { status: 404 });
+      }
+      botToken = bot.bot_token;
+    }
 
     if (!repoUrl || !botToken) {
       return NextResponse.json(

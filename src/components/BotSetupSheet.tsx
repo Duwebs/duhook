@@ -292,6 +292,17 @@ export default function BotSetupSheet({
         );
       }
 
+      if (botData.bot?.id && runnerMode === "github") {
+        localStorage.setItem(
+          `duhook_bot_meta_${botData.bot.id}`,
+          JSON.stringify({
+            repo_url: repoUrl.trim(),
+            entry_file: entryFile.trim() || "bot.py",
+            env_text: envText,
+          })
+        );
+      }
+
       setName("");
       setBotToken("");
       setRepoUrl("");

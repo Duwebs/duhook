@@ -16,6 +16,7 @@ import {
   X,
   MoreHorizontal,
   PauseCircle,
+  KeyRound,
 } from "lucide-react";
 import BotSetupSheet from "./BotSetupSheet";
 import LogsSheet from "./LogsSheet";
@@ -23,6 +24,7 @@ import AuthScreen from "./AuthScreen";
 import DuhookMark from "./DuhookMark";
 import DuhookLoader from "./DuhookLoader";
 import SettingsSheet from "./SettingsSheet";
+import EnvSheet from "./EnvSheet";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import type { BotStatus } from "@/lib/supabase";
 
@@ -61,6 +63,11 @@ export default function Dashboard({
     botId: string | null;
     botName?: string;
     targetHandler?: string;
+  }>({ open: false, botId: null });
+  const [envTarget, setEnvTarget] = useState<{
+    open: boolean;
+    botId: string | null;
+    botName?: string;
   }>({ open: false, botId: null });
   const [busyBotId, setBusyBotId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -614,7 +621,23 @@ export default function Dashboard({
 
                       {menuOpen && (
                         <div className="absolute right-0 bottom-11 z-20 w-44 rounded-xl border border-[#1F1F1F] bg-[#0A0A0A] p-1.5 shadow-2xl space-y-0.5">
-                          {bot.target_handler !== "github_runner" && (
+                          {bot.target_handler === "github_runner" ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                setEnvTarget({
+                                  open: true,
+                                  botId: bot.id,
+                                  botName: bot.name,
+                                });
+                              }}
+                              className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-white hover:bg-[#141414] text-left transition-colors"
+                            >
+                              <KeyRound className="w-3.5 h-3.5 text-[#A1A1AA]" />
+                              Environment (.env)
+                            </button>
+                          ) : (
                             <button
                               type="button"
                               onClick={() =>
@@ -681,6 +704,14 @@ export default function Dashboard({
         botName={logsTarget.botName}
         targetHandler={logsTarget.targetHandler}
         onClose={() => setLogsTarget({ open: false, botId: null })}
+      />
+
+      <EnvSheet
+        open={envTarget.open}
+        botId={envTarget.botId}
+        botName={envTarget.botName}
+        onClose={() => setEnvTarget({ open: false, botId: null })}
+        onSaved={(msg) => showToast(msg)}
       />
 
       {deleteTarget && (
