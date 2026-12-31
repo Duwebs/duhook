@@ -60,8 +60,20 @@ async function callGradioApi(fnName: string, data: unknown[]): Promise<string> {
 
 export async function POST(req: NextRequest) {
   try {
+    const user = await getAuthenticatedUser(req);
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await req.json();
     const action = body.action || "deploy";
+
+    const isSafeEntry = (entry: string) =>
+      entry.length > 0 &&
+      entry.length <= 120 &&
+      !entry.includes("..") &&
+      !entry.startsWith("/") &&
+      !entry.includes("\\");
 
     if (action === "stop") {
       const result = await callGradioApi("stop", [body.bot_id]);
@@ -71,10 +83,6 @@ export async function POST(req: NextRequest) {
     if (action === "logs") {
       let runnerId = body.bot_id;
       if (body.supabase_bot_id) {
-        const user = await getAuthenticatedUser(req);
-        if (!user) {
-          return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
         const { data: bot } = await getSupabaseAdmin()
           .from("bots")
           .select("bot_token")
@@ -98,6 +106,18 @@ export async function POST(req: NextRequest) {
       if (!zipBase64 || !botToken) {
         return NextResponse.json(
           { error: "zip_base64 and bot_token are required" },
+          { status: 400 }
+        );
+      }
+      if (zipBase64.length > 7_000_000) {
+        return NextResponse.json(
+          { error: "ZIP archive exceeds 5 MB limit" },
+          { status: 413 }
+        );
+      }
+      if (!isSafeEntry(entryFile)) {
+        return NextResponse.json(
+          { error: "Invalid entry file path" },
           { status: 400 }
         );
       }
@@ -125,6 +145,12 @@ export async function POST(req: NextRequest) {
     if (!repoUrl || !botToken) {
       return NextResponse.json(
         { error: "repo_url and bot_token are required" },
+        { status: 400 }
+      );
+    }
+    if (!isSafeEntry(entryFile)) {
+      return NextResponse.json(
+        { error: "Invalid entry file path" },
         { status: 400 }
       );
     }

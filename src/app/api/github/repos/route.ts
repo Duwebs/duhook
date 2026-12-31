@@ -19,6 +19,9 @@ export async function GET(req: NextRequest) {
   const branch = req.nextUrl.searchParams.get("branch") || "main";
 
   if (checkRepo) {
+    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(checkRepo)) {
+      return NextResponse.json({ error: "Invalid repository" }, { status: 400 });
+    }
     try {
       const contentsRes = await fetch(
         `https://api.github.com/repos/${checkRepo}/contents?ref=${encodeURIComponent(

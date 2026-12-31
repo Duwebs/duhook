@@ -10,9 +10,10 @@ interface GhSessionPayload {
 
 function getKey(): Buffer {
   const secret =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    "duhook-fallback-secret-key";
+    process.env.GH_COOKIE_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!secret) {
+    throw new Error("Missing GH_COOKIE_SECRET or SUPABASE_SERVICE_ROLE_KEY");
+  }
   return crypto.createHash("sha256").update(secret).digest();
 }
 

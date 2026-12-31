@@ -199,6 +199,9 @@ export default function BotSetupSheet({
       let payload: Record<string, string>;
       if (runnerMode === "zip") {
         if (!zipFile) throw new Error("Please select a .zip file.");
+        if (zipFile.size > 5 * 1024 * 1024) {
+          throw new Error("ZIP archive must be 5 MB or smaller.");
+        }
         const buf = await zipFile.arrayBuffer();
         const bytes = new Uint8Array(buf);
         let binary = "";
@@ -223,9 +226,18 @@ export default function BotSetupSheet({
         };
       }
 
+      const {
+        data: { session },
+      } = await getSupabaseBrowser().auth.getSession();
+
       const runnerRes = await fetch("/api/runner", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(session?.access_token
+            ? { Authorization: `Bearer ${session.access_token}` }
+            : {}),
+        },
         body: JSON.stringify(payload),
       });
       const runnerData = await parseJsonSafe(runnerRes);
@@ -233,9 +245,6 @@ export default function BotSetupSheet({
         throw new Error(runnerData.error || "Runner deployment failed");
       }
 
-      const {
-        data: { session },
-      } = await getSupabaseBrowser().auth.getSession();
       const botRes = await fetch("/api/bots", {
         method: "POST",
         headers: {

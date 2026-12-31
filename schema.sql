@@ -83,3 +83,48 @@ CREATE TRIGGER trg_bot_state_updated_at
     BEFORE UPDATE ON public.bot_state
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
+
+-- 5. Row Level Security (RLS) scoped to auth.uid()
+ALTER TABLE public.bots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.bot_users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.bot_state ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.webhook_logs ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Users manage own bots" ON public.bots;
+CREATE POLICY "Users manage own bots" ON public.bots
+    FOR ALL
+    USING (auth.uid() = user_id)
+    WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users read own bot_users" ON public.bot_users;
+CREATE POLICY "Users read own bot_users" ON public.bot_users
+    FOR SELECT
+    USING (
+        EXISTS (
+            SELECT 1 FROM public.bots
+            WHERE public.bots.id = public.bot_users.bot_id
+              AND public.bots.user_id = auth.uid()
+        )
+    );
+
+DROP POLICY IF EXISTS "Users read own bot_state" ON public.bot_state;
+CREATE POLICY "Users read own bot_state" ON public.bot_state
+    FOR SELECT
+    USING (
+        EXISTS (
+            SELECT 1 FROM public.bots
+            WHERE public.bots.id = public.bot_state.bot_id
+              AND public.bots.user_id = auth.uid()
+        )
+    );
+
+DROP POLICY IF EXISTS "Users read own webhook_logs" ON public.webhook_logs;
+CREATE POLICY "Users read own webhook_logs" ON public.webhook_logs
+    FOR SELECT
+    USING (
+        EXISTS (
+            SELECT 1 FROM public.bots
+            WHERE public.bots.id = public.webhook_logs.bot_id
+              AND public.bots.user_id = auth.uid()
+        )
+    );
