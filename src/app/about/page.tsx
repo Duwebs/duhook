@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import DuhookMark from "@/components/DuhookMark";
+import VersionBadge from "@/components/VersionBadge";
 
 export const metadata = {
   title: "About — Duhook",
@@ -135,7 +136,10 @@ export default function AboutPage() {
 
       <footer className="relative z-10 border-t border-white/[0.08] py-6 px-5">
         <div className="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#737373]">
-          <span>© {copyrightYear} Duhook</span>
+          <div className="flex items-center gap-2.5">
+            <span>© {copyrightYear} Duhook</span>
+            <VersionBadge />
+          </div>
           <div className="flex items-center gap-4">
             <Link
               href="/terms"

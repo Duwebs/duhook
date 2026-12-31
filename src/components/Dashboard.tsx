@@ -25,6 +25,7 @@ import DuhookMark from "./DuhookMark";
 import DuhookLoader from "./DuhookLoader";
 import SettingsSheet from "./SettingsSheet";
 import EnvSheet from "./EnvSheet";
+import VersionBadge from "./VersionBadge";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import type { BotStatus } from "@/lib/supabase";
 
@@ -858,7 +859,10 @@ export default function Dashboard({
               Support
             </a>
           </div>
-          <span className="text-[#52525B]">© {copyrightYear} Duhook</span>
+          <div className="flex items-center gap-2.5 text-[#52525B]">
+            <span>© {copyrightYear} Duhook</span>
+            <VersionBadge />
+          </div>
         </div>
       </footer>
 
