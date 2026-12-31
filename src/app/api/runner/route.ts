@@ -323,6 +323,28 @@ export async function POST(req: NextRequest) {
     ];
     let result = await callGradioApi("deploy", args);
 
+    if (
+      cloneUrl !== repoUrl &&
+      result.startsWith("ERROR: Git clone failed:") &&
+      (result.includes("Authentication failed") ||
+        result.includes("Invalid username or token"))
+    ) {
+      // Retry without token so public repos succeed even if the GitHub OAuth token expired
+      const fallbackResult = await callGradioApi("deploy", [
+        botId,
+        repoUrl,
+        botToken,
+        entryFile,
+        JSON.stringify(runnerEnv),
+      ]);
+      if (!fallbackResult.startsWith("ERROR:")) {
+        result = fallbackResult;
+      } else {
+        result =
+          "ERROR: GitHub token expired. Open Settings → Disconnect & reconnect GitHub to clone private repos (or make the repo public).";
+      }
+    }
+
     if (ghSession?.token) {
       result = result.replaceAll(ghSession.token, "***");
     }

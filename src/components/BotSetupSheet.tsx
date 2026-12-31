@@ -23,6 +23,7 @@ interface GitHubRepoItem {
   default_branch: string;
 }
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
+import { connectGitHubOAuth } from "@/lib/github-oauth";
 
 interface BotSetupSheetProps {
   open: boolean;
@@ -103,18 +104,7 @@ export default function BotSetupSheet({
   }, [open, saving, onClose]);
 
   const handleConnectGitHub = async () => {
-    localStorage.setItem("duhook_gh_connecting", "1");
-    const redirectUrl =
-      window.location.hostname === "localhost"
-        ? `${window.location.origin}/dashboard`
-        : "https://duhook.vercel.app/dashboard";
-    await getSupabaseBrowser().auth.signInWithOAuth({
-      provider: "github",
-      options: {
-        scopes: "repo",
-        redirectTo: redirectUrl,
-      },
-    });
+    await connectGitHubOAuth();
   };
 
   const handleDisconnectGitHub = async () => {

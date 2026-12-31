@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { X, Copy, Check, RefreshCw, LogOut, Trash2 } from "lucide-react";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
+import { connectGitHubOAuth } from "@/lib/github-oauth";
 
 interface SettingsSheetProps {
   open: boolean;
@@ -211,17 +212,7 @@ export default function SettingsSheet({
               ) : (
                 <button
                   type="button"
-                  onClick={async () => {
-                    localStorage.setItem("duhook_gh_connecting", "1");
-                    const redirectUrl =
-                      window.location.hostname === "localhost"
-                        ? `${window.location.origin}/dashboard`
-                        : "https://duhook.vercel.app/dashboard";
-                    await getSupabaseBrowser().auth.signInWithOAuth({
-                      provider: "github",
-                      options: { scopes: "repo", redirectTo: redirectUrl },
-                    });
-                  }}
+                  onClick={connectGitHubOAuth}
                   className="text-zinc-200 hover:text-white transition-colors"
                 >
                   Connect

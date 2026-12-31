@@ -27,6 +27,7 @@ import SettingsSheet from "./SettingsSheet";
 import EnvSheet from "./EnvSheet";
 import VersionBadge from "./VersionBadge";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
+import { connectGitHubOAuth } from "@/lib/github-oauth";
 import type { BotStatus } from "@/lib/supabase";
 
 interface BotItem {
@@ -478,20 +479,7 @@ export default function Dashboard({
                 ) : (
                   <button
                     type="button"
-                    onClick={async () => {
-                      localStorage.setItem("duhook_gh_connecting", "1");
-                      const redirectUrl =
-                        window.location.hostname === "localhost"
-                          ? `${window.location.origin}/dashboard`
-                          : "https://duhook.vercel.app/dashboard";
-                      await getSupabaseBrowser().auth.signInWithOAuth({
-                        provider: "github",
-                        options: {
-                          scopes: "repo",
-                          redirectTo: redirectUrl,
-                        },
-                      });
-                    }}
+                    onClick={connectGitHubOAuth}
                     className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl border border-white/[0.11] bg-black hover:bg-[#141414] text-white font-medium px-4 text-xs transition-colors"
                   >
                     Connect GitHub

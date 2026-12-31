@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { readOwnerUid, setOwnerUidCookie } from "@/lib/gh-cookie";
 
 const MAX_BOTS_PER_USER = 5;
 
@@ -12,7 +13,7 @@ export async function GET(request: NextRequest) {
     }
 
     const supabase = getSupabaseAdmin();
-    const { data: bots, error } = await supabase
+    let { data: bots, error } = await supabase
       .from("bots")
       .select("*")
       .eq("user_id", user.id)
@@ -20,6 +21,73 @@ export async function GET(request: NextRequest) {
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    let recoveryDebug: { recovered_count: number; source: string } | undefined;
+
+    // Fallback & backfill: if GitHub reconnect/OAuth switched auth.uid(), recover bots from
+    // the signed owner cookie or matching verified email / GitHub identity in auth.users.
+    if ((bots ?? []).length === 0) {
+      const candidateIds = new Set<string>();
+      const cookieOwnerUid = readOwnerUid(request);
+      let recoverySource = "";
+
+      if (cookieOwnerUid && cookieOwnerUid !== user.id) {
+        candidateIds.add(cookieOwnerUid);
+        recoverySource = "owner_cookie";
+      }
+
+      const userEmail = (user.email || "").trim().toLowerCase();
+      const ghProviderId = String(
+        user.user_metadata?.provider_id || user.user_metadata?.sub || ""
+      ).trim();
+
+      const { data: listed } = await supabase.auth.admin
+        .listUsers({ page: 1, perPage: 200 })
+        .catch(() => ({ data: null }));
+
+      for (const other of listed?.users ?? []) {
+        if (!other.id || other.id === user.id) continue;
+        const otherEmail = (other.email || "").trim().toLowerCase();
+        const emailMatch = Boolean(
+          userEmail && otherEmail && userEmail === otherEmail
+        );
+        const ghMatch = Boolean(
+          ghProviderId &&
+            other.identities?.some(
+              (idn) =>
+                idn.provider === "github" &&
+                String(idn.id || "") === ghProviderId
+            )
+        );
+        if (emailMatch || ghMatch) {
+          candidateIds.add(other.id);
+          if (!recoverySource) {
+            recoverySource = ghMatch ? "github_identity" : "matching_email";
+          }
+        }
+      }
+
+      if (candidateIds.size > 0) {
+        const { data: orphanBots } = await supabase
+          .from("bots")
+          .select("*")
+          .in("user_id", Array.from(candidateIds))
+          .order("created_at", { ascending: false });
+
+        if ((orphanBots ?? []).length > 0) {
+          const recoveredIds = (orphanBots ?? []).map((b) => b.id);
+          await supabase
+            .from("bots")
+            .update({ user_id: user.id })
+            .in("id", recoveredIds);
+          bots = (orphanBots ?? []).map((b) => ({ ...b, user_id: user.id }));
+          recoveryDebug = {
+            recovered_count: recoveredIds.length,
+            source: recoverySource || "identity_match",
+          };
+        }
+      }
     }
 
     // Fetch today's update counts per bot and runner_meta
@@ -113,7 +181,18 @@ export async function GET(request: NextRequest) {
       secret_keys: metaMap[b.id]?.secret_keys || [],
     }));
 
-    return NextResponse.json({ bots: enriched });
+    const res = NextResponse.json({
+      bots: enriched,
+      ...(recoveryDebug ? { recovery_debug: recoveryDebug } : {}),
+    });
+    if (enriched.length > 0) {
+      setOwnerUidCookie(
+        res,
+        user.id,
+        request.nextUrl.protocol === "https:"
+      );
+    }
+    return res;
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to load bots" },
