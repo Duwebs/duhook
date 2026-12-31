@@ -156,6 +156,8 @@ export async function POST(req: NextRequest) {
     let entryFile = String(body.entry_file || "bot.py").trim() || "bot.py";
     let envVars = sanitizeEnvVars(body.env_vars);
     let savedBranch = "main";
+    let sourceType: "github" | "zip" =
+      body.source_type === "zip" ? "zip" : "github";
 
     if (body.supabase_bot_id) {
       const supabase = getSupabaseAdmin();
@@ -174,6 +176,7 @@ export async function POST(req: NextRequest) {
           .eq("state_key", "runner_meta")
           .maybeSingle<{
             state_value: {
+              source_type?: "github" | "zip";
               repo_url?: string;
               branch?: string;
               entry_file?: string;
@@ -189,6 +192,7 @@ export async function POST(req: NextRequest) {
       if (!botToken) botToken = bot.bot_token;
 
       const prevMeta = metaRow?.state_value || {};
+      if (prevMeta.source_type) sourceType = prevMeta.source_type;
       if (!repoUrl && prevMeta.repo_url) repoUrl = prevMeta.repo_url;
       if (prevMeta.branch) savedBranch = prevMeta.branch;
       if (!body.entry_file && prevMeta.entry_file) entryFile = prevMeta.entry_file;
@@ -205,25 +209,33 @@ export async function POST(req: NextRequest) {
         ? body.secret_keys.map((k: unknown) => String(k).trim()).filter(Boolean)
         : prevMeta.secret_keys;
 
-      if (repoUrl) {
-        await supabase
-          .from("bot_state")
-          .upsert(
-            {
-              bot_id: body.supabase_bot_id,
-              telegram_user_id: 0,
-              state_key: "runner_meta",
-              state_value: {
-                repo_url: repoUrl,
-                branch: savedBranch,
-                entry_file: entryFile,
-                env_vars: envVars,
-                secret_keys: secretKeys,
-              },
+      await supabase
+        .from("bot_state")
+        .upsert(
+          {
+            bot_id: body.supabase_bot_id,
+            telegram_user_id: 0,
+            state_key: "runner_meta",
+            state_value: {
+              source_type: sourceType,
+              repo_url: repoUrl,
+              branch: savedBranch,
+              entry_file: entryFile,
+              env_vars: envVars,
+              secret_keys: secretKeys,
             },
-            { onConflict: "bot_id,telegram_user_id,state_key" }
-          )
-          .then(() => null);
+          },
+          { onConflict: "bot_id,telegram_user_id,state_key" }
+        )
+        .then(() => null);
+
+      // For .zip-uploaded bots without a repo_url, persist env updates cleanly
+      if (sourceType === "zip" && !repoUrl) {
+        return NextResponse.json({
+          bot_id: makeRunnerId(botToken),
+          result: "Environment variables saved for ZIP bot",
+          saved_only: true,
+        });
       }
     }
 

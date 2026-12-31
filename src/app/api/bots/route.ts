@@ -53,6 +53,7 @@ export async function GET(request: NextRequest) {
     const metaMap: Record<
       string,
       {
+        source_type?: "github" | "zip";
         repo_url?: string;
         branch?: string;
         entry_file?: string;
@@ -62,6 +63,7 @@ export async function GET(request: NextRequest) {
     > = {};
     for (const row of metaRows ?? []) {
       const val = (row.state_value || {}) as {
+        source_type?: "github" | "zip";
         repo_url?: string;
         branch?: string;
         entry_file?: string;
@@ -82,6 +84,8 @@ export async function GET(request: NextRequest) {
         }
       }
       metaMap[row.bot_id] = {
+        source_type:
+          val.source_type || (val.repo_url ? "github" : "zip"),
         repo_url: val.repo_url || "",
         branch: val.branch || "main",
         entry_file: val.entry_file || "bot.py",
@@ -99,6 +103,7 @@ export async function GET(request: NextRequest) {
           : "••••••••",
       bot_token: undefined,
       updates_today: countsMap[b.id] ?? 0,
+      source_type: metaMap[b.id]?.source_type || "github",
       repo_url: metaMap[b.id]?.repo_url || "",
       branch: metaMap[b.id]?.branch || "main",
       entry_file: metaMap[b.id]?.entry_file || "bot.py",
@@ -128,6 +133,7 @@ export async function POST(request: NextRequest) {
       bot_token,
       webhook_secret,
       target_handler,
+      source_type,
       repo_url,
       branch,
       entry_file,
@@ -172,7 +178,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    if (data && (repo_url || entry_file || env_vars)) {
+    if (data && (source_type || repo_url || entry_file || env_vars)) {
       await supabase
         .from("bot_state")
         .upsert(
@@ -181,6 +187,8 @@ export async function POST(request: NextRequest) {
             telegram_user_id: 0,
             state_key: "runner_meta",
             state_value: {
+              source_type:
+                source_type === "zip" || !repo_url ? "zip" : "github",
               repo_url: String(repo_url || "").trim(),
               branch: String(branch || "main").trim() || "main",
               entry_file: String(entry_file || "bot.py").trim() || "bot.py",

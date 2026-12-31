@@ -38,6 +38,7 @@ interface BotItem {
   last_ping_at: string | null;
   last_error: string | null;
   updates_today: number;
+  source_type?: "github" | "zip";
   repo_url?: string;
   branch?: string;
   entry_file?: string;
@@ -74,6 +75,7 @@ export default function Dashboard({
     open: boolean;
     botId: string | null;
     botName?: string;
+    sourceType?: "github" | "zip";
     repoUrl?: string;
     entryFile?: string;
     envMasked?: Record<string, string>;
@@ -640,6 +642,7 @@ export default function Dashboard({
                                   open: true,
                                   botId: bot.id,
                                   botName: bot.name,
+                                  sourceType: bot.source_type,
                                   repoUrl: bot.repo_url,
                                   entryFile: bot.entry_file,
                                   envMasked: bot.env_masked,
@@ -724,6 +727,7 @@ export default function Dashboard({
         open={envTarget.open}
         botId={envTarget.botId}
         botName={envTarget.botName}
+        initialSourceType={envTarget.sourceType}
         initialRepoUrl={envTarget.repoUrl}
         initialEntryFile={envTarget.entryFile}
         initialEnvMasked={envTarget.envMasked}

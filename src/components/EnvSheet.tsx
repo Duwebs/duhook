@@ -8,6 +8,7 @@ interface EnvSheetProps {
   open: boolean;
   botId: string | null;
   botName?: string;
+  initialSourceType?: "github" | "zip";
   initialRepoUrl?: string;
   initialEntryFile?: string;
   initialEnvMasked?: Record<string, string>;
@@ -69,6 +70,7 @@ export default function EnvSheet({
   open,
   botId,
   botName,
+  initialSourceType = "github",
   initialRepoUrl = "",
   initialEntryFile = "bot.py",
   initialEnvMasked = {},
@@ -212,7 +214,7 @@ export default function EnvSheet({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!repoUrl.startsWith("http")) {
+    if (initialSourceType !== "zip" && !repoUrl.startsWith("http")) {
       setError("Repository URL is not saved on this bot record.");
       return;
     }
@@ -244,6 +246,7 @@ export default function EnvSheet({
         body: JSON.stringify({
           action: "deploy",
           supabase_bot_id: botId,
+          source_type: initialSourceType,
           repo_url: repoUrl,
           entry_file: entryFile.trim() || "bot.py",
           env_vars: envVars,
