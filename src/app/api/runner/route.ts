@@ -178,6 +178,7 @@ export async function POST(req: NextRequest) {
               branch?: string;
               entry_file?: string;
               env_vars?: Record<string, string>;
+              secret_keys?: string[];
             };
           }>(),
       ]);

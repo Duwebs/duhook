@@ -1,3 +1,1 @@
-import pkg from "../../package.json";
-
-export const APP_VERSION = `v${pkg.version}`;
+export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION || "v1.1.0";
