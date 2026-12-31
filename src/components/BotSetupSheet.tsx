@@ -663,7 +663,7 @@ export default function BotSetupSheet({
                   placeholder="bot.py"
                   value={entryFile}
                   onChange={(e) => setEntryFile(e.target.value)}
-                  className="w-40 h-8 rounded-lg border border-white/15 bg-[#050505] px-2.5 text-xs font-mono text-white placeholder:text-zinc-500 text-right focus:outline-none focus:border-white/30 disabled:opacity-50 transition-colors"
+                  className="w-40 h-8 rounded-lg border border-white/20 bg-[#050505] px-2.5 text-xs font-mono text-white placeholder:text-zinc-500 text-right focus:outline-none focus:border-white/35 disabled:opacity-50 transition-colors"
                 />
               </div>
 
