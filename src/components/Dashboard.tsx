@@ -480,8 +480,8 @@ export default function Dashboard({
                 )}
               </div>
 
-              <p className="mt-5 text-[11px] font-mono text-[#737373]">
-                Zero polling · X-Telegram-Bot-Api-Secret-Token verified
+              <p className="mt-5 text-[11px] font-mono text-[#737373] whitespace-nowrap">
+                Zero polling · Secret-header verified
               </p>
             </div>
           </div>
