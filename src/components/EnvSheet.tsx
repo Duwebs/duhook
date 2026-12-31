@@ -111,45 +111,88 @@ export default function EnvSheet({
       }
     }
 
-    setRepoUrl(resolvedRepo);
-    setEntryFile(resolvedEntry);
+    let cancelled = false;
 
-    const secretSet = new Set(initialSecretKeys);
-    const entries = Object.entries(initialEnvMasked);
-    if (entries.length > 0) {
-      setRows(
-        entries.map(([key, value]) => {
-          const isSecret =
-            initialSecretKeys.length > 0
-              ? secretSet.has(key)
-              : looksSensitive(key);
-          return {
+    const hydrateFromRows = (
+      envMasked: Record<string, string>,
+      secKeys: string[],
+      nextRepo: string,
+      nextEntry: string
+    ) => {
+      if (cancelled) return;
+      if (nextRepo) setRepoUrl(nextRepo);
+      if (nextEntry) setEntryFile(nextEntry);
+      const secretSet = new Set(secKeys);
+      const entries = Object.entries(envMasked);
+      if (entries.length > 0) {
+        setRows(
+          entries.map(([key, value]) => {
+            const isSecret =
+              secKeys.length > 0 ? secretSet.has(key) : looksSensitive(key);
+            return {
+              id: makeRowId(),
+              key,
+              value,
+              isSecret,
+              lockedMask: isSecret && value === "••••••••",
+              revealed: false,
+            };
+          })
+        );
+      } else {
+        setRows([
+          {
             id: makeRowId(),
-            key,
-            value,
-            isSecret,
-            lockedMask: isSecret && value === "••••••••",
+            key: "",
+            value: "",
+            isSecret: true,
             revealed: false,
-          };
+          },
+        ]);
+      }
+    };
+
+    // Hydrate immediately from props, then refresh from Supabase /api/bots
+    hydrateFromRows(
+      initialEnvMasked,
+      initialSecretKeys,
+      resolvedRepo,
+      resolvedEntry
+    );
+
+    getSupabaseBrowser()
+      .auth.getSession()
+      .then(({ data: { session } }) => {
+        if (!session?.access_token || cancelled) return;
+        return fetch("/api/bots", {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          cache: "no-store",
         })
-      );
-    } else {
-      setRows([
-        {
-          id: makeRowId(),
-          key: "",
-          value: "",
-          isSecret: true,
-          revealed: false,
-        },
-      ]);
-    }
+          .then((r) => r.json())
+          .then((data) => {
+            const found = (data.bots || []).find(
+              (b: { id: string }) => b.id === botId
+            );
+            if (found) {
+              hydrateFromRows(
+                found.env_masked || {},
+                found.secret_keys || [],
+                found.repo_url || resolvedRepo,
+                found.entry_file || resolvedEntry
+              );
+            }
+          });
+      })
+      .catch(() => null);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !saving) onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [
     open,
     botId,
@@ -215,9 +258,22 @@ export default function EnvSheet({
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Auto-apply any unapplied text sitting in the Bulk .env textarea
+    const mergedMap = new Map<string, EnvRow>();
+    for (const r of rows) {
+      const k = r.key.trim();
+      if (k) mergedMap.set(k, r);
+    }
+    if (importText.trim()) {
+      for (const r of parseEnvToRows(importText)) {
+        const k = r.key.trim();
+        if (k) mergedMap.set(k, r);
+      }
+    }
+
     const envVars: Record<string, string> = {};
     const secretKeys: string[] = [];
-    for (const r of rows) {
+    for (const r of mergedMap.values()) {
       const k = r.key.trim();
       if (!k) continue;
       envVars[k] = r.value;
@@ -374,7 +430,7 @@ export default function EnvSheet({
                             : "text"
                         }
                         disabled={saving}
-                        placeholder="Value"
+                        placeholder={row.lockedMask ? "Saved (hidden)" : "Value"}
                         value={row.value}
                         onChange={(e) =>
                           setRows((prev) =>

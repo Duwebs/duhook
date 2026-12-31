@@ -117,7 +117,7 @@ export default function Dashboard({
     setLoading(true);
     try {
       const headers = await getAuthHeaders();
-      const res = await fetch("/api/bots", { headers });
+      const res = await fetch("/api/bots", { headers, cache: "no-store" });
       const data = await res.json();
       setBots(data.bots ?? []);
     } finally {
