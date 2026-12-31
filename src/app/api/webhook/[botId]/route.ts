@@ -19,21 +19,82 @@ export async function POST(
   let summary = "";
 
   try {
-    // 1. Fetch bot configuration from Supabase
-    const { data: bot, error: botError } = await supabase
-      .from("bots")
-      .select("*")
-      .eq("id", botId)
-      .maybeSingle<BotRecord>();
+    // 1. Fetch bot configuration & optional runner_meta from Supabase
+    const [{ data: bot, error: botError }, { data: metaRow }] =
+      await Promise.all([
+        supabase
+          .from("bots")
+          .select("*")
+          .eq("id", botId)
+          .maybeSingle<BotRecord>(),
+        supabase
+          .from("bot_state")
+          .select("state_value")
+          .eq("bot_id", botId)
+          .eq("telegram_user_id", 0)
+          .eq("state_key", "runner_meta")
+          .maybeSingle<{
+            state_value: {
+              runner_target?: string;
+              public_base_url?: string;
+            };
+          }>(),
+      ]);
 
     if (botError || !bot) {
       return NextResponse.json({ error: "Bot not found" }, { status: 404 });
     }
 
-    // 2. Strictly validate X-Telegram-Bot-Api-Secret-Token
     const incomingSecret = request.headers.get(
       "x-telegram-bot-api-secret-token"
     );
+
+    // 1b. Proxy directly to runner target if configured (e.g. Cloudflare Tunnel / Caddy)
+    const runnerTarget = (
+      metaRow?.state_value?.runner_target ||
+      metaRow?.state_value?.public_base_url ||
+      ""
+    )
+      .trim()
+      .replace(/\/$/, "");
+
+    if (runnerTarget.startsWith("http")) {
+      const rawBody = await request.text();
+      const forwardHeaders: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (incomingSecret) {
+        forwardHeaders["X-Telegram-Bot-Api-Secret-Token"] = incomingSecret;
+      }
+
+      const proxyRes = await fetch(`${runnerTarget}/webhook/telegram`, {
+        method: "POST",
+        headers: forwardHeaders,
+        body: rawBody,
+      });
+      const proxyBody = await proxyRes.text();
+
+      await supabase
+        .from("webhook_logs")
+        .insert({
+          bot_id: bot.id,
+          update_type: "runner_proxy",
+          status_code: proxyRes.status,
+          execution_ms: Date.now() - startTime,
+          payload_summary: `Proxied to ${runnerTarget}/webhook/telegram`,
+        })
+        .then(() => null);
+
+      return new NextResponse(proxyBody, {
+        status: proxyRes.status,
+        headers: {
+          "Content-Type":
+            proxyRes.headers.get("content-type") || "application/json",
+        },
+      });
+    }
+
+    // 2. Strictly validate X-Telegram-Bot-Api-Secret-Token
     if (!verifySecretToken(incomingSecret, bot.webhook_secret)) {
       await supabase.from("webhook_logs").insert({
         bot_id: bot.id,

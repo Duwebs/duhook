@@ -138,10 +138,14 @@ export async function POST(req: NextRequest) {
 
       await deleteWebhook(botToken, false).catch(() => null);
       const botId = makeRunnerId(botToken);
-      const args: unknown[] = [botId, zipBase64, botToken, entryFile];
-      if (Object.keys(envVars).length > 0) {
-        args.push(JSON.stringify(envVars));
-      }
+      const runnerEnv = { PORT: "8000", ...envVars };
+      const args: unknown[] = [
+        botId,
+        zipBase64,
+        botToken,
+        entryFile,
+        JSON.stringify(runnerEnv),
+      ];
       const result = await callGradioApi("deploy_zip", args);
 
       if (result.startsWith("ERROR:")) {
@@ -156,6 +160,9 @@ export async function POST(req: NextRequest) {
     let entryFile = String(body.entry_file || "bot.py").trim() || "bot.py";
     let envVars = sanitizeEnvVars(body.env_vars);
     let savedBranch = "main";
+    let publicBaseUrl = String(
+      body.public_base_url || body.runner_target || ""
+    ).trim();
     let sourceType: "github" | "zip" =
       body.source_type === "zip" ? "zip" : "github";
 
@@ -180,6 +187,8 @@ export async function POST(req: NextRequest) {
               repo_url?: string;
               branch?: string;
               entry_file?: string;
+              public_base_url?: string;
+              runner_target?: string;
               env_vars?: Record<string, string>;
               secret_keys?: string[];
             };
@@ -196,6 +205,10 @@ export async function POST(req: NextRequest) {
       if (!repoUrl && prevMeta.repo_url) repoUrl = prevMeta.repo_url;
       if (prevMeta.branch) savedBranch = prevMeta.branch;
       if (!body.entry_file && prevMeta.entry_file) entryFile = prevMeta.entry_file;
+      if (!publicBaseUrl) {
+        publicBaseUrl =
+          prevMeta.public_base_url || prevMeta.runner_target || "";
+      }
 
       // Preserve masked secrets when unchanged in UI
       const prevEnv = prevMeta.env_vars || {};
@@ -221,6 +234,7 @@ export async function POST(req: NextRequest) {
               repo_url: repoUrl,
               branch: savedBranch,
               entry_file: entryFile,
+              public_base_url: publicBaseUrl || undefined,
               env_vars: envVars,
               secret_keys: secretKeys,
             },
@@ -263,10 +277,18 @@ export async function POST(req: NextRequest) {
 
     await deleteWebhook(botToken, false).catch(() => null);
     const botId = makeRunnerId(botToken);
-    const args: unknown[] = [botId, cloneUrl, botToken, entryFile];
-    if (Object.keys(envVars).length > 0) {
-      args.push(JSON.stringify(envVars));
-    }
+    const runnerEnv: Record<string, string> = {
+      PORT: "8000",
+      ...(publicBaseUrl ? { BASE_URL: publicBaseUrl } : {}),
+      ...envVars,
+    };
+    const args: unknown[] = [
+      botId,
+      cloneUrl,
+      botToken,
+      entryFile,
+      JSON.stringify(runnerEnv),
+    ];
     let result = await callGradioApi("deploy", args);
 
     if (ghSession?.token) {
