@@ -358,7 +358,7 @@ export default function BotSetupSheet({
                 }}
                 className={`rounded-xl border p-3 transition-colors cursor-pointer ${
                   runnerMode === "github"
-                    ? "border-emerald-500/40 bg-emerald-500/[0.06]"
+                    ? "border-emerald-500/25 bg-emerald-500/[0.04]"
                     : "border-white/[0.08] bg-black hover:border-white/20"
                 }`}
               >
@@ -367,7 +367,7 @@ export default function BotSetupSheet({
                     <GitBranch
                       className={`w-4 h-4 shrink-0 ${
                         runnerMode === "github"
-                          ? "text-[#10B981]"
+                          ? "text-emerald-400/80"
                           : "text-[#8E8E93]"
                       }`}
                     />
@@ -382,7 +382,24 @@ export default function BotSetupSheet({
                       </div>
                     </div>
                   </div>
-                  {!ghConnected && (
+                  {ghConnected ? (
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        await fetch("/api/github/session", { method: "DELETE" });
+                        setGhConnected(false);
+                        setGhUsername(null);
+                        setGhRepos([]);
+                        setSelectedRepo(null);
+                        setRepoDropdownOpen(false);
+                      }}
+                      className="text-[11px] text-[#8E8E93] hover:text-white shrink-0 transition-colors"
+                    >
+                      Disconnect
+                    </button>
+                  ) : (
                     <button
                       type="button"
                       disabled={saving || ghLoading}
@@ -390,7 +407,7 @@ export default function BotSetupSheet({
                         e.stopPropagation();
                         handleConnectGitHub();
                       }}
-                      className="px-2.5 py-1 rounded-lg border border-white/[0.12] bg-black hover:bg-[#141414] text-[11px] font-medium text-white shrink-0 transition-colors"
+                      className="px-2.5 py-1 rounded-lg border border-white/[0.12] bg-[#050505] hover:bg-[#141414] text-[11px] font-medium text-white shrink-0 transition-colors"
                     >
                       {ghLoading ? "..." : "Connect GitHub"}
                     </button>
@@ -408,7 +425,7 @@ export default function BotSetupSheet({
                           type="button"
                           disabled={saving}
                           onClick={() => setRepoDropdownOpen((v) => !v)}
-                          className="w-full h-9 flex items-center justify-between gap-2 rounded-lg border border-white/[0.1] bg-black px-3 text-xs text-white hover:border-white/25 transition-colors"
+                          className="w-full h-9 flex items-center justify-between gap-2 rounded-lg border border-white/[0.11] bg-[#050505] px-3 text-xs text-white hover:border-white/25 transition-colors"
                         >
                           <span className="truncate flex items-center gap-1.5">
                             {selectedRepo ? (
@@ -424,7 +441,7 @@ export default function BotSetupSheet({
                                 </span>
                               </>
                             ) : (
-                              <span className="text-[#8E8E93]">
+                              <span className="text-[#A1A1AA]">
                                 Select a repository...
                               </span>
                             )}
@@ -497,13 +514,17 @@ export default function BotSetupSheet({
                       type="url"
                       required
                       disabled={saving}
-                      placeholder="https://github.com/username/my-telegram-bot"
+                      placeholder={
+                        ghConnected && ghUsername
+                          ? `https://github.com/${ghUsername}/your-bot-repo`
+                          : "https://github.com/Duwebs/your-bot-repo"
+                      }
                       value={repoUrl}
                       onChange={(e) => {
                         setRepoUrl(e.target.value);
                         setSelectedRepo(null);
                       }}
-                      className="w-full h-9 rounded-lg border border-white/[0.1] bg-black px-3 text-xs text-white placeholder:text-[#52525B] focus:outline-none focus:border-emerald-500/50 disabled:opacity-50 transition-colors"
+                      className="w-full h-9 rounded-lg border border-white/[0.11] bg-[#050505] px-3 text-xs text-white placeholder:text-[#71717A] truncate focus:outline-none focus:border-emerald-500/40 disabled:opacity-50 transition-colors"
                     />
                   </div>
                 )}
@@ -524,14 +545,16 @@ export default function BotSetupSheet({
                 }}
                 className={`rounded-xl border p-3 transition-colors cursor-pointer ${
                   runnerMode === "zip"
-                    ? "border-emerald-500/40 bg-emerald-500/[0.06]"
+                    ? "border-emerald-500/25 bg-emerald-500/[0.04]"
                     : "border-white/[0.08] bg-black hover:border-white/20"
                 }`}
               >
                 <div className="flex items-center gap-2.5">
                   <FileArchive
                     className={`w-4 h-4 shrink-0 ${
-                      runnerMode === "zip" ? "text-[#10B981]" : "text-[#8E8E93]"
+                      runnerMode === "zip"
+                        ? "text-emerald-400/80"
+                        : "text-[#8E8E93]"
                     }`}
                   />
                   <div className="min-w-0">
@@ -589,7 +612,7 @@ export default function BotSetupSheet({
                   disabled={saving}
                   value={entryFile}
                   onChange={(e) => setEntryFile(e.target.value)}
-                  className="w-40 h-8 rounded-lg border border-white/[0.08] bg-black px-2.5 text-xs font-mono text-white text-right focus:outline-none focus:border-white/25 disabled:opacity-50 transition-colors"
+                  className="w-40 h-8 rounded-lg border border-white/[0.11] bg-[#050505] px-2.5 text-xs font-mono text-white text-right focus:outline-none focus:border-white/25 disabled:opacity-50 transition-colors"
                 />
               </div>
 
