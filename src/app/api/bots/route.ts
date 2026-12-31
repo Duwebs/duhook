@@ -103,7 +103,9 @@ export async function GET(request: NextRequest) {
           : "••••••••",
       bot_token: undefined,
       updates_today: countsMap[b.id] ?? 0,
-      source_type: metaMap[b.id]?.source_type || "github",
+      source_type:
+        metaMap[b.id]?.source_type ||
+        (metaMap[b.id]?.repo_url ? "github" : "zip"),
       repo_url: metaMap[b.id]?.repo_url || "",
       branch: metaMap[b.id]?.branch || "main",
       entry_file: metaMap[b.id]?.entry_file || "bot.py",

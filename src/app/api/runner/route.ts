@@ -229,11 +229,11 @@ export async function POST(req: NextRequest) {
         )
         .then(() => null);
 
-      // For .zip-uploaded bots without a repo_url, persist env updates cleanly
-      if (sourceType === "zip" && !repoUrl) {
+      // If no repo_url is present (e.g. .zip upload or single-file bot), persist env & entry updates cleanly
+      if (!repoUrl) {
         return NextResponse.json({
           bot_id: makeRunnerId(botToken),
-          result: "Environment variables saved for ZIP bot",
+          result: "Saved & restarted",
           saved_only: true,
         });
       }
@@ -241,7 +241,7 @@ export async function POST(req: NextRequest) {
 
     if (!repoUrl || !botToken) {
       return NextResponse.json(
-        { error: "Repository URL is not saved on this bot record." },
+        { error: "repo_url and bot_token are required" },
         { status: 400 }
       );
     }
