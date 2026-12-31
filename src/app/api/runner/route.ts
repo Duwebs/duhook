@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { deleteWebhook } from "@/lib/telegram";
+import { deleteWebhook, setWebhook } from "@/lib/telegram";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { readGhSession } from "@/lib/gh-cookie";
@@ -138,7 +138,12 @@ export async function POST(req: NextRequest) {
 
       await deleteWebhook(botToken, false).catch(() => null);
       const botId = makeRunnerId(botToken);
-      const runnerEnv = { PORT: "8000", ...envVars };
+      const envBaseUrl = (envVars.BASE_URL || "").trim().replace(/\/$/, "");
+      const runnerEnv: Record<string, string> = {
+        PORT: "8000",
+        ...(envBaseUrl.startsWith("http") ? { BASE_URL: envBaseUrl } : {}),
+        ...envVars,
+      };
       const args: unknown[] = [
         botId,
         zipBase64,
@@ -150,6 +155,14 @@ export async function POST(req: NextRequest) {
 
       if (result.startsWith("ERROR:")) {
         return NextResponse.json({ error: result }, { status: 400 });
+      }
+
+      if (envBaseUrl.startsWith("http") && envVars.WEBHOOK_SECRET) {
+        await setWebhook(
+          botToken,
+          `${envBaseUrl}/webhook/telegram`,
+          envVars.WEBHOOK_SECRET
+        ).catch(() => null);
       }
 
       return NextResponse.json({ bot_id: botId, result });
@@ -205,10 +218,6 @@ export async function POST(req: NextRequest) {
       if (!repoUrl && prevMeta.repo_url) repoUrl = prevMeta.repo_url;
       if (prevMeta.branch) savedBranch = prevMeta.branch;
       if (!body.entry_file && prevMeta.entry_file) entryFile = prevMeta.entry_file;
-      if (!publicBaseUrl) {
-        publicBaseUrl =
-          prevMeta.public_base_url || prevMeta.runner_target || "";
-      }
 
       // Preserve masked secrets when unchanged in UI
       const prevEnv = prevMeta.env_vars || {};
@@ -217,6 +226,14 @@ export async function POST(req: NextRequest) {
         mergedEnv[k] = v === "••••••••" && prevEnv[k] !== undefined ? prevEnv[k] : v;
       }
       envVars = mergedEnv;
+
+      const envBaseUrl = (envVars.BASE_URL || "").trim().replace(/\/$/, "");
+      if (!publicBaseUrl && envBaseUrl.startsWith("http")) {
+        publicBaseUrl = envBaseUrl;
+      } else if (!publicBaseUrl) {
+        publicBaseUrl =
+          prevMeta.public_base_url || prevMeta.runner_target || "";
+      }
 
       const secretKeys = Array.isArray(body.secret_keys)
         ? body.secret_keys.map((k: unknown) => String(k).trim()).filter(Boolean)
@@ -275,7 +292,13 @@ export async function POST(req: NextRequest) {
       cloneUrl = `https://x-access-token:${ghSession.token}@github.com/${ghMatch[1]}.git`;
     }
 
-    await deleteWebhook(botToken, false).catch(() => null);
+    const isWebhookRunner =
+      publicBaseUrl.startsWith("http") && Boolean(envVars.WEBHOOK_SECRET);
+
+    if (!isWebhookRunner) {
+      await deleteWebhook(botToken, false).catch(() => null);
+    }
+
     const botId = makeRunnerId(botToken);
     const runnerEnv: Record<string, string> = {
       PORT: "8000",
@@ -297,6 +320,14 @@ export async function POST(req: NextRequest) {
 
     if (result.startsWith("ERROR:")) {
       return NextResponse.json({ error: result }, { status: 400 });
+    }
+
+    if (isWebhookRunner) {
+      await setWebhook(
+        botToken,
+        `${publicBaseUrl.replace(/\/$/, "")}/webhook/telegram`,
+        envVars.WEBHOOK_SECRET
+      ).catch(() => null);
     }
 
     return NextResponse.json({ bot_id: botId, result });

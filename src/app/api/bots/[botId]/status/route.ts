@@ -65,13 +65,69 @@ export async function POST(
 
     if (action === "set_webhook") {
       if (bot.target_handler === "github_runner") {
-        return NextResponse.json(
-          {
-            error:
-              "Custom Runner bots run 24/7 via runner polling and do not need Set Webhook.",
-          },
-          { status: 400 }
+        const { data: metaRow } = await supabase
+          .from("bot_state")
+          .select("state_value")
+          .eq("bot_id", bot.id)
+          .eq("telegram_user_id", 0)
+          .eq("state_key", "runner_meta")
+          .maybeSingle<{
+            state_value: {
+              public_base_url?: string;
+              runner_target?: string;
+              env_vars?: Record<string, string>;
+            };
+          }>();
+
+        const runnerBase = (
+          metaRow?.state_value?.public_base_url ||
+          metaRow?.state_value?.runner_target ||
+          metaRow?.state_value?.env_vars?.BASE_URL ||
+          ""
+        )
+          .trim()
+          .replace(/\/$/, "");
+
+        if (!runnerBase.startsWith("http")) {
+          return NextResponse.json(
+            {
+              error:
+                "Custom Runner bots run 24/7 via runner polling and do not need Set Webhook.",
+            },
+            { status: 400 }
+          );
+        }
+
+        const runnerWebhookUrl = `${runnerBase}/webhook/telegram`;
+        const runnerSecret =
+          metaRow?.state_value?.env_vars?.WEBHOOK_SECRET || bot.webhook_secret;
+        const tgRes = await setWebhook(
+          bot.bot_token,
+          runnerWebhookUrl,
+          runnerSecret
         );
+
+        if (!tgRes.ok) {
+          await supabase
+            .from("bots")
+            .update({ status: "ERROR", last_error: tgRes.description ?? "Failed" })
+            .eq("id", bot.id);
+          return NextResponse.json(
+            { error: tgRes.description ?? "Telegram setWebhook failed" },
+            { status: 400 }
+          );
+        }
+
+        await supabase
+          .from("bots")
+          .update({ status: "ACTIVE", last_error: null })
+          .eq("id", bot.id);
+
+        return NextResponse.json({
+          ok: true,
+          webhookUrl: runnerWebhookUrl,
+          telegram: tgRes,
+        });
       }
 
       const baseUrl =
