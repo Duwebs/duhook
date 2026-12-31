@@ -70,6 +70,7 @@ export default function Dashboard({
   } | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [ghConnected, setGhConnected] = useState(false);
   const [statusMap, setStatusMap] = useState<Record<string, WebhookCheckResult>>(
     {}
   );
@@ -147,6 +148,10 @@ export default function Dashboard({
       setAuthChecked(true);
       if (session) {
         fetchBots();
+        fetch("/api/github/session", { cache: "no-store" })
+          .then((r) => r.json())
+          .then((d) => setGhConnected(Boolean(d.connected)))
+          .catch(() => null);
       } else {
         setLoading(false);
       }
@@ -406,16 +411,79 @@ export default function Dashboard({
             Loading bots...
           </div>
         ) : bots.length === 0 ? (
-          <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-12 text-center">
-            <p
-              style={{ fontFamily: "var(--font-instrument-serif), serif" }}
-              className="text-2xl text-white"
-            >
-              No bots connected
-            </p>
-            <p className="mt-1.5 text-xs text-[#8E8E93]">
-              Tap &ldquo;Add Bot&rdquo; to connect a serverless webhook or custom runner.
-            </p>
+          <div className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#070707] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] p-7 sm:p-8 text-center">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.10), transparent 65%)",
+              }}
+            />
+            <div className="relative z-10 max-w-md mx-auto">
+              <h2
+                style={{ fontFamily: "var(--font-instrument-serif), serif" }}
+                className="text-2xl sm:text-3xl font-normal tracking-tight text-white"
+              >
+                Deploy your first bot
+              </h2>
+              <p className="mt-2 text-xs text-[#8E8E93] leading-relaxed">
+                Connect a GitHub repo, upload a ZIP bundle, or register a
+                BotFather webhook.
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.vibrate?.(10);
+                    setSetupOpen(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-white hover:bg-zinc-200 text-black font-semibold px-4 text-xs transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add Bot
+                </button>
+
+                {ghConnected ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.vibrate?.(10);
+                      setSetupOpen(true);
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl border border-white/[0.11] bg-black hover:bg-[#141414] text-white font-medium px-4 text-xs transition-colors"
+                  >
+                    Select Repository
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      localStorage.setItem("duhook_gh_connecting", "1");
+                      const redirectUrl =
+                        window.location.hostname === "localhost"
+                          ? `${window.location.origin}/dashboard`
+                          : "https://duhook.vercel.app/dashboard";
+                      await getSupabaseBrowser().auth.signInWithOAuth({
+                        provider: "github",
+                        options: {
+                          scopes: "repo",
+                          redirectTo: redirectUrl,
+                        },
+                      });
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl border border-white/[0.11] bg-black hover:bg-[#141414] text-white font-medium px-4 text-xs transition-colors"
+                  >
+                    Connect GitHub
+                  </button>
+                )}
+              </div>
+
+              <p className="mt-5 text-[11px] font-mono text-[#737373]">
+                Zero polling · X-Telegram-Bot-Api-Secret-Token verified
+              </p>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
