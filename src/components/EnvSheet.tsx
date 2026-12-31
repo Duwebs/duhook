@@ -82,6 +82,7 @@ export default function EnvSheet({
   const [rows, setRows] = useState<EnvRow[]>([]);
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState("");
+  const [importStatus, setImportStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -91,6 +92,7 @@ export default function EnvSheet({
     setError(null);
     setImportOpen(false);
     setImportText("");
+    setImportStatus(null);
     setEditingEntry(false);
 
     let resolvedRepo = initialRepoUrl;
@@ -158,6 +160,21 @@ export default function EnvSheet({
   ]);
 
   if (!open || !botId) return null;
+
+  const handleFileImport = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = typeof reader.result === "string" ? reader.result : "";
+      const parsed = parseEnvToRows(content);
+      setImportText(content);
+      mergeParsedRows(parsed);
+      setImportStatus(
+        `Imported ${parsed.length} variable${parsed.length === 1 ? "" : "s"}`
+      );
+      setTimeout(() => setImportStatus(null), 4000);
+    };
+    reader.readAsText(file);
+  };
 
   const mergeParsedRows = (parsed: EnvRow[]) => {
     if (parsed.length === 0) return;
@@ -472,29 +489,8 @@ export default function EnvSheet({
 
             {importOpen && (
               <div className="rounded-xl border border-white/[0.08] bg-black p-2.5 space-y-2">
-                <div className="flex items-center justify-between text-[11px] text-[#8E8E93]">
-                  <span>Paste .env lines or upload a file</span>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".env,text/plain"
-                    className="hidden"
-                    onChange={async (e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      const txt = await file.text();
-                      mergeParsedRows(parseEnvToRows(txt));
-                      setImportOpen(false);
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1 text-zinc-200 hover:text-white"
-                  >
-                    <Upload className="w-3 h-3" />
-                    Choose file
-                  </button>
+                <div className="text-[11px] text-[#8E8E93]">
+                  Bulk .env paste or file import
                 </div>
                 <textarea
                   rows={4}
@@ -503,25 +499,59 @@ export default function EnvSheet({
                   placeholder={"WEBHOOK_SECRET=...\nSUPPORT_EMAIL=openmailon@gmail.com"}
                   className="w-full rounded-lg border border-white/[0.1] bg-[#050505] px-2.5 py-2 text-xs font-mono text-white placeholder:text-zinc-600 focus:outline-none"
                 />
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setImportOpen(false)}
-                    className="px-2.5 py-1 text-[11px] text-[#8E8E93] hover:text-white"
-                  >
-                    Close
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      mergeParsedRows(parseEnvToRows(importText));
-                      setImportText("");
-                      setImportOpen(false);
-                    }}
-                    className="px-2.5 py-1 rounded-lg bg-[#1C1C1C] hover:bg-[#262626] text-[11px] font-medium text-white"
-                  >
-                    Apply lines
-                  </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".env,.txt,text/plain"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleFileImport(file);
+                    e.target.value = "";
+                  }}
+                />
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.1] bg-[#050505] hover:bg-[#141414] text-[11px] font-medium text-zinc-200 transition-colors"
+                    >
+                      <Upload className="w-3 h-3" />
+                      Import .env
+                    </button>
+                    {importStatus && (
+                      <span className="text-[11px] text-[#10B981]">
+                        {importStatus}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setImportOpen(false)}
+                      className="px-2 py-1 text-[11px] text-[#8E8E93] hover:text-white"
+                    >
+                      Close
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const parsed = parseEnvToRows(importText);
+                        mergeParsedRows(parsed);
+                        setImportStatus(
+                          `Imported ${parsed.length} variable${
+                            parsed.length === 1 ? "" : "s"
+                          }`
+                        );
+                        setImportText("");
+                        setImportOpen(false);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-[#1C1C1C] hover:bg-[#262626] text-[11px] font-medium text-white"
+                    >
+                      Apply
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
