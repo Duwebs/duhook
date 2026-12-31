@@ -445,7 +445,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         </div>
       </div>
 
-      <div className="text-xs text-[#737373] text-center mt-6 space-y-2">
+      <div className="text-xs text-[#737373] text-center mt-6 space-y-2.5">
         <div>
           By continuing, you agree to our{" "}
           <Link
@@ -465,24 +465,10 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         </div>
         <div>
           <a
-            href="mailto:support@duhook.vercel.app"
-            className="inline-flex items-center justify-center gap-1.5 text-[#737373] no-underline hover:text-[#D4D4D4] transition-colors"
+            href="mailto:openmailon@gmail.com"
+            className="inline-flex items-center justify-center text-[#737373] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
           >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-            </svg>
-            <span>Need help? Contact Support</span>
+            Need help? Contact Support
           </a>
         </div>
       </div>

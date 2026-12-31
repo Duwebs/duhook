@@ -326,9 +326,8 @@ export default function LandingPage() {
               <span className="font-semibold text-white">
                 Endpoint &amp; Limits
               </span>
-              <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#8E8E93]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[#8E8E93]">
                 <span>Header: X-Telegram-Bot-Api-Secret-Token</span>
-                <span className="text-[#3F3F46]">·</span>
                 <span>Timeout: 10s webhook / 60s runner</span>
               </div>
             </div>
@@ -388,23 +387,9 @@ export default function LandingPage() {
             </Link>
             <a
               href="mailto:openmailon@gmail.com"
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-1 text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
+              className="inline-flex items-center min-h-[40px] px-1 text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-                <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-              </svg>
-              <span>Support</span>
+              Support
             </a>
           </div>
         </div>
