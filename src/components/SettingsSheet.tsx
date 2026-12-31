@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { X, Copy, Check, RefreshCw, LogOut, Trash2 } from "lucide-react";
+import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 interface SettingsSheetProps {
   open: boolean;
@@ -37,12 +38,20 @@ export default function SettingsSheet({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [ghStatus, setGhStatus] = useState<{
+    connected: boolean;
+    username?: string;
+  }>({ connected: false });
 
   useEffect(() => {
     if (!open) {
       setConfirmLogout(false);
       return;
     }
+    fetch("/api/github/session")
+      .then((r) => r.json())
+      .then((d) => setGhStatus({ connected: Boolean(d.connected), username: d.username }))
+      .catch(() => null);
     setDefaultEntry(localStorage.getItem("duhook_default_entry") || "bot.py");
     setLogLines(localStorage.getItem("duhook_log_lines") || "100");
     const savedSecret = localStorage.getItem("duhook_default_secret");
@@ -117,15 +126,60 @@ export default function SettingsSheet({
             </button>
           </div>
 
-          {/* Account row */}
-          <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/[0.06]">
-            <span className="text-xs font-mono text-zinc-200 truncate">
-              {userEmail}
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-300 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-              Active
-            </span>
+          {/* Account + GitHub row */}
+          <div className="px-4 py-3 border-b border-white/[0.06] space-y-2">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs font-mono text-zinc-200 truncate">
+                {userEmail}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-300 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+                Active
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="text-[#737373]">
+                GitHub{" "}
+                {ghStatus.connected && ghStatus.username ? (
+                  <span className="font-mono text-zinc-300 ml-1">
+                    @{ghStatus.username}
+                  </span>
+                ) : (
+                  <span className="text-[#52525B] ml-1">Not connected</span>
+                )}
+              </span>
+              {ghStatus.connected ? (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await fetch("/api/github/session", { method: "DELETE" });
+                    setGhStatus({ connected: false });
+                    onNotify("GitHub disconnected");
+                  }}
+                  className="text-[#8E8E93] hover:text-white transition-colors"
+                >
+                  Disconnect
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const redirectUrl =
+                      window.location.hostname === "localhost"
+                        ? `${window.location.origin}/dashboard`
+                        : "https://duhook.vercel.app/dashboard";
+                    await getSupabaseBrowser().auth.signInWithOAuth({
+                      provider: "github",
+                      options: { scopes: "repo", redirectTo: redirectUrl },
+                    });
+                  }}
+                  className="text-zinc-200 hover:text-white transition-colors"
+                >
+                  Connect
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Runner & Webhooks */}

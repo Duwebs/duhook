@@ -123,6 +123,18 @@ export default function Dashboard({
       const {
         data: { session },
       } = await supabase.auth.getSession();
+
+      if (session?.provider_token && session?.access_token) {
+        await fetch("/api/github/session", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({ provider_token: session.provider_token }),
+        }).catch(() => null);
+      }
+
       setUserEmail(session?.user?.email ?? null);
       setAuthChecked(true);
       if (session) {

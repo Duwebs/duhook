@@ -9,7 +9,19 @@ import {
   GitBranch,
   FileArchive,
   Upload,
+  Lock,
+  Search,
+  ChevronDown,
+  Check,
 } from "lucide-react";
+
+interface GitHubRepoItem {
+  id: number;
+  full_name: string;
+  html_url: string;
+  private: boolean;
+  default_branch: string;
+}
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 interface BotSetupSheetProps {
@@ -39,6 +51,13 @@ export default function BotSetupSheet({
   const [entryFile, setEntryFile] = useState("bot.py");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [ghConnected, setGhConnected] = useState(false);
+  const [ghUsername, setGhUsername] = useState<string | null>(null);
+  const [ghRepos, setGhRepos] = useState<GitHubRepoItem[]>([]);
+  const [ghLoading, setGhLoading] = useState(false);
+  const [ghQuery, setGhQuery] = useState("");
+  const [repoDropdownOpen, setRepoDropdownOpen] = useState(false);
+  const [selectedRepo, setSelectedRepo] = useState<GitHubRepoItem | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -46,12 +65,66 @@ export default function BotSetupSheet({
     const savedEntry = localStorage.getItem("duhook_default_entry");
     if (savedEntry) setEntryFile(savedEntry);
 
+    setGhLoading(true);
+    fetch("/api/github/repos")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.connected) {
+          setGhConnected(true);
+          setGhUsername(data.username || null);
+          setGhRepos(data.repos || []);
+        } else {
+          setGhConnected(false);
+          setGhUsername(null);
+          setGhRepos([]);
+        }
+      })
+      .catch(() => null)
+      .finally(() => setGhLoading(false));
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !saving) onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, saving, onClose]);
+
+  const handleConnectGitHub = async () => {
+    const redirectUrl =
+      window.location.hostname === "localhost"
+        ? `${window.location.origin}/dashboard`
+        : "https://duhook.vercel.app/dashboard";
+    await getSupabaseBrowser().auth.signInWithOAuth({
+      provider: "github",
+      options: {
+        scopes: "repo",
+        redirectTo: redirectUrl,
+      },
+    });
+  };
+
+  const handleSelectRepo = async (repo: GitHubRepoItem) => {
+    setSelectedRepo(repo);
+    setRepoUrl(repo.html_url);
+    setRepoDropdownOpen(false);
+    try {
+      const res = await fetch(
+        `/api/github/repos?check_entry=${encodeURIComponent(
+          repo.full_name
+        )}&branch=${encodeURIComponent(repo.default_branch)}`
+      );
+      const data = await res.json();
+      if (data.suggested_entry) {
+        setEntryFile(data.suggested_entry);
+      }
+    } catch {
+      // keep existing entryFile
+    }
+  };
+
+  const filteredRepos = ghRepos.filter((r) =>
+    r.full_name.toLowerCase().includes(ghQuery.toLowerCase())
+  );
 
   if (!open) return null;
 
@@ -289,36 +362,147 @@ export default function BotSetupSheet({
                     : "border-white/[0.08] bg-black hover:border-white/20"
                 }`}
               >
-                <div className="flex items-center gap-2.5">
-                  <GitBranch
-                    className={`w-4 h-4 shrink-0 ${
-                      runnerMode === "github"
-                        ? "text-[#10B981]"
-                        : "text-[#8E8E93]"
-                    }`}
-                  />
-                  <div className="min-w-0">
-                    <div className="text-xs font-medium text-white">
-                      GitHub Repository
-                    </div>
-                    <div className="text-[11px] text-[#8E8E93]">
-                      Clone &amp; run from a public repo
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <GitBranch
+                      className={`w-4 h-4 shrink-0 ${
+                        runnerMode === "github"
+                          ? "text-[#10B981]"
+                          : "text-[#8E8E93]"
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-medium text-white">
+                        GitHub Repository
+                      </div>
+                      <div className="text-[11px] text-[#8E8E93] truncate">
+                        {ghConnected && ghUsername
+                          ? `Connected as @${ghUsername}`
+                          : "Clone & run from a repository"}
+                      </div>
                     </div>
                   </div>
+                  {!ghConnected && (
+                    <button
+                      type="button"
+                      disabled={saving || ghLoading}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleConnectGitHub();
+                      }}
+                      className="px-2.5 py-1 rounded-lg border border-white/[0.12] bg-black hover:bg-[#141414] text-[11px] font-medium text-white shrink-0 transition-colors"
+                    >
+                      {ghLoading ? "..." : "Connect GitHub"}
+                    </button>
+                  )}
                 </div>
 
                 {runnerMode === "github" && (
                   <div
-                    className="mt-2.5"
+                    className="mt-2.5 space-y-2"
                     onClick={(e) => e.stopPropagation()}
                   >
+                    {ghConnected && ghRepos.length > 0 && (
+                      <div className="relative">
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => setRepoDropdownOpen((v) => !v)}
+                          className="w-full h-9 flex items-center justify-between gap-2 rounded-lg border border-white/[0.1] bg-black px-3 text-xs text-white hover:border-white/25 transition-colors"
+                        >
+                          <span className="truncate flex items-center gap-1.5">
+                            {selectedRepo ? (
+                              <>
+                                {selectedRepo.private && (
+                                  <Lock className="w-3 h-3 text-[#8E8E93] shrink-0" />
+                                )}
+                                <span className="truncate">
+                                  {selectedRepo.full_name}
+                                </span>
+                                <span className="text-[10px] font-mono text-[#737373]">
+                                  ({selectedRepo.default_branch})
+                                </span>
+                              </>
+                            ) : (
+                              <span className="text-[#8E8E93]">
+                                Select a repository...
+                              </span>
+                            )}
+                          </span>
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 text-[#71717A] shrink-0 transition-transform ${
+                              repoDropdownOpen ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
+
+                        {repoDropdownOpen && (
+                          <div className="mt-1.5 rounded-xl border border-white/[0.1] bg-[#0A0A0A] p-1.5 shadow-2xl space-y-1">
+                            <div className="relative">
+                              <Search className="w-3.5 h-3.5 text-[#71717A] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                              <input
+                                type="text"
+                                value={ghQuery}
+                                onChange={(e) => setGhQuery(e.target.value)}
+                                placeholder="Search repositories..."
+                                className="w-full h-8 rounded-lg border border-white/[0.08] bg-black pl-8 pr-2.5 text-xs text-white placeholder:text-[#52525B] focus:outline-none"
+                              />
+                            </div>
+                            <div className="max-h-36 overflow-y-auto space-y-0.5">
+                              {filteredRepos.length === 0 ? (
+                                <div className="py-2 text-center text-[11px] text-[#737373]">
+                                  No matching repositories
+                                </div>
+                              ) : (
+                                filteredRepos.map((repo) => {
+                                  const isSel = selectedRepo?.id === repo.id;
+                                  return (
+                                    <button
+                                      key={repo.id}
+                                      type="button"
+                                      onClick={() => handleSelectRepo(repo)}
+                                      className={`w-full flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs text-left transition-colors ${
+                                        isSel
+                                          ? "bg-[#1C1C1C] text-white"
+                                          : "text-[#A1A1AA] hover:bg-[#141414] hover:text-white"
+                                      }`}
+                                    >
+                                      <span className="inline-flex items-center gap-1.5 truncate">
+                                        {repo.private && (
+                                          <Lock className="w-3 h-3 text-[#737373] shrink-0" />
+                                        )}
+                                        <span className="truncate">
+                                          {repo.full_name}
+                                        </span>
+                                      </span>
+                                      <span className="inline-flex items-center gap-1.5 shrink-0">
+                                        <span className="text-[10px] font-mono text-[#737373]">
+                                          {repo.default_branch}
+                                        </span>
+                                        {isSel && (
+                                          <Check className="w-3 h-3 text-[#10B981]" />
+                                        )}
+                                      </span>
+                                    </button>
+                                  );
+                                })
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     <input
                       type="url"
                       required
                       disabled={saving}
                       placeholder="https://github.com/username/my-telegram-bot"
                       value={repoUrl}
-                      onChange={(e) => setRepoUrl(e.target.value)}
+                      onChange={(e) => {
+                        setRepoUrl(e.target.value);
+                        setSelectedRepo(null);
+                      }}
                       className="w-full h-9 rounded-lg border border-white/[0.1] bg-black px-3 text-xs text-white placeholder:text-[#52525B] focus:outline-none focus:border-emerald-500/50 disabled:opacity-50 transition-colors"
                     />
                   </div>
