@@ -16,8 +16,33 @@ export default function LandingPage() {
   const currentYear = new Date().getUTCFullYear();
   const copyrightYear = currentYear > 2026 ? `2026–${currentYear}` : "2026";
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Duhook",
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Web",
+    url: "https://duhook.vercel.app",
+    description:
+      "Serverless Telegram bot control plane and isolated Python runner with GitHub/ZIP deploys, .env secret management, HTTP Range streaming proxy, and live logs.",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    author: {
+      "@type": "Person",
+      name: "Durgesh (Duwebs)",
+      url: "https://github.com/Duwebs",
+    },
+  };
+
   return (
     <div className="min-h-dvh bg-black text-[#fcfdff] selection:bg-[#11ff99]/25 relative overflow-x-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <LandingScrollEffects />
       {/* Atmospheric Top Glow (Resend / Railway style) */}
       <div
@@ -84,9 +109,9 @@ export default function LandingPage() {
           </h1>
 
           <p className="mt-6 text-sm sm:text-base text-[#fcfdff]/75 leading-relaxed max-w-xl mx-auto">
-            Run Telegram bots on serverless HTTP webhooks instead of 24/7
-            polling processes. Manage tokens, verify secret headers, and inspect
-            live delivery logs.
+            Deploy Telegram bots from GitHub or ZIP bundles with verified
+            webhooks, isolated Python runner ports, .env secrets, HTTP Range
+            streaming proxy, and live logs.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -173,11 +198,11 @@ export default function LandingPage() {
           >
             <Webhook className="w-5 h-5 text-[#10B981] mb-3" />
             <h2 className="text-base font-semibold text-[#fcfdff]">
-              1-Click Webhooks
+              GitHub &amp; ZIP Runner
             </h2>
             <p className="mt-1.5 text-xs text-[#a1a4a5] leading-relaxed">
-              Set, check, or pause Telegram webhooks in one tap without touching
-              curl or terminal commands.
+              Deploy Python bots from public or private GitHub repos or .zip
+              archives, each isolated on its own runner port and .env config.
             </p>
           </div>
 
@@ -187,14 +212,15 @@ export default function LandingPage() {
           >
             <ShieldCheck className="w-5 h-5 text-[#10B981] mb-3" />
             <h2 className="text-base font-semibold text-[#fcfdff]">
-              Secret Verified
+              Verified Webhooks &amp; Proxy
             </h2>
             <p className="mt-1.5 text-xs text-[#a1a4a5] leading-relaxed">
-              Every incoming request is validated with{" "}
+              Strict{" "}
               <code className="text-[#fcfdff]">
                 X-Telegram-Bot-Api-Secret-Token
               </code>{" "}
-              before execution.
+              checks, auto webhook registration, and zero-disk HTTP Range
+              streaming.
             </p>
           </div>
 
@@ -204,11 +230,12 @@ export default function LandingPage() {
           >
             <Terminal className="w-5 h-5 text-[#10B981] mb-3" />
             <h2 className="text-base font-semibold text-[#fcfdff]">
-              Live Event Logs
+              Live Logs &amp; Auto-Rollback
             </h2>
             <p className="mt-1.5 text-xs text-[#a1a4a5] leading-relaxed">
-              Inspect update types, user IDs, execution latency (ms), and error
-              traces in real time.
+              Inspect 5s auto-refresh Python stdout/stderr logs, webhook
+              latency, and guarded main-branch auto-restarts with health
+              rollback.
             </p>
           </div>
         </section>
@@ -288,10 +315,11 @@ export default function LandingPage() {
             >
               <div className="text-[#888e90] mb-1">01</div>
               <div className="text-sm font-sans font-semibold text-[#fcfdff]">
-                Connect Bot Token
+                Connect Repo or ZIP
               </div>
               <p className="mt-1 text-[#a1a4a5] font-sans">
-                Paste your @BotFather token and generate a webhook secret.
+                Pick a GitHub repo or upload a .zip bundle with your @BotFather
+                token.
               </p>
             </div>
             <div
@@ -300,10 +328,11 @@ export default function LandingPage() {
             >
               <div className="text-[#888e90] mb-1">02</div>
               <div className="text-sm font-sans font-semibold text-[#fcfdff]">
-                Activate Webhook
+                Configure .env &amp; Webhook
               </div>
               <p className="mt-1 text-[#a1a4a5] font-sans">
-                Tap Set to register your serverless endpoint with Telegram.
+                Import or paste Secret/Config variables—ports and webhooks wire
+                up on save.
               </p>
             </div>
             <div
@@ -312,10 +341,11 @@ export default function LandingPage() {
             >
               <div className="text-[#888e90] mb-1">03</div>
               <div className="text-sm font-sans font-semibold text-[#fcfdff]">
-                Monitor Live
+                Monitor &amp; Stream
               </div>
               <p className="mt-1 text-[#a1a4a5] font-sans">
-                Track updates today, last ping, and full error traces.
+                Watch live Python logs, webhook pings, and Range-ready
+                streaming routes.
               </p>
             </div>
           </div>

@@ -31,11 +31,28 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://duhook.vercel.app"),
-  title: "Duhook — Free Serverless Telegram Bot & Webhook Hosting",
+  title: {
+    default: "Duhook — Serverless Telegram Bot Hosting, Webhooks & Python Runner",
+    template: "%s | Duhook",
+  },
   description:
-    "Host Telegram bots on serverless HTTP webhooks without a credit card. Manage tokens, verify secret headers, and inspect live delivery logs.",
+    "Deploy Telegram bots from GitHub or ZIP archives with serverless webhooks, isolated Python runner ports, .env secret management, HTTP Range streaming proxy, and live logs.",
+  keywords: [
+    "Telegram bot hosting",
+    "free Telegram bot hosting",
+    "serverless Telegram webhook",
+    "Python Telegram bot runner",
+    "GitHub Telegram bot deploy",
+    "Duhook",
+  ],
+  authors: [{ name: "Durgesh (Duwebs)", url: "https://github.com/Duwebs" }],
+  creator: "Durgesh (Duwebs)",
   alternates: {
     canonical: "https://duhook.vercel.app",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
   icons: {
     icon: "/logo.svg",
@@ -43,11 +60,19 @@ export const metadata: Metadata = {
     apple: "/logo.svg",
   },
   openGraph: {
+    title: "Duhook — Serverless Telegram Bot Hosting & Python Runner",
+    description:
+      "Deploy Telegram bots from GitHub or ZIP with verified webhooks, .env secrets, HTTP Range streaming proxy, and live logs.",
+    url: "https://duhook.vercel.app",
+    siteName: "Duhook",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
     title: "Duhook — Serverless Telegram Bot Hosting",
     description:
-      "Run Telegram bots on serverless webhooks with live logs and zero server management.",
-    url: "https://duhook.vercel.app",
-    type: "website",
+      "Host Telegram bots from GitHub or ZIP with verified webhooks, .env secrets, and live runner logs.",
   },
 };
 

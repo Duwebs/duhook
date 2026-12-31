@@ -5,10 +5,11 @@ import { X } from "lucide-react";
 import { APP_VERSION } from "@/lib/version";
 
 const CHANGELOG_ITEMS = [
-  "GitHub repository picker with private repo cloning & Disconnect confirmation",
-  "Vercel-style Environment (.env) modal with Secret/Config toggles & .env file import",
-  "Live Python runner logs with 5s auto-refresh & custom Google OAuth callback",
-  "Matte-black design system across Landing, Auth, Dashboard, Settings, and /about",
+  "Multi-tenant Python runner with dynamic ports & isolated /b/{bot_id} proxy routes",
+  "Guarded GitHub push auto-restart (/deploy/github) with 20s health check & auto-rollback",
+  "Vercel-style Environment (.env) modal with Secret/Config toggles, .env import & auto setWebhook",
+  "GitHub repo picker with public-repo clone fallback & OAuth account bot recovery",
+  "Live Python runner logs (5s auto-refresh) & matte-black UI across Landing, Dashboard, and /about",
 ];
 
 export default function VersionBadge() {
