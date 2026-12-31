@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { deleteWebhook } from "@/lib/telegram";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { readGhSession } from "@/lib/gh-cookie";
 
 export const maxDuration = 60;
 
@@ -155,14 +156,27 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const ghSession = readGhSession(req);
+    let cloneUrl = repoUrl;
+    const ghMatch = repoUrl.match(
+      /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+?)(?:\.git)?\/?$/
+    );
+    if (ghSession?.token && ghMatch) {
+      cloneUrl = `https://x-access-token:${ghSession.token}@github.com/${ghMatch[1]}.git`;
+    }
+
     await deleteWebhook(botToken, false).catch(() => null);
     const botId = makeRunnerId(botToken);
-    const result = await callGradioApi("deploy", [
+    let result = await callGradioApi("deploy", [
       botId,
-      repoUrl,
+      cloneUrl,
       botToken,
       entryFile,
     ]);
+
+    if (ghSession?.token) {
+      result = result.replaceAll(ghSession.token, "***");
+    }
 
     if (result.startsWith("ERROR:")) {
       return NextResponse.json({ error: result }, { status: 400 });
