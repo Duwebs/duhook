@@ -81,6 +81,7 @@ export default function EnvSheet({
   const [repoUrl, setRepoUrl] = useState("");
   const [entryFile, setEntryFile] = useState("bot.py");
   const [editingEntry, setEditingEntry] = useState(false);
+  const [needsRepoInput, setNeedsRepoInput] = useState(false);
   const [rows, setRows] = useState<EnvRow[]>([]);
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState("");
@@ -96,6 +97,8 @@ export default function EnvSheet({
     setImportText("");
     setImportStatus(null);
     setEditingEntry(false);
+    setRepoUrl("");
+    setNeedsRepoInput(false);
 
     let resolvedRepo = initialRepoUrl;
     const resolvedEntry = initialEntryFile || "bot.py";
@@ -120,7 +123,12 @@ export default function EnvSheet({
       nextEntry: string
     ) => {
       if (cancelled) return;
-      if (nextRepo) setRepoUrl(nextRepo);
+      if (nextRepo) {
+        setRepoUrl(nextRepo);
+        setNeedsRepoInput(false);
+      } else {
+        setNeedsRepoInput(initialSourceType !== "zip");
+      }
       if (nextEntry) setEntryFile(nextEntry);
       const secretSet = new Set(secKeys);
       const entries = Object.entries(envMasked);
@@ -391,6 +399,23 @@ export default function EnvSheet({
                 {error}
               </div>
             )}
+
+            {needsRepoInput && initialSourceType !== "zip" && (
+                <div className="space-y-1">
+                  <label className="block text-[11px] font-medium text-[#A1A1AA]">
+                    GitHub Repo URL (needed to restart runner)
+                  </label>
+                  <input
+                    type="url"
+                    required
+                    disabled={saving}
+                    value={repoUrl}
+                    onChange={(e) => setRepoUrl(e.target.value)}
+                    placeholder="https://github.com/username/repo"
+                    className="w-full h-9 rounded-lg border border-white/15 bg-[#050505] px-2.5 text-xs font-mono text-white placeholder:text-zinc-500 focus:border-white/35 focus:outline-none"
+                  />
+                </div>
+              )}
 
             {/* Variable Rows */}
             <div className="space-y-2 max-h-60 overflow-y-auto pr-0.5">

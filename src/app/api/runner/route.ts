@@ -260,13 +260,22 @@ export async function POST(req: NextRequest) {
         )
         .then(() => null);
 
-      // If no repo_url is present (e.g. .zip upload or single-file bot), persist env & entry updates cleanly
+      // If no repo_url is present: only allow saved_only for .zip bots; GitHub bots require repo_url to restart
       if (!repoUrl) {
-        return NextResponse.json({
-          bot_id: makeRunnerId(botToken),
-          result: "Saved & restarted",
-          saved_only: true,
-        });
+        if (sourceType === "zip") {
+          return NextResponse.json({
+            bot_id: makeRunnerId(botToken),
+            result: "Saved & restarted",
+            saved_only: true,
+          });
+        }
+        return NextResponse.json(
+          {
+            error:
+              "GitHub Repo URL is missing on this bot. Enter the repo URL below to deploy & restart.",
+          },
+          { status: 400 }
+        );
       }
     }
 
