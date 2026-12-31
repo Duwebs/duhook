@@ -336,10 +336,10 @@ export default function BotSetupSheet({
                   type="text"
                   required
                   disabled={saving}
-                  placeholder="e.g. YTThumbnailBot"
+                  placeholder="e.g. SupportBot"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full h-9 rounded-lg border border-white/[0.08] bg-black px-3 text-xs text-white placeholder:text-[#52525B] focus:outline-none focus:border-white/25 disabled:opacity-50 transition-colors"
+                  className="w-full h-9 rounded-lg border border-white/[0.11] bg-[#050505] px-3 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/25 disabled:opacity-50 transition-colors"
                 />
               </div>
 
@@ -352,10 +352,10 @@ export default function BotSetupSheet({
                     type={showToken ? "text" : "password"}
                     required
                     disabled={saving}
-                    placeholder="123456789:ABCdef..."
+                    placeholder="123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw"
                     value={botToken}
                     onChange={(e) => setBotToken(e.target.value)}
-                    className="w-full h-9 rounded-lg border border-white/[0.08] bg-black pl-3 pr-9 text-xs font-mono text-white placeholder:text-[#52525B] focus:outline-none focus:border-white/25 disabled:opacity-50 transition-colors"
+                    className="w-full h-9 rounded-lg border border-white/[0.11] bg-[#050505] pl-3 pr-9 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/25 disabled:opacity-50 transition-colors"
                   />
                   <button
                     type="button"
@@ -398,7 +398,7 @@ export default function BotSetupSheet({
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-2.5 flex-1 min-w-0">
                     <GitBranch
                       className={`w-4 h-4 shrink-0 ${
                         runnerMode === "github"
@@ -406,14 +406,14 @@ export default function BotSetupSheet({
                           : "text-[#8E8E93]"
                       }`}
                     />
-                    <div className="min-w-0">
+                    <div className="flex-1 min-w-0">
                       <div className="text-xs font-medium text-white">
                         GitHub Repository
                       </div>
-                      <div className="text-[11px] text-[#8E8E93] truncate">
+                      <div className="text-[11px] text-[#8E8E93]">
                         {ghConnected && ghUsername
                           ? `Connected as @${ghUsername}`
-                          : "Clone & run from a repository"}
+                          : "Deploy from any GitHub repo"}
                       </div>
                     </div>
                   </div>
@@ -568,17 +568,13 @@ export default function BotSetupSheet({
                       type="url"
                       required
                       disabled={saving}
-                      placeholder={
-                        ghConnected && ghUsername
-                          ? `https://github.com/${ghUsername}/your-bot-repo`
-                          : "https://github.com/Duwebs/your-bot-repo"
-                      }
+                      placeholder="https://github.com/username/telegram-bot"
                       value={repoUrl}
                       onChange={(e) => {
                         setRepoUrl(e.target.value);
                         setSelectedRepo(null);
                       }}
-                      className="w-full h-9 rounded-lg border border-white/[0.11] bg-[#050505] px-3 text-xs text-white placeholder:text-[#71717A] truncate focus:outline-none focus:border-emerald-500/40 disabled:opacity-50 transition-colors"
+                      className="w-full h-9 rounded-lg border border-white/[0.11] bg-[#050505] px-3 text-xs text-white placeholder:text-zinc-500 truncate focus:outline-none focus:border-emerald-500/40 disabled:opacity-50 transition-colors"
                     />
                   </div>
                 )}
@@ -664,9 +660,10 @@ export default function BotSetupSheet({
                 <input
                   type="text"
                   disabled={saving}
+                  placeholder="bot.py"
                   value={entryFile}
                   onChange={(e) => setEntryFile(e.target.value)}
-                  className="w-40 h-8 rounded-lg border border-white/[0.11] bg-[#050505] px-2.5 text-xs font-mono text-white text-right focus:outline-none focus:border-white/25 disabled:opacity-50 transition-colors"
+                  className="w-40 h-8 rounded-lg border border-white/[0.11] bg-[#050505] px-2.5 text-xs font-mono text-white placeholder:text-zinc-500 text-right focus:outline-none focus:border-white/25 disabled:opacity-50 transition-colors"
                 />
               </div>
 
