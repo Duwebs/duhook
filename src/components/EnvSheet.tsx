@@ -82,6 +82,8 @@ export default function EnvSheet({
   const [entryFile, setEntryFile] = useState("bot.py");
   const [editingEntry, setEditingEntry] = useState(false);
   const [needsRepoInput, setNeedsRepoInput] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [newlyAddedId, setNewlyAddedId] = useState<string | null>(null);
   const [rows, setRows] = useState<EnvRow[]>([]);
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState("");
@@ -524,7 +526,19 @@ export default function EnvSheet({
                     <button
                       type="button"
                       disabled={saving}
-                      onClick={() =>
+                      onClick={() => {
+                        if (confirmDeleteId !== row.id) {
+                          navigator.vibrate?.(8);
+                          setConfirmDeleteId(row.id);
+                          setTimeout(() => {
+                            setConfirmDeleteId((curr) =>
+                              curr === row.id ? null : curr
+                            );
+                          }, 3000);
+                          return;
+                        }
+                        navigator.vibrate?.(12);
+                        setConfirmDeleteId(null);
                         setRows((prev) =>
                           prev.length > 1
                             ? prev.filter((r) => r.id !== row.id)
@@ -537,12 +551,24 @@ export default function EnvSheet({
                                   revealed: false,
                                 },
                               ]
-                        )
+                        );
+                      }}
+                      className={`rounded-lg transition-colors ${
+                        confirmDeleteId === row.id
+                          ? "px-2 py-1 text-[10px] font-mono font-semibold bg-red-500/20 text-red-400 border border-red-500/40"
+                          : "p-1.5 text-[#737373] hover:text-red-400 hover:bg-white/[0.04]"
+                      }`}
+                      aria-label={
+                        confirmDeleteId === row.id
+                          ? "Confirm remove variable"
+                          : "Remove variable"
                       }
-                      className="p-1.5 rounded-lg text-[#737373] hover:text-red-400 hover:bg-white/[0.04] transition-colors"
-                      aria-label="Remove variable"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      {confirmDeleteId === row.id ? (
+                        "Delete?"
+                      ) : (
+                        <Trash2 className="w-3.5 h-3.5" />
+                      )}
                     </button>
                   </div>
                 </div>
@@ -552,22 +578,39 @@ export default function EnvSheet({
             <button
               type="button"
               disabled={saving}
-              onClick={() =>
+              onClick={() => {
+                navigator.vibrate?.(8);
+                const newId = makeRowId();
                 setRows((prev) => [
                   ...prev,
                   {
-                    id: makeRowId(),
+                    id: newId,
                     key: "",
                     value: "",
                     isSecret: true,
                     revealed: false,
                   },
-                ])
-              }
+                ]);
+                setNewlyAddedId(newId);
+                setTimeout(() => {
+                  const el = document.getElementById(`env-row-${newId}`);
+                  el?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                  const input = el?.querySelector("input");
+                  input?.focus();
+                }, 50);
+                setTimeout(() => {
+                  setNewlyAddedId((curr) => (curr === newId ? null : curr));
+                }, 2000);
+              }}
               className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#A1A1AA] hover:text-white py-0.5 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               Add new variable
+              {newlyAddedId && (
+                <span className="ml-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono text-emerald-400">
+                  Added
+                </span>
+              )}
             </button>
 
             {importOpen && (
