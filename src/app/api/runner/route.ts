@@ -231,9 +231,10 @@ export async function POST(req: NextRequest) {
       if (prevMeta.branch) savedBranch = prevMeta.branch;
       if (!body.entry_file && prevMeta.entry_file) entryFile = prevMeta.entry_file;
 
-      // Preserve masked secrets when unchanged in UI
+      // Preserve previously saved env vars unless caller explicitly passes replace_env: true
       const prevEnv = prevMeta.env_vars || {};
-      const mergedEnv: Record<string, string> = {};
+      const replaceEnv = body.replace_env === true;
+      const mergedEnv: Record<string, string> = replaceEnv ? {} : { ...prevEnv };
       for (const [k, v] of Object.entries(envVars)) {
         mergedEnv[k] = v === "••••••••" && prevEnv[k] !== undefined ? prevEnv[k] : v;
       }

@@ -316,6 +316,7 @@ export default function EnvSheet({
           entry_file: entryFile.trim() || "bot.py",
           env_vars: envVars,
           secret_keys: secretKeys,
+          replace_env: true,
         }),
       });
       const data = await res.json();
