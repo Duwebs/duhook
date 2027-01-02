@@ -95,20 +95,44 @@ export async function GET(request: NextRequest) {
     startOfDay.setUTCHours(0, 0, 0, 0);
 
     const botIds = (bots ?? []).map((b) => b.id);
-    const [{ data: logs }, { data: metaRows }] = await Promise.all([
-      supabase
-        .from("webhook_logs")
-        .select("bot_id")
-        .gte("created_at", startOfDay.toISOString()),
-      botIds.length > 0
-        ? supabase
-            .from("bot_state")
-            .select("bot_id, state_value")
-            .in("bot_id", botIds)
-            .eq("telegram_user_id", 0)
-            .eq("state_key", "runner_meta")
-        : Promise.resolve({ data: [] }),
-    ]);
+    const [{ data: logs }, { data: metaRows }, { data: gitPushLogs }] =
+      await Promise.all([
+        supabase
+          .from("webhook_logs")
+          .select("bot_id")
+          .gte("created_at", startOfDay.toISOString()),
+        botIds.length > 0
+          ? supabase
+              .from("bot_state")
+              .select("bot_id, state_value")
+              .in("bot_id", botIds)
+              .eq("telegram_user_id", 0)
+              .eq("state_key", "runner_meta")
+          : Promise.resolve({ data: [] }),
+        botIds.length > 0
+          ? supabase
+              .from("webhook_logs")
+              .select("bot_id, payload_summary, created_at")
+              .in("bot_id", botIds)
+              .eq("update_type", "git_push")
+              .order("created_at", { ascending: false })
+              .limit(100)
+          : Promise.resolve({ data: [] }),
+      ]);
+
+    const latestPushMap: Record<
+      string,
+      { skipped: boolean; summary: string | null }
+    > = {};
+    for (const row of gitPushLogs ?? []) {
+      if (!latestPushMap[row.bot_id]) {
+        const summary = row.payload_summary ?? null;
+        latestPushMap[row.bot_id] = {
+          skipped: Boolean(summary && summary.startsWith("Skipped")),
+          summary,
+        };
+      }
+    }
 
     const countsMap: Record<string, number> = {};
     for (const row of logs ?? []) {
@@ -164,12 +188,13 @@ export async function GET(request: NextRequest) {
 
     const enriched = (bots ?? []).map((b) => ({
       ...b,
-      // Mask token before sending to client
+      // Mask token and never expose webhook_secret to client
       bot_token_masked:
         b.bot_token.length > 12
           ? `${b.bot_token.slice(0, 6)}...${b.bot_token.slice(-4)}`
           : "••••••••",
       bot_token: undefined,
+      webhook_secret: undefined,
       updates_today: countsMap[b.id] ?? 0,
       source_type:
         metaMap[b.id]?.source_type ||
@@ -179,6 +204,14 @@ export async function GET(request: NextRequest) {
       entry_file: metaMap[b.id]?.entry_file || "bot.py",
       env_masked: metaMap[b.id]?.env_masked || {},
       secret_keys: metaMap[b.id]?.secret_keys || [],
+      git_branch:
+        b.git_branch !== undefined
+          ? b.git_branch
+          : metaMap[b.id]?.branch || "main",
+      auto_deploy: b.auto_deploy !== false,
+      deployments_paused: Boolean(b.deployments_paused),
+      latest_push_skipped: latestPushMap[b.id]?.skipped ?? false,
+      latest_push_summary: latestPushMap[b.id]?.summary ?? null,
     }));
 
     const res = NextResponse.json({

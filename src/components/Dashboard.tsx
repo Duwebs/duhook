@@ -538,11 +538,11 @@ export default function Dashboard({
               return (
                 <div
                   key={bot.id}
-                  className="rounded-2xl border border-white/[0.09] bg-[#070707] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] p-5 flex flex-col justify-between gap-4 relative overflow-hidden"
+                  className="rounded-2xl border border-white/[0.09] bg-[#070707] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] p-5 flex flex-col justify-between gap-4 relative"
                 >
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
+                    className="pointer-events-none absolute inset-0 rounded-2xl overflow-hidden"
                     style={{
                       background:
                         "radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.09), transparent 65%)",
@@ -635,6 +635,11 @@ export default function Dashboard({
                     >
                       <Terminal className="w-3.5 h-3.5 text-[#A1A1AA]" />
                       Logs
+                      {bot.latest_push_skipped && (
+                        <span className="ml-0.5 rounded px-1.5 py-0.5 text-[9px] font-mono border border-amber-500/30 bg-amber-500/10 text-amber-400">
+                          Skipped
+                        </span>
+                      )}
                     </button>
 
                     <button
@@ -661,7 +666,10 @@ export default function Dashboard({
                       </button>
 
                       {menuOpen && (
-                        <div className="absolute right-0 bottom-11 z-20 w-64 rounded-xl border border-[#1F1F1F] bg-[#0A0A0A] p-2 shadow-2xl space-y-1.5">
+                        <div className="fixed inset-0 z-30 bg-black/40 sm:bg-transparent" onClick={() => setOpenMenuId(null)} />
+                      )}
+                      {menuOpen && (
+                        <div className="fixed inset-x-3 bottom-4 z-40 sm:absolute sm:inset-x-auto sm:right-0 sm:bottom-11 w-auto sm:w-64 rounded-2xl sm:rounded-xl border border-[#262626] bg-[#0A0A0A] p-2.5 sm:p-2 shadow-2xl space-y-1.5">
                           {/* Branch connected to production */}
                           <div className="rounded-lg border border-white/[0.08] bg-black p-2.5 space-y-2">
                             <div className="text-[10px] font-mono uppercase text-[#737373]">
@@ -768,7 +776,7 @@ export default function Dashboard({
                                         ...headers,
                                       },
                                       body: JSON.stringify({
-                                        botId: bot.id,
+                                        supabase_bot_id: bot.id,
                                         action: "restart",
                                       }),
                                     });
