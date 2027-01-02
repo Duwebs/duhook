@@ -16,6 +16,9 @@ CREATE TABLE IF NOT EXISTS public.bots (
     status TEXT NOT NULL DEFAULT 'PAUSED' CHECK (status IN ('ACTIVE', 'PAUSED', 'ERROR')),
     last_ping_at TIMESTAMPTZ,
     last_error TEXT,
+    git_branch TEXT DEFAULT 'main',
+    auto_deploy BOOLEAN NOT NULL DEFAULT TRUE,
+    deployments_paused BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

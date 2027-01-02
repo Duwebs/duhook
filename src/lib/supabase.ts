@@ -11,6 +11,9 @@ export interface BotRecord {
   status: BotStatus;
   last_ping_at: string | null;
   last_error: string | null;
+  git_branch?: string | null;
+  auto_deploy?: boolean;
+  deployments_paused?: boolean;
   created_at: string;
   updated_at: string;
   updates_today?: number;

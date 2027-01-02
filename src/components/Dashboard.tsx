@@ -45,6 +45,10 @@ interface BotItem {
   entry_file?: string;
   env_masked?: Record<string, string>;
   secret_keys?: string[];
+  git_branch?: string | null;
+  auto_deploy?: boolean;
+  deployments_paused?: boolean;
+  latest_push_skipped?: boolean;
 }
 
 interface WebhookCheckResult {
@@ -83,6 +87,9 @@ export default function Dashboard({
     secretKeys?: string[];
   }>({ open: false, botId: null });
   const [busyBotId, setBusyBotId] = useState<string | null>(null);
+  const [confirmDisconnectBranchId, setConfirmDisconnectBranchId] = useState<
+    string | null
+  >(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{
     id: string;
@@ -178,6 +185,35 @@ export default function Dashboard({
     };
     init();
   }, []);
+
+  const updateDeployConfig = async (
+    botId: string,
+    payload: {
+      git_branch?: string | null;
+      auto_deploy?: boolean;
+      deployments_paused?: boolean;
+    },
+    toastMsg: string
+  ) => {
+    navigator.vibrate?.(10);
+    setBusyBotId(botId);
+    try {
+      const authHeaders = await getAuthHeaders();
+      const res = await fetch(`/api/bots/${botId}/deploy-config`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...authHeaders },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Update failed");
+      showToast(toastMsg);
+      await fetchBots();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Update failed");
+    } finally {
+      setBusyBotId(null);
+    }
+  };
 
   const handleWebhookAction = async (
     botId: string,
@@ -620,7 +656,96 @@ export default function Dashboard({
                       </button>
 
                       {menuOpen && (
-                        <div className="absolute right-0 bottom-11 z-20 w-44 rounded-xl border border-[#1F1F1F] bg-[#0A0A0A] p-1.5 shadow-2xl space-y-0.5">
+                        <div className="absolute right-0 bottom-11 z-20 w-64 rounded-xl border border-[#1F1F1F] bg-[#0A0A0A] p-2 shadow-2xl space-y-1.5">
+                          {/* Branch connected to production */}
+                          <div className="rounded-lg border border-white/[0.08] bg-black p-2.5 space-y-2">
+                            <div className="text-[10px] font-mono uppercase text-[#737373]">
+                              Branch connected to production
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <select
+                                value={bot.git_branch ?? ""}
+                                onChange={(e) => {
+                                  const val = e.target.value || null;
+                                  updateDeployConfig(
+                                    bot.id,
+                                    { git_branch: val },
+                                    val
+                                      ? `Branch set to ${val}`
+                                      : "Branch disconnected"
+                                  );
+                                }}
+                                className="flex-1 rounded-md border border-white/[0.1] bg-[#0A0A0A] px-2 py-1 text-[11px] font-mono text-white focus:outline-none"
+                              >
+                                <option value="">Detached</option>
+                                <option value="main">main</option>
+                                <option value="master">master</option>
+                                <option value="production">production</option>
+                              </select>
+                              {bot.git_branch && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (confirmDisconnectBranchId !== bot.id) {
+                                      setConfirmDisconnectBranchId(bot.id);
+                                      setTimeout(
+                                        () =>
+                                          setConfirmDisconnectBranchId((c) =>
+                                            c === bot.id ? null : c
+                                          ),
+                                        3000
+                                      );
+                                      return;
+                                    }
+                                    setConfirmDisconnectBranchId(null);
+                                    updateDeployConfig(
+                                      bot.id,
+                                      { git_branch: null },
+                                      "Branch disconnected"
+                                    );
+                                  }}
+                                  className={`rounded-md px-2 py-1 text-[10px] font-mono border transition-colors ${
+                                    confirmDisconnectBranchId === bot.id
+                                      ? "border-red-500/40 bg-red-500/15 text-red-400"
+                                      : "border-white/[0.1] text-[#A1A1AA] hover:text-white"
+                                  }`}
+                                >
+                                  {confirmDisconnectBranchId === bot.id
+                                    ? "Confirm?"
+                                    : "Disconnect"}
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="flex items-center justify-between pt-1 border-t border-white/[0.06]">
+                              <span className="text-[11px] text-[#A1A1AA]">
+                                Auto-Deploy on Push
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateDeployConfig(
+                                    bot.id,
+                                    { auto_deploy: bot.auto_deploy === false },
+                                    bot.auto_deploy === false
+                                      ? "Auto-Deploy enabled"
+                                      : "Auto-Deploy disabled"
+                                  )
+                                }
+                                className={`rounded-md px-2 py-0.5 text-[10px] font-mono border transition-colors ${
+                                  bot.auto_deploy !== false
+                                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                                    : "border-white/[0.1] bg-[#141414] text-[#8E8E93]"
+                                }`}
+                              >
+                                {bot.auto_deploy !== false
+                                  ? "Enabled"
+                                  : "Disabled"}
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="h-px bg-white/[0.06]" />
                           {bot.target_handler === "github_runner" ? (
                             <>
                               <button

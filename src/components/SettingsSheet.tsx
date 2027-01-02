@@ -160,6 +160,9 @@ export default function SettingsSheet({
                 ) : (
                   <span className="text-[#52525B] ml-1">Not connected</span>
                 )}
+                <span className="block text-[10px] text-[#737373] mt-0.5">
+                  Per-bot branch &amp; auto-deploy rules live inside each bot&apos;s menu.
+                </span>
               </span>
               {ghStatus.connected ? (
                 confirmGhDisconnect ? (
