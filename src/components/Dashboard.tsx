@@ -558,7 +558,12 @@ export default function Dashboard({
                           {bot.name}
                         </h2>
                         <p className="text-xs font-mono text-[#71717A] mt-0.5 truncate">
-                          {bot.bot_token_masked} · {bot.target_handler}
+                          {bot.bot_token_masked} ·{" "}
+                          {bot.git_branch
+                            ? `${bot.git_branch} · ${
+                                bot.auto_deploy === false ? "auto-off" : "auto-on"
+                              }`
+                            : "detached"}
                         </p>
                       </div>
                       {statusPill(bot.status)}
