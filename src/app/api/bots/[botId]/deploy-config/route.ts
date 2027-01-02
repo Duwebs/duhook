@@ -1,6 +1,28 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, BotRecord } from "@/lib/supabase";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { readGhSession } from "@/lib/gh-cookie";
+import {
+  ensureGitHubPushWebhook,
+  verifyGitHubSignature,
+} from "@/lib/github-webhook";
+import { deployGitHubRepoToRunner } from "@/lib/runner-deploy";
+
+export const maxDuration = 60;
+
+interface RunnerMeta {
+  source_type?: "github" | "zip";
+  repo_url?: string;
+  branch?: string;
+  entry_file?: string;
+  public_base_url?: string;
+  runner_target?: string;
+  env_vars?: Record<string, string>;
+  secret_keys?: string[];
+  gh_token?: string;
+  gh_webhook_secret?: string;
+}
 
 interface GitPushGuardResult {
   allowed: boolean;
@@ -88,7 +110,59 @@ export async function PATCH(
       return NextResponse.json({ error: "Bot not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ ok: true, config: data });
+    let webhookSynced: boolean | undefined;
+    if (body.auto_deploy === true) {
+      const ghSession = readGhSession(request);
+      const { data: metaRow } = await supabase
+        .from("bot_state")
+        .select("state_value")
+        .eq("bot_id", botId)
+        .eq("telegram_user_id", 0)
+        .eq("state_key", "runner_meta")
+        .maybeSingle<{ state_value: RunnerMeta }>();
+
+      const prevMeta = metaRow?.state_value || {};
+      const ghToken = ghSession?.token || prevMeta.gh_token;
+      const ghSecret =
+        prevMeta.gh_webhook_secret || crypto.randomBytes(24).toString("hex");
+
+      if (prevMeta.repo_url && ghToken) {
+        if (
+          ghSession?.token !== prevMeta.gh_token ||
+          !prevMeta.gh_webhook_secret
+        ) {
+          await supabase
+            .from("bot_state")
+            .upsert(
+              {
+                bot_id: botId,
+                telegram_user_id: 0,
+                state_key: "runner_meta",
+                state_value: {
+                  ...prevMeta,
+                  gh_token: ghToken,
+                  gh_webhook_secret: ghSecret,
+                },
+              },
+              { onConflict: "bot_id,telegram_user_id,state_key" }
+            )
+            .then(() => null);
+        }
+        const hookRes = await ensureGitHubPushWebhook({
+          repoUrl: prevMeta.repo_url,
+          ghToken,
+          callbackUrl: `${request.nextUrl.origin}/api/bots/${botId}/deploy-config`,
+          secret: ghSecret,
+        });
+        webhookSynced = hookRes.ok;
+      }
+    }
+
+    return NextResponse.json({
+      ok: true,
+      config: data,
+      ...(webhookSynced !== undefined ? { webhook_synced: webhookSynced } : {}),
+    });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to update config" },
@@ -108,44 +182,127 @@ export async function POST(
   const startTime = Date.now();
   try {
     const { botId } = await context.params;
-    const body = await request.json().catch(() => ({}));
+    const rawBody = await request.text();
+    const ghEvent = request.headers.get("x-github-event") || "";
+    const ghSig = request.headers.get("x-hub-signature-256");
+
+    let body: Record<string, unknown> = {};
+    try {
+      body = rawBody ? JSON.parse(rawBody) : {};
+    } catch {
+      body = {};
+    }
+
     const pushedBranch = String(
-      body.branch ?? body.ref?.replace("refs/heads/", "") ?? "main"
+      body.branch ??
+        (typeof body.ref === "string"
+          ? body.ref.replace("refs/heads/", "")
+          : "main")
     ).trim();
     const commitSha = String(body.commit_sha ?? body.after ?? "")
       .slice(0, 7)
       .trim();
 
     const supabase = getSupabaseAdmin();
-    const { data: bot, error } = await supabase
-      .from("bots")
-      .select("id, git_branch, auto_deploy, deployments_paused")
-      .eq("id", botId)
-      .maybeSingle<BotRecord>();
+    const [{ data: bot, error }, { data: metaRow }] = await Promise.all([
+      supabase
+        .from("bots")
+        .select("id, bot_token, git_branch, auto_deploy, deployments_paused")
+        .eq("id", botId)
+        .maybeSingle<BotRecord & { bot_token?: string }>(),
+      supabase
+        .from("bot_state")
+        .select("state_value")
+        .eq("bot_id", botId)
+        .eq("telegram_user_id", 0)
+        .eq("state_key", "runner_meta")
+        .maybeSingle<{ state_value: RunnerMeta }>(),
+    ]);
 
     if (error || !bot) {
       return NextResponse.json({ error: "Bot not found" }, { status: 404 });
     }
 
+    const meta = metaRow?.state_value || {};
+    if (
+      ghEvent &&
+      meta.gh_webhook_secret &&
+      !verifyGitHubSignature(rawBody, ghSig, meta.gh_webhook_secret)
+    ) {
+      return NextResponse.json(
+        { error: "Invalid GitHub webhook signature" },
+        { status: 401 }
+      );
+    }
+
+    if (ghEvent === "ping") {
+      return NextResponse.json({ ok: true, pong: true }, { status: 200 });
+    }
+
     const guard = evaluateGitPushGuard(bot, pushedBranch);
-
-    await supabase.from("webhook_logs").insert({
-      bot_id: bot.id,
-      update_type: "git_push",
-      status_code: guard.allowed ? 200 : 202,
-      execution_ms: Date.now() - startTime,
-      payload_summary: `${guard.reason}${commitSha ? ` · sha:${commitSha}` : ""} (${pushedBranch})`,
-    });
-
     if (!guard.allowed) {
+      await supabase.from("webhook_logs").insert({
+        bot_id: bot.id,
+        update_type: "git_push",
+        status_code: 202,
+        execution_ms: Date.now() - startTime,
+        payload_summary: `${guard.reason}${commitSha ? ` · sha:${commitSha}` : ""} (${pushedBranch})`,
+      });
       return NextResponse.json(
         { ok: true, skipped: true, reason: guard.reason, commit_sha: commitSha },
         { status: 202 }
       );
     }
 
+    const repoUrl = String(meta.repo_url || "").trim();
+    const botToken = String(bot.bot_token || "").trim();
+    if (!repoUrl || !botToken) {
+      await supabase.from("webhook_logs").insert({
+        bot_id: bot.id,
+        update_type: "git_push",
+        status_code: 400,
+        execution_ms: Date.now() - startTime,
+        payload_summary: `Missing repo_url or bot_token (${pushedBranch})`,
+      });
+      return NextResponse.json(
+        { ok: false, error: "Bot is missing repo_url or bot_token" },
+        { status: 400 }
+      );
+    }
+
+    const { result } = await deployGitHubRepoToRunner({
+      botToken,
+      repoUrl,
+      entryFile: String(meta.entry_file || "bot.py").trim() || "bot.py",
+      envVars: meta.env_vars || {},
+      publicBaseUrl: meta.public_base_url || meta.runner_target || "",
+      ghToken: meta.gh_token || null,
+    });
+    const failed = result.startsWith("ERROR:");
+
+    await supabase.from("webhook_logs").insert({
+      bot_id: bot.id,
+      update_type: "git_push",
+      status_code: failed ? 502 : 200,
+      execution_ms: Date.now() - startTime,
+      payload_summary: `${failed ? "Deploy failed" : "Auto-deployed"}${commitSha ? ` · sha:${commitSha}` : ""} (${pushedBranch})`,
+    });
+
+    if (failed) {
+      return NextResponse.json(
+        { ok: false, error: result, branch: pushedBranch, commit_sha: commitSha },
+        { status: 502 }
+      );
+    }
+
     return NextResponse.json(
-      { ok: true, skipped: false, branch: pushedBranch, commit_sha: commitSha },
+      {
+        ok: true,
+        skipped: false,
+        deployed: true,
+        branch: pushedBranch,
+        commit_sha: commitSha,
+      },
       { status: 200 }
     );
   } catch (err) {
