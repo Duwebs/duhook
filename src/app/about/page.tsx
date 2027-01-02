@@ -115,10 +115,10 @@ export default function AboutPage() {
             </Link>
             . For bug reports, feedback, or support, email{" "}
             <a
-              href="mailto:openmailon@gmail.com"
+              href="mailto:duwebshq@gmail.com"
               className="text-zinc-200 no-underline hover:underline"
             >
-              openmailon@gmail.com
+              duwebshq@gmail.com
             </a>
             .
           </p>
@@ -154,7 +154,7 @@ export default function AboutPage() {
               Privacy Policy
             </Link>
             <a
-              href="mailto:openmailon@gmail.com"
+              href="mailto:duwebshq@gmail.com"
               className="text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline transition-colors"
             >
               Support

@@ -389,7 +389,7 @@ export default function SettingsSheet({
               </Link>
               <span>·</span>
               <a
-                href="mailto:openmailon@gmail.com"
+                href="mailto:duwebshq@gmail.com"
                 className="no-underline hover:text-[#D4D4D4] hover:underline transition-colors"
               >
                 Support

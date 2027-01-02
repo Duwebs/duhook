@@ -33,10 +33,10 @@ export default function PrivacyPage() {
           <p>
             For data deletion or privacy requests, contact{" "}
             <a
-              href="mailto:respectosm@gmail.com"
+              href="mailto:duwebshq@gmail.com"
               className="text-white underline underline-offset-4"
             >
-              respectosm@gmail.com
+              duwebshq@gmail.com
             </a>
             .
           </p>

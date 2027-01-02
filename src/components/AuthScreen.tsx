@@ -465,7 +465,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         </div>
         <div>
           <a
-            href="mailto:openmailon@gmail.com"
+            href="mailto:duwebshq@gmail.com"
             className="inline-flex items-center justify-center text-[#737373] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
           >
             Need help? Contact Support

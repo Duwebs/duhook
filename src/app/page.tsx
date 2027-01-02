@@ -383,7 +383,7 @@ export default function LandingPage() {
               Privacy Policy
             </Link>
             <a
-              href="mailto:openmailon@gmail.com"
+              href="mailto:duwebshq@gmail.com"
               className="inline-flex items-center min-h-[40px] px-1 text-[#8E8E93] no-underline hover:text-[#D4D4D4] hover:underline focus:underline transition-colors"
             >
               Support

@@ -622,7 +622,7 @@ export default function EnvSheet({
                   rows={4}
                   value={importText}
                   onChange={(e) => setImportText(e.target.value)}
-                  placeholder={"WEBHOOK_SECRET=...\nSUPPORT_EMAIL=openmailon@gmail.com"}
+                  placeholder={"WEBHOOK_SECRET=...\nSUPPORT_EMAIL=duwebshq@gmail.com"}
                   className="w-full rounded-lg border border-white/[0.1] bg-[#050505] px-2.5 py-2 text-xs font-mono text-white placeholder:text-zinc-600 focus:outline-none"
                 />
                 <input
