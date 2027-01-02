@@ -664,203 +664,6 @@ export default function Dashboard({
                       >
                         <MoreHorizontal className="w-4 h-4" />
                       </button>
-
-                      {menuOpen && (
-                        <div className="fixed inset-0 z-30 bg-black/40 sm:bg-transparent" onClick={() => setOpenMenuId(null)} />
-                      )}
-                      {menuOpen && (
-                        <div className="fixed inset-x-3 bottom-4 z-40 sm:absolute sm:inset-x-auto sm:right-0 sm:bottom-11 w-auto sm:w-64 rounded-2xl sm:rounded-xl border border-[#262626] bg-[#0A0A0A] p-2.5 sm:p-2 shadow-2xl space-y-1.5">
-                          {/* Branch connected to production */}
-                          <div className="rounded-lg border border-white/[0.08] bg-black p-2.5 space-y-2">
-                            <div className="text-[10px] font-mono uppercase text-[#737373]">
-                              Branch connected to production
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                              <select
-                                value={bot.git_branch ?? ""}
-                                onChange={(e) => {
-                                  const val = e.target.value || null;
-                                  updateDeployConfig(
-                                    bot.id,
-                                    { git_branch: val },
-                                    val
-                                      ? `Branch set to ${val}`
-                                      : "Branch disconnected"
-                                  );
-                                }}
-                                className="flex-1 rounded-md border border-white/[0.1] bg-[#0A0A0A] px-2 py-1 text-[11px] font-mono text-white focus:outline-none"
-                              >
-                                <option value="">Detached</option>
-                                <option value="main">main</option>
-                                <option value="master">master</option>
-                                <option value="production">production</option>
-                              </select>
-                              {bot.git_branch && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (confirmDisconnectBranchId !== bot.id) {
-                                      setConfirmDisconnectBranchId(bot.id);
-                                      setTimeout(
-                                        () =>
-                                          setConfirmDisconnectBranchId((c) =>
-                                            c === bot.id ? null : c
-                                          ),
-                                        3000
-                                      );
-                                      return;
-                                    }
-                                    setConfirmDisconnectBranchId(null);
-                                    updateDeployConfig(
-                                      bot.id,
-                                      { git_branch: null },
-                                      "Branch disconnected"
-                                    );
-                                  }}
-                                  className={`rounded-md px-2 py-1 text-[10px] font-mono border transition-colors ${
-                                    confirmDisconnectBranchId === bot.id
-                                      ? "border-red-500/40 bg-red-500/15 text-red-400"
-                                      : "border-white/[0.1] text-[#A1A1AA] hover:text-white"
-                                  }`}
-                                >
-                                  {confirmDisconnectBranchId === bot.id
-                                    ? "Confirm?"
-                                    : "Disconnect"}
-                                </button>
-                              )}
-                            </div>
-
-                            <div className="flex items-center justify-between pt-1 border-t border-white/[0.06]">
-                              <span className="text-[11px] text-[#A1A1AA]">
-                                Auto-Deploy on Push
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updateDeployConfig(
-                                    bot.id,
-                                    { auto_deploy: bot.auto_deploy === false },
-                                    bot.auto_deploy === false
-                                      ? "Auto-Deploy enabled"
-                                      : "Auto-Deploy disabled"
-                                  )
-                                }
-                                className={`rounded-md px-2 py-0.5 text-[10px] font-mono border transition-colors ${
-                                  bot.auto_deploy !== false
-                                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                                    : "border-white/[0.1] bg-[#141414] text-[#8E8E93]"
-                                }`}
-                              >
-                                {bot.auto_deploy !== false
-                                  ? "Enabled"
-                                  : "Disabled"}
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="h-px bg-white/[0.06]" />
-                          {bot.target_handler === "github_runner" ? (
-                            <>
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  setOpenMenuId(null);
-                                  navigator.vibrate?.(12);
-                                  setBusyBotId(bot.id);
-                                  try {
-                                    const headers = await getAuthHeaders();
-                                    const res = await fetch("/api/runner", {
-                                      method: "POST",
-                                      headers: {
-                                        "Content-Type": "application/json",
-                                        ...headers,
-                                      },
-                                      body: JSON.stringify({
-                                        supabase_bot_id: bot.id,
-                                        action: "restart",
-                                      }),
-                                    });
-                                    const data = await res.json();
-                                    if (!res.ok) {
-                                      throw new Error(
-                                        data.error || "Restart failed"
-                                      );
-                                    }
-                                    showToast(`${bot.name} restarted`);
-                                    await fetchBots();
-                                  } catch (err) {
-                                    showToast(
-                                      err instanceof Error
-                                        ? err.message
-                                        : "Restart failed"
-                                    );
-                                  } finally {
-                                    setBusyBotId(null);
-                                  }
-                                }}
-                                className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-emerald-400 hover:bg-[#141414] text-left transition-colors"
-                              >
-                                <RefreshCw className="w-3.5 h-3.5" />
-                                Restart Bot
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  setEnvTarget({
-                                    open: true,
-                                    botId: bot.id,
-                                    botName: bot.name,
-                                    sourceType: bot.source_type,
-                                    repoUrl: bot.repo_url,
-                                    entryFile: bot.entry_file,
-                                    envMasked: bot.env_masked,
-                                    secretKeys: bot.secret_keys,
-                                  });
-                                }}
-                                className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-white hover:bg-[#141414] text-left transition-colors"
-                              >
-                                <KeyRound className="w-3.5 h-3.5 text-[#A1A1AA]" />
-                                Environment (.env)
-                              </button>
-                            </>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleWebhookAction(bot.id, "set_webhook")
-                              }
-                              className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-white hover:bg-[#141414] text-left transition-colors"
-                            >
-                              <Webhook className="w-3.5 h-3.5 text-[#A1A1AA]" />
-                              Set Webhook
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleWebhookAction(bot.id, "delete_webhook")
-                            }
-                            className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-white hover:bg-[#141414] text-left transition-colors"
-                          >
-                            <PauseCircle className="w-3.5 h-3.5 text-[#A1A1AA]" />
-                            Pause
-                          </button>
-                          <div className="my-1 h-px bg-[#1F1F1F]" />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setOpenMenuId(null);
-                              setDeleteConfirmText("");
-                              setDeleteTarget({ id: bot.id, name: bot.name });
-                            }}
-                            className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-red-400 hover:bg-red-500/10 text-left transition-colors"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            Delete
-                          </button>
-                        </div>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -892,6 +695,233 @@ export default function Dashboard({
         targetHandler={logsTarget.targetHandler}
         onClose={() => setLogsTarget({ open: false, botId: null })}
       />
+
+      {/* Top-level Bot Actions Modal (no card stacking-context bleed or clipping) */}
+      {(() => {
+        const activeMenuBot = openMenuId
+          ? bots.find((b) => b.id === openMenuId)
+          : null;
+        if (!activeMenuBot) return null;
+
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+            onClick={() => setOpenMenuId(null)}
+          >
+            <div
+              className="w-full max-w-xs max-h-[80vh] overflow-y-auto rounded-2xl border border-[#262626] bg-[#0A0A0A] p-3.5 shadow-2xl space-y-2"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between pb-2 border-b border-white/[0.08]">
+                <span className="text-sm font-semibold text-white truncate">
+                  {activeMenuBot.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setOpenMenuId(null)}
+                  className="p-1 rounded-lg text-[#8E8E93] hover:text-white hover:bg-[#141414]"
+                  aria-label="Close actions menu"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Branch connected to production */}
+              <div className="rounded-xl border border-white/[0.08] bg-black p-3 space-y-2.5">
+                <div className="text-[10px] font-mono uppercase tracking-wide text-[#737373]">
+                  Branch connected to production
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={activeMenuBot.git_branch ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value || null;
+                      updateDeployConfig(
+                        activeMenuBot.id,
+                        { git_branch: val },
+                        val ? `Branch set to ${val}` : "Branch disconnected"
+                      );
+                    }}
+                    className="flex-1 rounded-lg border border-white/[0.1] bg-[#0A0A0A] px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none"
+                  >
+                    <option value="">Detached</option>
+                    <option value="main">main</option>
+                    <option value="master">master</option>
+                    <option value="production">production</option>
+                  </select>
+                  {activeMenuBot.git_branch && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (confirmDisconnectBranchId !== activeMenuBot.id) {
+                          setConfirmDisconnectBranchId(activeMenuBot.id);
+                          setTimeout(
+                            () =>
+                              setConfirmDisconnectBranchId((c) =>
+                                c === activeMenuBot.id ? null : c
+                              ),
+                            3000
+                          );
+                          return;
+                        }
+                        setConfirmDisconnectBranchId(null);
+                        updateDeployConfig(
+                          activeMenuBot.id,
+                          { git_branch: null },
+                          "Branch disconnected"
+                        );
+                      }}
+                      className={`rounded-lg px-2.5 py-1.5 text-[11px] font-mono border transition-colors ${
+                        confirmDisconnectBranchId === activeMenuBot.id
+                          ? "border-red-500/40 bg-red-500/15 text-red-400"
+                          : "border-white/[0.1] text-[#A1A1AA] hover:text-white"
+                      }`}
+                    >
+                      {confirmDisconnectBranchId === activeMenuBot.id
+                        ? "Confirm?"
+                        : "Disconnect"}
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+                  <span className="text-xs text-[#A1A1AA]">
+                    Auto-Deploy on Push
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateDeployConfig(
+                        activeMenuBot.id,
+                        { auto_deploy: activeMenuBot.auto_deploy === false },
+                        activeMenuBot.auto_deploy === false
+                          ? "Auto-Deploy enabled"
+                          : "Auto-Deploy disabled"
+                      )
+                    }
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-mono border transition-colors ${
+                      activeMenuBot.auto_deploy !== false
+                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                        : "border-white/[0.1] bg-[#141414] text-[#8E8E93]"
+                    }`}
+                  >
+                    {activeMenuBot.auto_deploy !== false
+                      ? "Enabled"
+                      : "Disabled"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1 pt-1">
+                {activeMenuBot.target_handler === "github_runner" ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setOpenMenuId(null);
+                        navigator.vibrate?.(12);
+                        setBusyBotId(activeMenuBot.id);
+                        try {
+                          const headers = await getAuthHeaders();
+                          const res = await fetch("/api/runner", {
+                            method: "POST",
+                            headers: {
+                              "Content-Type": "application/json",
+                              ...headers,
+                            },
+                            body: JSON.stringify({
+                              supabase_bot_id: activeMenuBot.id,
+                              action: "restart",
+                            }),
+                          });
+                          const data = await res.json();
+                          if (!res.ok) {
+                            throw new Error(data.error || "Restart failed");
+                          }
+                          showToast(`${activeMenuBot.name} restarted`);
+                          await fetchBots();
+                        } catch (err) {
+                          showToast(
+                            err instanceof Error
+                              ? err.message
+                              : "Restart failed"
+                          );
+                        } finally {
+                          setBusyBotId(null);
+                        }
+                      }}
+                      className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium text-emerald-400 hover:bg-[#141414] text-left transition-colors"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      Restart Bot
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenMenuId(null);
+                        setEnvTarget({
+                          open: true,
+                          botId: activeMenuBot.id,
+                          botName: activeMenuBot.name,
+                          sourceType: activeMenuBot.source_type,
+                          repoUrl: activeMenuBot.repo_url,
+                          entryFile: activeMenuBot.entry_file,
+                          envMasked: activeMenuBot.env_masked,
+                          secretKeys: activeMenuBot.secret_keys,
+                        });
+                      }}
+                      className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium text-white hover:bg-[#141414] text-left transition-colors"
+                    >
+                      <KeyRound className="w-3.5 h-3.5 text-[#A1A1AA]" />
+                      Environment (.env)
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleWebhookAction(activeMenuBot.id, "set_webhook")
+                    }
+                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium text-white hover:bg-[#141414] text-left transition-colors"
+                  >
+                    <Webhook className="w-3.5 h-3.5 text-[#A1A1AA]" />
+                    Set Webhook
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleWebhookAction(activeMenuBot.id, "delete_webhook")
+                  }
+                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium text-white hover:bg-[#141414] text-left transition-colors"
+                >
+                  <PauseCircle className="w-3.5 h-3.5 text-[#A1A1AA]" />
+                  Pause
+                </button>
+
+                <div className="my-1 h-px bg-[#1F1F1F]" />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenMenuId(null);
+                    setDeleteConfirmText("");
+                    setDeleteTarget({
+                      id: activeMenuBot.id,
+                      name: activeMenuBot.name,
+                    });
+                  }}
+                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium text-red-400 hover:bg-red-500/10 text-left transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       <EnvSheet
         open={envTarget.open}
