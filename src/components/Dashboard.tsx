@@ -437,13 +437,13 @@ export default function Dashboard({
               {totalUpdatesToday}
             </div>
           </div>
-          <div className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#070707] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] p-4">
+          <div className="relative overflow-hidden rounded-2xl border border-emerald-500/20 bg-[#070707] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] p-4">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.14), rgba(52, 211, 153, 0.04) 45%, transparent 75%)",
+                  "radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.14), rgba(52, 211, 153, 0.05) 35%, transparent 65%)",
               }}
             />
             <div className="relative z-10 text-[11px] text-[#8E8E93] whitespace-nowrap">Runtime</div>
@@ -538,14 +538,24 @@ export default function Dashboard({
               return (
                 <div
                   key={bot.id}
-                  className="rounded-2xl border border-white/[0.09] bg-[#070707] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] p-5 flex flex-col justify-between gap-4 relative"
+                  className={`rounded-2xl border bg-[#070707] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] p-5 flex flex-col justify-between gap-4 relative ${
+                    bot.status === "PAUSED"
+                      ? "border-amber-500/20"
+                      : bot.status === "ERROR"
+                      ? "border-red-500/20"
+                      : "border-emerald-500/20"
+                  }`}
                 >
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 rounded-2xl overflow-hidden"
                     style={{
                       background:
-                        "radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.09), transparent 65%)",
+                        bot.status === "PAUSED"
+                          ? "radial-gradient(circle at 85% 0%, rgba(245, 158, 11, 0.08), transparent 60%)"
+                          : bot.status === "ERROR"
+                          ? "radial-gradient(circle at 85% 0%, rgba(239, 68, 68, 0.1), transparent 60%)"
+                          : "radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.14), rgba(52, 211, 153, 0.05) 35%, transparent 65%)",
                     }}
                   />
                   <div className="relative z-10 space-y-3.5">
@@ -709,9 +719,28 @@ export default function Dashboard({
             onClick={() => setOpenMenuId(null)}
           >
             <div
-              className="w-full max-w-xs max-h-[80vh] overflow-y-auto rounded-2xl border border-[#262626] bg-[#0A0A0A] p-3.5 shadow-2xl space-y-2"
+              className={`relative overflow-hidden w-full max-w-xs max-h-[80vh] overflow-y-auto rounded-2xl border bg-[#0A0A0A] p-3.5 shadow-2xl space-y-2 ${
+                activeMenuBot.status === "PAUSED"
+                  ? "border-amber-500/20"
+                  : activeMenuBot.status === "ERROR"
+                  ? "border-red-500/20"
+                  : "border-emerald-500/20"
+              }`}
               onClick={(e) => e.stopPropagation()}
             >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    activeMenuBot.status === "PAUSED"
+                      ? "radial-gradient(circle at 85% 0%, rgba(245, 158, 11, 0.08), transparent 60%)"
+                      : activeMenuBot.status === "ERROR"
+                      ? "radial-gradient(circle at 85% 0%, rgba(239, 68, 68, 0.1), transparent 60%)"
+                      : "radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.14), rgba(52, 211, 153, 0.05) 35%, transparent 65%)",
+                }}
+              />
+              <div className="relative z-10 space-y-2">
               <div className="flex items-center justify-between pb-2 border-b border-white/[0.08]">
                 <span className="text-sm font-semibold text-white truncate">
                   {activeMenuBot.name}
@@ -801,8 +830,8 @@ export default function Dashboard({
                     }
                     className={`rounded-lg px-2.5 py-1 text-[11px] font-mono border transition-colors ${
                       activeMenuBot.auto_deploy !== false
-                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                        : "border-white/[0.1] bg-[#141414] text-[#8E8E93]"
+                        ? "border-emerald-500/25 bg-emerald-500/[0.06] text-emerald-300"
+                        : "border-amber-500/25 bg-amber-500/[0.06] text-amber-300"
                     }`}
                   >
                     {activeMenuBot.auto_deploy !== false
@@ -917,6 +946,7 @@ export default function Dashboard({
                   <Trash2 className="w-3.5 h-3.5" />
                   Delete
                 </button>
+              </div>
               </div>
             </div>
           </div>

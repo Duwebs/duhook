@@ -106,7 +106,7 @@ export default function SettingsSheet({
       onClick={onClose}
     >
       <div
-        className="animate-modal-in relative w-[calc(100%-24px)] max-w-md max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl border border-white/[0.09] bg-[#070707] shadow-2xl"
+        className="animate-modal-in relative w-[calc(100%-24px)] max-w-md max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl border border-emerald-500/20 bg-[#070707] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Subtle top-right emerald/mint corner glow */}
