@@ -622,26 +622,70 @@ export default function Dashboard({
                       {menuOpen && (
                         <div className="absolute right-0 bottom-11 z-20 w-44 rounded-xl border border-[#1F1F1F] bg-[#0A0A0A] p-1.5 shadow-2xl space-y-0.5">
                           {bot.target_handler === "github_runner" ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                setEnvTarget({
-                                  open: true,
-                                  botId: bot.id,
-                                  botName: bot.name,
-                                  sourceType: bot.source_type,
-                                  repoUrl: bot.repo_url,
-                                  entryFile: bot.entry_file,
-                                  envMasked: bot.env_masked,
-                                  secretKeys: bot.secret_keys,
-                                });
-                              }}
-                              className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-white hover:bg-[#141414] text-left transition-colors"
-                            >
-                              <KeyRound className="w-3.5 h-3.5 text-[#A1A1AA]" />
-                              Environment (.env)
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  setOpenMenuId(null);
+                                  navigator.vibrate?.(12);
+                                  setBusyBotId(bot.id);
+                                  try {
+                                    const headers = await getAuthHeaders();
+                                    const res = await fetch("/api/runner", {
+                                      method: "POST",
+                                      headers: {
+                                        "Content-Type": "application/json",
+                                        ...headers,
+                                      },
+                                      body: JSON.stringify({
+                                        botId: bot.id,
+                                        action: "restart",
+                                      }),
+                                    });
+                                    const data = await res.json();
+                                    if (!res.ok) {
+                                      throw new Error(
+                                        data.error || "Restart failed"
+                                      );
+                                    }
+                                    showToast(`${bot.name} restarted`);
+                                    await fetchBots();
+                                  } catch (err) {
+                                    showToast(
+                                      err instanceof Error
+                                        ? err.message
+                                        : "Restart failed"
+                                    );
+                                  } finally {
+                                    setBusyBotId(null);
+                                  }
+                                }}
+                                className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-emerald-400 hover:bg-[#141414] text-left transition-colors"
+                              >
+                                <RefreshCw className="w-3.5 h-3.5" />
+                                Restart Bot
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  setEnvTarget({
+                                    open: true,
+                                    botId: bot.id,
+                                    botName: bot.name,
+                                    sourceType: bot.source_type,
+                                    repoUrl: bot.repo_url,
+                                    entryFile: bot.entry_file,
+                                    envMasked: bot.env_masked,
+                                    secretKeys: bot.secret_keys,
+                                  });
+                                }}
+                                className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-white hover:bg-[#141414] text-left transition-colors"
+                              >
+                                <KeyRound className="w-3.5 h-3.5 text-[#A1A1AA]" />
+                                Environment (.env)
+                              </button>
+                            </>
                           ) : (
                             <button
                               type="button"
