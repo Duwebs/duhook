@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, BotRecord } from "@/lib/supabase";
 import { getAuthenticatedUser } from "@/lib/auth";
 
-export interface GitPushGuardResult {
+interface GitPushGuardResult {
   allowed: boolean;
   reason:
     | "Allowed"
@@ -16,7 +16,7 @@ export interface GitPushGuardResult {
  * Evaluates whether an incoming Git push should trigger an auto-deploy.
  * Manual Restart Bot / test triggers bypass this guard.
  */
-export function evaluateGitPushGuard(
+function evaluateGitPushGuard(
   bot: Pick<BotRecord, "git_branch" | "auto_deploy" | "deployments_paused">,
   pushedBranch: string
 ): GitPushGuardResult {
